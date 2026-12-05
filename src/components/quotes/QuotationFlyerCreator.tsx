@@ -172,7 +172,7 @@ export function QuotationFlyerCreator({ quotation, open: openProp, showToggle = 
               .filter(Boolean).join(' · ')
           }</p>}
           <p><strong>Total:</strong> {templateModel.price.total.formatted}</p>
-          {templateModel.deposit && <p><strong>Pagamento:</strong> {templateModel.deposit.formatted} de sinal
+          {templateModel.deposit && <p><strong>Pagamento:</strong> {templateModel.deposit.formatted} de sinal por pessoa
             {templateModel.balanceDueDate ? ` · restante do valor até ${templateModel.balanceDueDate}` : ''}
           </p>}
           <p><strong>Serviços apresentados:</strong></p>

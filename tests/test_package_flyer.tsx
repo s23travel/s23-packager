@@ -47,7 +47,7 @@ assert.equal(cashPayment.model?.paymentConditions, 'À vista', 'condição à vi
 const withDeposit = createPackageFlyer({ ...pkg, data: { ...pkg.data, depositAmount: 250 } });
 assert.deepEqual(withDeposit.model?.deposit, { amount: 250, currency: 'BRL', formatted: 'R$ 250,00' });
 const depositHtml = renderToStaticMarkup(<PackageFlyerTemplate model={withDeposit.model!} />).replace(/<img[^>]+>/g, '');
-assert.match(depositHtml, /sinal R\$ 250,00 \+ restante até 10 dias antes/);
+assert.match(depositHtml, /sinal R\$ 250,00 por pessoa \+ restante até 10 dias antes/);
 const depositOnly = createPackageFlyer({ ...pkg, data: { ...pkg.data, depositAmount: '115,50', paymentConditions: undefined } });
 assert.deepEqual(depositOnly.model?.deposit, { amount: 115.5, currency: 'BRL', formatted: 'R$ 115,50' }, 'sinal digitado como texto vira valor');
 assert.ok(!depositOnly.warnings.some(warning => /Condições de pagamento não informadas/.test(warning)), 'com sinal não falta condição de pagamento');

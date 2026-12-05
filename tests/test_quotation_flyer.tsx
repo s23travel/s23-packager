@@ -153,7 +153,7 @@ assert.match(html, /Investimento total/i, 'rótulo do investimento');
 assert.match(html, /quotation-flyer__card-icon/, 'ícone de cartão de crédito');
 assert.match(html, /€ 700,00/, 'total formatado pela app');
 assert.match(html, /Pagamento/i, 'bloco de pagamento');
-assert.match(html, /€ 250,00 de sinal/, 'sinal formatado');
+assert.match(html, /€ 250,00 de sinal por pessoa/, 'sinal formatado');
 assert.match(html, /restante do valor até 20\/03/, 'restante até DD/MM');
 assert.match(html, /Fale com a S23 para reservar/, 'CTA');
 assert.match(html, /Consulte-nos sobre outras saídas e datas/, 'linha de outras saídas');

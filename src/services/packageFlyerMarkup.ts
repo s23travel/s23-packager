@@ -8,7 +8,7 @@ export function renderPackageFlyerMarkup(model: PackageFlyerModel, logoUrl: stri
   // Terceira linha do bloco de valor: o sinal sai do pacote; o prazo do restante é
   // a condição comercial acordada, não a data-limite gravada no cadastro.
   const deposit = model.deposit
-    ? `<span class="package-flyer__deposit">sinal ${escapeHtml(model.deposit.formatted)} + restante até 10 dias antes</span>`
+    ? `<span class="package-flyer__deposit">sinal ${escapeHtml(model.deposit.formatted)} por pessoa + restante até 10 dias antes</span>`
     : '';
   const subtitle = model.subtitle ? `<p>${escapeHtml(model.subtitle)}</p>` : '';
   const items = model.items.map(item => `<li>${flyerIcon(item.kind)}${escapeHtml(item.label)}</li>`).join('');

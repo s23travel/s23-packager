@@ -99,7 +99,7 @@ export function renderQuotationFlyerMarkup(model: QuotationFlyerModel, logoUrl: 
   // continua no mesmo lugar para o rodapé não mudar de altura.
   const payment = model.deposit
     ? `<span class="quotation-flyer__label">Pagamento</span>`
-      + `<strong class="quotation-flyer__deposit">${escapeHtml(model.deposit.formatted)} de sinal</strong>`
+      + `<strong class="quotation-flyer__deposit">${escapeHtml(model.deposit.formatted)} de sinal por pessoa</strong>`
       + (model.balanceDueDate ? `<span class="quotation-flyer__balance">+ restante do valor até ${escapeHtml(model.balanceDueDate)}</span>` : '')
     : '';
   // Listas longas entram em modo compacto para o grupo inferior não sair da área segura.

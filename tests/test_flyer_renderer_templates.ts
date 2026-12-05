@@ -218,7 +218,7 @@ const packageHtml = createHtml('package', packageModel, image, assets);
 assert.equal(packageHtml, expectedPackageHtml, 'HTML do pacote tem de ser idêntico ao contrato atual');
 assert.match(packageHtml, /package-flyer/);
 assert.match(packageHtml, /valor por pessoa em quarto duplo/);
-assert.match(packageHtml, /sinal R\$ 250,00 \+ restante até 10 dias antes/);
+assert.match(packageHtml, /sinal R\$ 250,00 por pessoa \+ restante até 10 dias antes/);
 assert.doesNotMatch(packageHtml, /quotation-flyer/);
 assert.match(packageHtml, /<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-src 'none'">/);
 console.log('HTML do pacote inalterado: OK');
