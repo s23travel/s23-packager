@@ -546,7 +546,7 @@ runTest('36. Preço total do voo dividido pelo número de trechos e de passageir
 });
 
 // 37. Dedução de Bagagem de Mão quando cabine e despachada são cobradas à parte
-runTest('37. Dedução de "Bagagem de mão" quando avisos indicam bagagem cobrada à parte', () => {
+runTest('37. Dedução de "Bolsa de mão" quando avisos indicam bagagem cobrada à parte', () => {
   const raw = {
     passengers: { adults: 2, children: [] },
     baggageConditions:
@@ -558,16 +558,16 @@ runTest('37. Dedução de "Bagagem de mão" quando avisos indicam bagagem cobrad
     financial: { total: 243 },
   };
   const normalized = normalizeImportedPackageData(raw);
-  assert.strictEqual(normalized.services[0].notes, 'Bagagem de mão');
-  assert.strictEqual(normalized.services[1].notes, 'Bagagem de mão');
-  assert.strictEqual(normalized.outbound?.notes, 'Bagagem de mão');
-  assert.strictEqual(normalized.inbound?.notes, 'Bagagem de mão');
+  assert.strictEqual(normalized.services[0].notes, 'Bolsa de mão');
+  assert.strictEqual(normalized.services[1].notes, 'Bolsa de mão');
+  assert.strictEqual(normalized.outbound?.notes, 'Bolsa de mão');
+  assert.strictEqual(normalized.inbound?.notes, 'Bolsa de mão');
 });
 
 // 38. Dedução de Bagagem de Mão a partir de frase explícita "Bagagem de cabine e de porão cobradas a parte"
 runTest('38. Dedução a partir de "Bagagem de cabine e de porão cobradas a parte"', () => {
   const deduced = deduceBaggageNotes('Bagagem de cabine e de porão cobradas a parte');
-  assert.strictEqual(deduced, 'Bagagem de mão');
+  assert.strictEqual(deduced, 'Bolsa de mão');
 
   const raw = {
     notes: 'Bagagem de cabine e de porão cobradas a parte',
@@ -576,7 +576,7 @@ runTest('38. Dedução a partir de "Bagagem de cabine e de porão cobradas a par
     ],
   };
   const normalized = normalizeImportedPackageData(raw);
-  assert.strictEqual(normalized.services[0].notes, 'Bagagem de mão');
+  assert.strictEqual(normalized.services[0].notes, 'Bolsa de mão');
 });
 
 // 39. Mapeamento legado com total de voo, 3 passageiros e 2 trechos
@@ -594,11 +594,11 @@ runTest('39. Mapeamento legado com total de voo e 3 passageiros', () => {
   // 300 / 2 / 3 = 50.00 cada trecho por passageiro
   assert.strictEqual(normalized.services[0].amount, 50);
   assert.strictEqual(normalized.services[0].quantity, 3);
-  assert.strictEqual(normalized.services[0].notes, 'Bagagem de mão');
+  assert.strictEqual(normalized.services[0].notes, 'Bolsa de mão');
 
   assert.strictEqual(normalized.services[1].amount, 50);
   assert.strictEqual(normalized.services[1].quantity, 3);
-  assert.strictEqual(normalized.services[1].notes, 'Bagagem de mão');
+  assert.strictEqual(normalized.services[1].notes, 'Bolsa de mão');
 });
 
 // 40. Preservação de bagagem despachada incluída quando expressamente informada

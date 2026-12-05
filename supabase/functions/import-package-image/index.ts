@@ -163,7 +163,7 @@ REGRAS INEGOCIÁVEIS:
    - Registre o valor total identificado em 'financial.flightTotalPrice' e 'financial.identifiedSalePrice'.
 5. RECONHECIMENTO E DEDUÇÃO DE BAGAGEM:
    - Observe as notas, políticas e restrições de bagagem exibidas na imagem (ex: "Uma bagagem de mão por passageiro cobrada à parte", "Uma bagagem despachada por passageiro cobrada à parte", "Bagagem de cabine e de porão cobradas a parte").
-   - Com base na informação de que bagagem de cabine/mão ou de porão/despachada é cobrada à parte, deduza que as tarifas permitem apenas "Bagagem de mão" (item básico), e adicione a nota "Bagagem de mão" no campo 'notes' de cada item de transporte.
+   - Com base na informação de que bagagem de cabine/mão ou de porão/despachada é cobrada à parte, deduza que as tarifas permitem apenas "Bolsa de mão" (item básico), e adicione a nota "Bolsa de mão" no campo 'notes' de cada item de transporte.
    - Se a imagem indicar expressamente bagagem despachada incluída (ex: "1 bagagem despachada incluída", "bagagem de porão incluída"), registre "Bagagem despachada inclusa" em 'notes'.
    - Registre o texto identificado em 'baggageConditions'.
 6. PROIBIÇÃO ESTRITA DE INVENÇÃO E ALUCINAÇÃO:
@@ -373,7 +373,7 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido, sem comentários ou texto adicion
         rawBaggageHint.includes('bagagem despachada por passageiro cobrada') ||
         rawBaggageHint.includes('item pessoal')
       ) {
-        deducedBaggage = 'Bagagem de mão';
+        deducedBaggage = 'Bolsa de mão';
       } else if (
         (rawBaggageHint.includes('despachad') || rawBaggageHint.includes('porão') || rawBaggageHint.includes('23kg')) &&
         (rawBaggageHint.includes('inclus') || rawBaggageHint.includes('incluíd'))
@@ -404,7 +404,7 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido, sem comentários ou texto adicion
             if (!s.notes && deducedBaggage) {
               s.notes = deducedBaggage;
             } else if (s.notes && (s.notes.toLowerCase().includes('cobrad') || s.notes.toLowerCase().includes('cabine e de porão'))) {
-              s.notes = 'Bagagem de mão';
+              s.notes = 'Bolsa de mão';
             }
           }
 

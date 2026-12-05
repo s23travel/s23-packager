@@ -138,16 +138,16 @@ export function fileToBase64(file: File): Promise<string> {
  * Deduz a franquia ou observação de bagagem com base em descrições textuais
  * (ex.: Google Flights, companhias aéreas, tarifas econômicas/básicas).
  * Quando a tarifa cobra bagagem de cabine/porão à parte, deduz que apenas
- * "Bagagem de mão" (item pessoal básico) é permitida.
+ * "Bolsa de mão" (item pessoal básico) é permitida.
  */
 export function deduceBaggageNotes(rawText?: string | null): string | undefined {
   if (!rawText || typeof rawText !== 'string') return undefined;
   const lower = rawText.toLowerCase().trim();
   if (!lower) return undefined;
 
-  // Se já for diretamente "Bagagem de mão"
-  if (lower === 'bagagem de mão' || lower === 'bagagem de mao') {
-    return 'Bagagem de mão';
+  // Se já for diretamente "Bolsa de mão"
+  if (lower === 'bolsa de mão' || lower === 'bolsa de mao' || lower === 'bagagem de mão' || lower === 'bagagem de mao') {
+    return 'Bolsa de mão';
   }
 
   // Verifica menções a cobrança à parte ou tarifa restritiva de bagagem
@@ -173,7 +173,7 @@ export function deduceBaggageNotes(rawText?: string | null): string | undefined 
     lower.includes('mao');
 
   if (indicatesChargedSeparately && mentionsBaggage) {
-    return 'Bagagem de mão';
+    return 'Bolsa de mão';
   }
 
   // Se expressamente indicar bagagem despachada / de porão incluída
