@@ -93,7 +93,7 @@ console.log('====================================================\n');
   assert(
     cost.category === 'lodging' &&
       cost.description === 'Hotel das Flores',
-    '3. Serviço de hospedagem gera custo financeiro de hospedagem'
+    '3. Serviço de alojamento gera custo financeiro de alojamento'
   );
 }
 
@@ -160,7 +160,7 @@ console.log('====================================================\n');
   const updatedCost = serviceItemToCostComponent(outboundService);
   assert(
     updatedCost.description === 'LIS → GIG | TAP | TP125',
-    '6. Alteração na Seção 3 atualiza descrição herdada na Seção 4'
+    '6. Alteração na Secção 3 atualiza descrição herdada na Secção 4'
   );
 }
 
@@ -240,7 +240,7 @@ console.log('====================================================\n');
   };
 
   savePackageDraft(mockDraft);
-  assert(hasPackageDraft() === true, '10. Draft do Novo Pacote é salvo antes de navegar');
+  assert(hasPackageDraft() === true, '10. Draft do Novo Pacote é guardado antes de navegar');
 }
 
 // 11. Draft é restaurado ao retornar
@@ -288,7 +288,7 @@ console.log('====================================================\n');
     updatedHotelName === 'Four Seasons Serengeti' &&
       updatedDestination === 'Serengeti, Tanzânia' &&
       lodgingComp.description === 'Four Seasons Serengeti',
-    '12. Novo Serviço criado é automaticamente selecionado na hospedagem'
+    '12. Novo Serviço criado é automaticamente selecionado no alojamento'
   );
 }
 
@@ -307,7 +307,7 @@ console.log('====================================================\n');
   clearPackageDraft();
   assert(
     hasPackageDraft() === false && getPackageDraft() === null,
-    '14. Draft é removido após salvar o Novo Pacote'
+    '14. Draft é removido após guardar o Novo Pacote'
   );
 }
 

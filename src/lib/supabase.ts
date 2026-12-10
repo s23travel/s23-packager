@@ -22,13 +22,13 @@ const rawAnonKey = (env.VITE_SUPABASE_ANON_KEY || (typeof process !== 'undefined
 // Validação de segurança: alerta caso o ambiente de desenvolvimento utilize o projeto de produção
 if (isDev && rawUrl.includes(PROD_SUPABASE_PROJECT_REF)) {
   console.warn(
-    `[Segurança] Ambiente de Desenvolvimento conectado ao projeto Supabase (${PROD_SUPABASE_PROJECT_REF}).`
+    `[Segurança] Ambiente de Desenvolvimento ligado ao projeto Supabase (${PROD_SUPABASE_PROJECT_REF}).`
   );
 }
 
 // Validação de segurança: impede a aplicação em produção de usar qualquer projeto não oficial
 if (isProd && rawUrl && !rawUrl.includes(PROD_SUPABASE_PROJECT_REF)) {
-  const errorMsg = `[Segurança] Bloqueio de Ambiente: A aplicação em produção deve conectar exclusivamente ao projeto Supabase de produção (${PROD_SUPABASE_PROJECT_REF}).`;
+  const errorMsg = `[Segurança] Bloqueio de Ambiente: A aplicação em produção deve ligar exclusivamente ao projeto Supabase de produção (${PROD_SUPABASE_PROJECT_REF}).`;
   console.error(errorMsg);
   throw new Error(errorMsg);
 }

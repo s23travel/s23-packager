@@ -303,11 +303,11 @@ function run() {
   assert(fail.includes("'quotation'"), 'fail deve enfileirar com owner_kind quotation');
 
   const trigger = functionBody(sql, 'enqueue_quotation_flyer_cleanup_before_delete');
-  assert(trigger.includes('insert into public.package_flyer_cleanup_queue'), 'O trigger de exclusão deve enfileirar objetos');
-  assert(trigger.includes("'quotation'"), 'O trigger de exclusão deve gravar owner_kind quotation');
-  assert(trigger.includes('where o.quotation_id = old.id'), 'O trigger de exclusão deve filtrar a cotação apagada');
-  assert(trigger.includes('return old;'), 'O trigger de exclusão não pode bloquear a exclusão da cotação');
-  assert(!trigger.includes('raise '), 'O trigger de exclusão não pode levantar exceção');
+  assert(trigger.includes('insert into public.package_flyer_cleanup_queue'), 'O trigger de eliminação deve enfileirar objetos');
+  assert(trigger.includes("'quotation'"), 'O trigger de eliminação deve gravar owner_kind quotation');
+  assert(trigger.includes('where o.quotation_id = old.id'), 'O trigger de eliminação deve filtrar a cotação apagada');
+  assert(trigger.includes('return old;'), 'O trigger de eliminação não pode bloquear a eliminação da cotação');
+  assert(!trigger.includes('raise '), 'O trigger de eliminação não pode levantar exceção');
 
   assert(
     flat.includes('drop trigger if exists quotations_enqueue_flyer_cleanup on public.quotations;'),

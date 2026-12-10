@@ -58,7 +58,7 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({
           error: 'MAX_IMAGES_EXCEEDED',
-          message: 'Você pode analisar até 10 imagens por vez.',
+          message: 'Pode analisar até 10 imagens por vez.',
         }),
         {
           status: 400,
@@ -99,7 +99,7 @@ serve(async (req) => {
         return new Response(
           JSON.stringify({
             error: 'FILE_TOO_LARGE',
-            message: `${fileName}: Arquivo excede o limite máximo permitido de 8MB.`,
+            message: `${fileName}: Ficheiro excede o limite máximo permitido de 8MB.`,
           }),
           { status: 413, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
@@ -139,18 +139,18 @@ Estas imagens pertencem à mesma cotação. Analise todas conjuntamente e consol
 REGRAS INEGOCIÁVEIS:
 1. ANÁLISE CONJUNTA E COMPLEMENTAR:
    - Se informações complementares aparecerem em imagens diferentes (ex: Imagem 1 tem voos, Imagem 2 tem hotel, Imagem 3 tem transfer), CONSOLIDE tudo no array 'services'.
-   - Suporte múltiplas hospedagens, múltiplos transfers e múltiplos transportes. NUNCA sobrescreva uma hospedagem ao encontrar outra.
+   - Suporte múltiplos alojamentos, múltiplos transfers e múltiplos transportes. NUNCA sobrescreva um alojamento ao encontrar outra.
 2. DESTINO COMERCIAL:
    - Extraia em 'destination' o destino comercial geral da viagem (ex: "Paris", "Roma", "Porto de Galinhas").
-   - Não confunda o bairro ou cidade da hospedagem (ex: "Bagnolet") com o destino comercial da viagem ("Paris").
+   - Não confunda o bairro ou cidade do alojamento (ex: "Bagnolet") com o destino comercial da viagem ("Paris").
 3. TIPOS EXATOS DE SERVIÇOS ('type'):
    Cada item de 'services' DEVE ter um dos seguintes tipos:
    - 'outbound_transport': Transporte / voo de ida. Extrair carrier, route/description, departureTime (HH:MM), arrivalTime (HH:MM), amount, currency, quantity, notes.
    - 'inbound_transport': Transporte / voo de volta. Extrair carrier, route/description, departureTime (HH:MM), arrivalTime (HH:MM), amount, currency, quantity, notes.
-   - 'accommodation': Hotel ou hospedagem. Extrair description (nome do hotel), destination (cidade/local), mealPlan (regime alimentar se explícito), quantity (número de noites se explícito), amount, currency.
+   - 'accommodation': Hotel ou alojamento. Extrair description (nome do hotel), destination (cidade/local), mealPlan (regime alimentar se explícito), quantity (número de noites se explícito), amount, currency.
    - 'transfer': Traslado aeroporto/hotel/porto. Extrair description, amount, currency, quantity.
-   - 'insurance': Seguro-viagem. Extrair description, amount, currency, quantity.
-   - 'additional': Passeios, ingressos, aluguel de carro, bagagem adicional, atividades.
+   - 'insurance': Seguro de viagem. Extrair description, amount, currency, quantity.
+   - 'additional': Passeios, ingressos, aluguer de carro, bagagem adicional, atividades.
    - 'taxes': Taxas aeroportuárias, taxas turísticas ou impostos explicitamente discriminados na oferta. NÃO criar taxes se não estiver informada.
    - 'other': Outros custos da oferta que não se encaixem nas categorias anteriores.
 4. RECONHECIMENTO DE PASSAGEIROS E VALOR DOS TRECHOS DE TRANSPORTE:
@@ -169,7 +169,7 @@ REGRAS INEGOCIÁVEIS:
 6. PROIBIÇÃO ESTRITA DE INVENÇÃO E ALUCINAÇÃO:
    - Extraia APENAS o que estiver visível e legível nas imagens.
    - NUNCA invente preços, taxas, passageiros, regimes ou datas.
-   - Se uma informação não estiver visível (ex: regime alimentar do hotel não mencionado), retorne OBRIGATORIAMENTE 'null' para o campo (ex: mealPlan: null). NUNCA presuma "Pequeno-almoço" ou "Café da manhã".
+   - Se uma informação não estiver visível (ex: regime alimentar do hotel não mencionado), retorne OBRIGATORIAMENTE 'null' para o campo (ex: mealPlan: null). NUNCA presuma "Pequeno-almoço" nem outro regime.
 7. TRATAMENTO ESTRITO DE CONFLITOS ENTRE IMAGENS:
    - Se houver dados conflitantes entre imagens (ex: valores diferentes, datas divergentes, noites diferentes):
      NÃO escolha arbitrariamente. Registre detalhadamente em 'conflicts':

@@ -33,7 +33,7 @@ function calculateSplitCents(totalAmount: number, customFirstAmount?: number): {
     throw new Error('O valor do compromisso original deve ser maior que zero.');
   }
   if (totalCents < 2) {
-    throw new Error('O valor do compromisso original (0.01) não pode ser dividido em duas parcelas positivas.');
+    throw new Error('O valor do compromisso original (0.01) não pode ser dividido em duas prestações positivas.');
   }
 
   let firstCents: number;
@@ -42,10 +42,10 @@ function calculateSplitCents(totalAmount: number, customFirstAmount?: number): {
   if (customFirstAmount !== undefined && customFirstAmount !== null) {
     firstCents = Math.round(customFirstAmount * 100);
     if (firstCents <= 0) {
-      throw new Error('O valor da primeira parcela deve ser maior que zero.');
+      throw new Error('O valor da primeira prestação deve ser maior que zero.');
     }
     if (firstCents >= totalCents) {
-      throw new Error(`O valor da primeira parcela (${customFirstAmount}) deve ser menor que o valor total do compromisso (${totalAmount}).`);
+      throw new Error(`O valor da primeira prestação (${customFirstAmount}) deve ser menor que o valor total do compromisso (${totalAmount}).`);
     }
     secondCents = totalCents - firstCents;
   } else {
@@ -125,7 +125,7 @@ function simulateRpcSplit(
     // 3. Transações vinculadas
     const hasTxs = transactions.some((tx) => tx.commitment_id === commitmentId);
     if (hasTxs) {
-      throw new Error('Não é possível dividir um compromisso que já possui movimentações financeiras registradas.');
+      throw new Error('Não é possível dividir um compromisso que já possui movimentações financeiras registadas.');
     }
 
     // 4. Cartão de crédito ou cancelamento
@@ -150,11 +150,11 @@ function simulateRpcSplit(
 
     // 7. Passo 1: Atualizar 1ª parcela
     comm.amount = first;
-    comm.description = `${comm.description || 'Parcela'} (1/2)`;
+    comm.description = `${comm.description || 'Prestação'} (1/2)`;
 
     // Falha deliberada de simulação de transação
     if (shouldSimulateStep2Failure) {
-      throw new Error('Falha catastrófica simulada durante inserção da 2ª parcela (ex: constraint violation)');
+      throw new Error('Falha catastrófica simulada durante inserção da 2ª prestação (ex: constraint violation)');
     }
 
     // 8. Passo 2: Inserir 2ª parcela
@@ -163,7 +163,7 @@ function simulateRpcSplit(
       operation_id: comm.operation_id,
       amount: second,
       status: 'planned',
-      description: `${comm.description || 'Parcela'} (2/2)`,
+      description: `${comm.description || 'Prestação'} (2/2)`,
     };
     commitments.push(createdSecond);
 
@@ -204,7 +204,7 @@ async function runSplitCommitmentTests() {
   assert(sqlContent.includes('v_comm.is_cancellation_adjustment IS TRUE'), '11. Migração protege ajustes de cancelamento contra divisão');
   assert(sqlContent.includes("v_op.status = 'cancelled'"), '12. Migração protege operações canceladas contra divisão');
   assert(sqlContent.includes('ROUND(v_comm.amount * 100)::INT;'), '13. Migração faz cálculo determinístico em cêntimos inteiros');
-  assert(sqlContent.includes('CEIL(v_total_cents / 2.0)::INT;'), '14. Migração utiliza CEIL determinístico para a 1ª parcela em cêntimos ímpares');
+  assert(sqlContent.includes('CEIL(v_total_cents / 2.0)::INT;'), '14. Migração utiliza CEIL determinístico para a 1ª prestação em cêntimos ímpares');
   assert(sqlContent.includes('(v_final_first_amount + v_final_second_amount) <> v_comm.amount'), '15. Migração valida invariante estrita de conservação exata');
   assert(sqlContent.includes('SECURITY DEFINER'), '16. Migração define SECURITY DEFINER');
   assert(sqlContent.includes('SET search_path = public'), '17. Migração define SET search_path = public');
@@ -230,8 +230,8 @@ async function runSplitCommitmentTests() {
   // -------------------------------------------------------------
   console.log('\n--- Grupo 3: Divisão de Valores com Cêntimos Ímpares ---');
   const odd1 = calculateSplitCents(100.05);
-  assert(odd1.first === 50.03, '24. 100.05 EUR atribui 50.03 EUR (teto em cêntimos) à 1ª parcela');
-  assert(odd1.second === 50.02, '25. 100.05 EUR atribui 50.02 EUR à 2ª parcela');
+  assert(odd1.first === 50.03, '24. 100.05 EUR atribui 50.03 EUR (teto em cêntimos) à 1ª prestação');
+  assert(odd1.second === 50.02, '25. 100.05 EUR atribui 50.02 EUR à 2ª prestação');
   assert(Number((odd1.first + odd1.second).toFixed(2)) === 100.05, '26. Soma exata conservada: 50.03 + 50.02 = 100.05');
 
   const odd2 = calculateSplitCents(0.03);
@@ -255,11 +255,11 @@ async function runSplitCommitmentTests() {
   // -------------------------------------------------------------
   console.log('\n--- Grupo 4: Divisão com Parcela Customizada ---');
   const custom1 = calculateSplitCents(100.00, 33.33);
-  assert(custom1.first === 33.33 && custom1.second === 66.67, '30. Total 100.00 com 1ª parcela 33.33 resulta em 33.33 e 66.67');
-  assert(Number((custom1.first + custom1.second).toFixed(2)) === 100.00, '31. Soma exata conservada com parcela customizada');
+  assert(custom1.first === 33.33 && custom1.second === 66.67, '30. Total 100.00 com 1ª prestação 33.33 resulta em 33.33 e 66.67');
+  assert(Number((custom1.first + custom1.second).toFixed(2)) === 100.00, '31. Soma exata conservada com prestação customizada');
 
   const custom2 = calculateSplitCents(100.00, 0.01);
-  assert(custom2.first === 0.01 && custom2.second === 99.99, '32. Total 100.00 com 1ª parcela mínima 0.01 resulta em 0.01 e 99.99');
+  assert(custom2.first === 0.01 && custom2.second === 99.99, '32. Total 100.00 com 1ª prestação mínima 0.01 resulta em 0.01 e 99.99');
 
   // -------------------------------------------------------------
   // GRUPO 5: Rejeição de Valores Inválidos
@@ -285,7 +285,7 @@ async function runSplitCommitmentTests() {
   try {
     calculateSplitCents(0.01);
   } catch (e: any) {
-    errIndivisible = e.message.includes('não pode ser dividido em duas parcelas positivas');
+    errIndivisible = e.message.includes('não pode ser dividido em duas prestações positivas');
   }
   assert(errIndivisible, '35. Valor 0.01 (indivisível em centavos positivos) é rejeitado');
 
@@ -295,7 +295,7 @@ async function runSplitCommitmentTests() {
   } catch (e: any) {
     errCustomZero = e.message.includes('maior que zero');
   }
-  assert(errCustomZero, '36. 1ª parcela customizada de valor zero é rejeitada');
+  assert(errCustomZero, '36. 1ª prestação customizada de valor zero é rejeitada');
 
   let errCustomGreater = false;
   try {
@@ -303,7 +303,7 @@ async function runSplitCommitmentTests() {
   } catch (e: any) {
     errCustomGreater = e.message.includes('menor que o valor total');
   }
-  assert(errCustomGreater, '37. 1ª parcela customizada igual ou maior que o total é rejeitada');
+  assert(errCustomGreater, '37. 1ª prestação customizada igual ou maior que o total é rejeitada');
 
   // -------------------------------------------------------------
   // GRUPO 6: Rejeição de Estados Não Elegíveis
@@ -402,7 +402,7 @@ async function runSplitCommitmentTests() {
       [{ id: 'tx-1', commitment_id: 'comm-with-tx' }]
     );
   } catch (e: any) {
-    errTx = e.message.includes('movimentações financeiras registradas');
+    errTx = e.message.includes('movimentações financeiras registadas');
   }
   assert(errTx, '44. Compromisso com transação real vinculada é rejeitado');
 
@@ -422,15 +422,15 @@ async function runSplitCommitmentTests() {
   }
 
   assert(rollbackCaught, '45. Exceção deliberada durante a 2ª etapa foi acionada');
-  assert(mockCommitmentsList.length === 1, '46. Nenhuma segunda parcela órfã foi persistida');
-  assert(mockCommitmentsList[0].amount === 250.00, '47. Parcela original NÃO sofreu corte de 50% (rollback restaurou montante integral)');
+  assert(mockCommitmentsList.length === 1, '46. Nenhuma segunda prestação órfã foi persistida');
+  assert(mockCommitmentsList[0].amount === 250.00, '47. Prestação original NÃO sofreu corte de 50% (rollback restaurou montante integral)');
   assert(mockCommitmentsList[0].description === 'Recebimento Inicial', '48. Descrição original foi restaurada intacta');
 
   // Execução de sucesso para validar integridade
   const successResult = simulateRpcSplit('comm-atomic', mockCommitmentsList, [baseOp], []);
-  assert(mockCommitmentsList.length === 2, '49. Divisão bem-sucedida resultou em 2 parcelas');
-  assert(successResult.updatedFirst.amount === 125.00, '50. 1ª parcela atualizada para 125.00');
-  assert(successResult.createdSecond.amount === 125.00, '51. 2ª parcela criada com 125.00');
+  assert(mockCommitmentsList.length === 2, '49. Divisão bem-sucedida resultou em 2 prestações');
+  assert(successResult.updatedFirst.amount === 125.00, '50. 1ª prestação atualizada para 125.00');
+  assert(successResult.createdSecond.amount === 125.00, '51. 2ª prestação criada com 125.00');
   assert(Number((successResult.updatedFirst.amount + successResult.createdSecond.amount).toFixed(2)) === 250.00, '52. Soma total após divisão bem-sucedida é exatamente 250.00');
 
   // -------------------------------------------------------------
@@ -449,7 +449,7 @@ async function runSplitCommitmentTests() {
 
   assert(pageContent.includes('financialService.splitCommitment'), '54. QuotationFinancialPage chama financialService.splitCommitment');
   assert(!pageContent.includes('const currentAmount = Number(receivableEdits[item.id]?.amount ?? item.amount);'), '55. QuotationFinancialPage eliminou cálculo client-side inseguro com receivableEdits');
-  assert(pageContent.includes('Existem alterações não salvas nesta parcela. Salve as alterações antes de dividir.'), '56. QuotationFinancialPage bloqueia divisão quando há edições locais não salvas');
+  assert(pageContent.includes('Existem alterações não guardadas nesta prestação. Guarde as alterações antes de dividir.'), '56. QuotationFinancialPage bloqueia divisão quando há edições locais não guardadas');
 
   console.log('\n=============================================================');
   console.log('🎉 TODOS OS 56 TESTES ISOLADOS PASSARAM COM SUCESSO!');

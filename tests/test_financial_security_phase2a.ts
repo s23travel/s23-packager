@@ -112,7 +112,7 @@ assert(
 console.log('\n--- Grupo 2: Auditoria Estática de Código no Frontend e Serviços ---');
 
 const financialServicePath = path.resolve(__dirname, '../src/services/financialService.ts');
-assert(fs.existsSync(financialServicePath), '13. Arquivo financialService.ts existe');
+assert(fs.existsSync(financialServicePath), '13. Ficheiro financialService.ts existe');
 const financialServiceCode = fs.readFileSync(financialServicePath, 'utf-8');
 
 // Verificar ausência de escritas diretas em financial_transactions no service
@@ -224,10 +224,10 @@ const mockTxUpdate = simulateDirectWriteAttempt('financial_transactions', 'updat
 assert(mockTxUpdate.error?.code === '42501', '28. Atualização direta em financial_transactions rejeitada com erro 42501');
 
 const mockTxDelete = simulateDirectWriteAttempt('financial_transactions', 'delete');
-assert(mockTxDelete.error?.code === '42501', '29. Exclusão direta em financial_transactions rejeitada com erro 42501');
+assert(mockTxDelete.error?.code === '42501', '29. Eliminação direta em financial_transactions rejeitada com erro 42501');
 
 const mockOpDelete = simulateDirectWriteAttempt('financial_operations', 'delete');
-assert(mockOpDelete.error?.code === '42501', '30. Exclusão direta em financial_operations rejeitada com erro 42501');
+assert(mockOpDelete.error?.code === '42501', '30. Eliminação direta em financial_operations rejeitada com erro 42501');
 
 console.log('\n=============================================================');
 console.log('🎉 TODOS OS 30 TESTES ISOLADOS DA FASE 2A PASSARAM COM SUCESSO!');

@@ -206,7 +206,7 @@ export const PackageFormPage: React.FC = () => {
           amount: 0,
           quantity: 1,
           destination: created.type === 'hotel' ? hotelDest : undefined,
-          mealPlan: created.type === 'hotel' ? 'Café da manhã (BB)' : undefined,
+          mealPlan: created.type === 'hotel' ? 'Pequeno-almoço (BB)' : undefined,
           notes: created.notes || undefined,
         };
 
@@ -516,7 +516,7 @@ export const PackageFormPage: React.FC = () => {
 
     setFeedback({
       type: 'success',
-      message: 'Dados importados com sucesso para a lista de serviços! Revise os valores antes de salvar.',
+      message: 'Dados importados com sucesso para a lista de serviços! Reveja os valores antes de guardar.',
     });
   };
 
@@ -641,11 +641,11 @@ export const PackageFormPage: React.FC = () => {
         });
         clearPackageDraft();
         navigate(`/pacotes/${created.id}`, {
-          state: { message: 'Pacote base cadastrado com sucesso!' },
+          state: { message: 'Pacote base registado com sucesso!' },
         });
       }
     } catch (err: any) {
-      setFeedback({ type: 'error', message: `Erro ao salvar pacote: ${err.message}` });
+      setFeedback({ type: 'error', message: `Erro ao guardar pacote: ${err.message}` });
       setSaving(false);
     }
   };
@@ -653,7 +653,7 @@ export const PackageFormPage: React.FC = () => {
   if (loading) {
     return (
       <div className="card" style={{ textAlign: 'center', padding: '3rem' }}>
-        <p style={{ color: 'var(--text-muted)' }}>Carregando dados do pacote...</p>
+        <p style={{ color: 'var(--text-muted)' }}>A carregar dados do pacote...</p>
       </div>
     );
   }
@@ -675,7 +675,7 @@ export const PackageFormPage: React.FC = () => {
             title="Importar dados de imagem de orçamento/cotação"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
           >
-            <span>📷</span> Importar arquivo
+            <span>📷</span> Importar ficheiro
           </button>
           <button type="button" onClick={handleCancel} className="btn btn-secondary">
             Cancelar
@@ -818,7 +818,7 @@ export const PackageFormPage: React.FC = () => {
                 required
               />
               <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px', display: 'block' }}>
-                Destino principal ou cidades-chave do pacote. Cada hospedagem pode ter seu destino específico na Seção Financeiro.
+                Destino principal ou cidades-chave do pacote. Cada alojamento pode ter o seu destino específico na Secção Financeiro.
               </span>
             </div>
           </div>
@@ -1063,7 +1063,7 @@ export const PackageFormPage: React.FC = () => {
                   placeholder={
                     index === 0
                       ? 'Ex: Taxa turística local paga no hotel'
-                      : 'Ex: Bagagem despachada / seguro-viagem'
+                      : 'Ex: Bagagem despachada / seguro de viagem'
                   }
                   aria-label={`Não incluído, linha ${index + 1}`}
                 />
@@ -1162,7 +1162,7 @@ export const PackageFormPage: React.FC = () => {
             Cancelar
           </button>
           <button type="submit" className="btn btn-primary" disabled={saving}>
-            {saving ? 'Salvando...' : isEditing ? 'Salvar Alterações' : 'Cadastrar Pacote Base'}
+            {saving ? 'A guardar...' : isEditing ? 'Guardar Alterações' : 'Registar Pacote Base'}
           </button>
         </div>
       </form>

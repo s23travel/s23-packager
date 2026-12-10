@@ -111,7 +111,7 @@ const mockInitialContent: StructuredPackageContent = {
   ctaLabel: 'Quero garantir minha vaga',
   incluso: [
     { icon: 'plane', title: 'Passagens aéreas internas', desc: 'Voos de savana para Zanzibar' },
-    { icon: 'bed', title: 'Hospedagem 5 estrelas', desc: 'Four Seasons Lodge com pensão completa' },
+    { icon: 'bed', title: 'Alojamento 5 estrelas', desc: 'Four Seasons Lodge com pensão completa' },
     S23_FIXED_INCLUSO_ITEM,
   ],
   naoIncluso: [

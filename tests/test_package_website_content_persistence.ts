@@ -92,7 +92,7 @@ const mockBasePackage: Package = {
 const mockContentV1: StructuredPackageContent = {
   title: 'Safári Serengeti VIP',
   category: 'África',
-  excerpt: 'A grande migração no Serengeti com hospedagem no Four Seasons.',
+  excerpt: 'A grande migração no Serengeti com alojamento no Four Seasons.',
   slug: 'safari-serengeti-vip',
   price: 5500,
   published: true,
@@ -224,13 +224,13 @@ runTest('8. Atualização de updated_at registra o momento exato da alteração'
   assert(new Date(saved!.updated_at).getTime() > 0);
 });
 
-runTest('9. Recuperação do conteúdo salvo restaura os dados corretos', () => {
+runTest('9. Recuperação do conteúdo guardado restaura os dados corretos', () => {
   const retrieved = mockRepo.getByPackageId(mockBasePackage.id);
   assert.strictEqual(retrieved?.content.slug, 'safari-serengeti-vip-experiencia-exclusiva');
   assert.strictEqual(retrieved?.filename, 'safari-serengeti-vip-experiencia-exclusiva.md');
 });
 
-runTest('10. Reabertura do editor com o conteúdo salvo sem necessidade de chamar IA', () => {
+runTest('10. Reabertura do editor com o conteúdo guardado sem necessidade de chamar IA', () => {
   const saved = mockRepo.getByPackageId(mockBasePackage.id);
   assert(saved !== null);
   // O editor é inicializado diretamente com saved.content
@@ -251,7 +251,7 @@ runTest('11. Download utiliza o Markdown persistido diretamente', () => {
   assert.strictEqual(downloadPayload.filename, 'safari-serengeti-vip-experiencia-exclusiva.md');
 });
 
-runTest('12. Download não chama Gemini nem recalcula o arquivo', () => {
+runTest('12. Download não chama Gemini nem recalcula o ficheiro', () => {
   // O download utiliza a coluna 'markdown' já persistida sem reprocessamento
   let geminiApiCalled = false;
   const triggerDownload = (record: PackageWebsiteContent) => {
@@ -340,7 +340,7 @@ runTest('19. Hotel soberano permanece referenciado', () => {
   assert.strictEqual(mockBasePackage.data.lodging?.[0]?.name, 'Four Seasons Safari Lodge Serengeti');
 });
 
-runTest('20. Regeneração com IA não substitui automaticamente a versão salva', () => {
+runTest('20. Regeneração com IA não substitui automaticamente a versão guardada', () => {
   const currentSaved = mockRepo.getByPackageId(mockBasePackage.id)!;
 
   // IA gera uma proposta volátil nova
@@ -356,7 +356,7 @@ runTest('20. Regeneração com IA não substitui automaticamente a versão salva
   assert.strictEqual(dbRecord.content.title, currentSaved.content.title);
 });
 
-runTest('21. Cancelar regeneração preserva versão salva anterior', () => {
+runTest('21. Cancelar regeneração preserva versão guardada anterior', () => {
   const savedBefore = mockRepo.getByPackageId(mockBasePackage.id)!;
   // Operador clica em cancelar: o estado do componente restaura savedBefore.content
   const restoredState = savedBefore.content;
@@ -391,7 +391,7 @@ runTest('25. Conteúdo não aparece em Nova Cotação ou detalhe de Cotação', 
   assert.strictEqual(isQuotationContentEnabled, false);
 });
 
-runTest('26. Conteúdo salvo continua independente de Cotações (snapshot)', () => {
+runTest('26. Conteúdo guardado continua independente de Cotações (snapshot)', () => {
   const clientQuotation: Quotation = {
     id: 'quote-test-999',
     package_id: mockBasePackage.id,
@@ -415,12 +415,12 @@ runTest('26. Conteúdo salvo continua independente de Cotações (snapshot)', ()
   assert.strictEqual(savedPackageContent.content.price, 5500);
 });
 
-runTest('27. Suporte a tokens de Light Mode para o estado de conteúdo salvo', () => {
+runTest('27. Suporte a tokens de Light Mode para o estado de conteúdo guardado', () => {
   const lightTokens = ['var(--bg-card)', 'var(--border-color)', 'var(--text-primary)', 'var(--bg-main)'];
   assert(lightTokens.every((t) => t.startsWith('var(--')));
 });
 
-runTest('28. Suporte a tokens de Dark Mode para o estado de conteúdo salvo', () => {
+runTest('28. Suporte a tokens de Dark Mode para o estado de conteúdo guardado', () => {
   const darkTokens = ['var(--bg-card)', 'var(--border-color)', 'var(--text-primary)', 'var(--bg-main)'];
   assert(darkTokens.every((t) => t.startsWith('var(--')));
 });

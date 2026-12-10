@@ -141,7 +141,7 @@ export function useFlyerCreator<TModel extends FlyerCreatorModel>(adapter: Flyer
     adapterRef.current.getCurrentFlyer(ownerId).then(current => {
       if (active) setAttachment(current);
     }).catch(loadError => {
-      if (active) setAttachmentError(loadError instanceof Error ? loadError.message : 'Não foi possível consultar a lâmina salva.');
+      if (active) setAttachmentError(loadError instanceof Error ? loadError.message : 'Não foi possível consultar a lâmina guardada.');
     }).finally(() => { if (active) setAttachmentLoaded(true); });
     return () => { active = false; };
   }, [open, ownerId, attachmentReload]);
@@ -309,7 +309,7 @@ export function useFlyerCreator<TModel extends FlyerCreatorModel>(adapter: Flyer
       clearServerPreview();
     } catch (saveError) {
       if (requestId.current === currentRequest) {
-        setError(saveError instanceof Error ? saveError.message : 'Não foi possível salvar a lâmina. A versão anterior continua disponível.');
+        setError(saveError instanceof Error ? saveError.message : 'Não foi possível guardar a lâmina. A versão anterior continua disponível.');
         try { setAttachment(await adapterRef.current.getCurrentFlyer(ownerId)); } catch { /* Exibe o erro original e mantém o último estado conhecido. */ }
       }
     } finally {
@@ -325,7 +325,7 @@ export function useFlyerCreator<TModel extends FlyerCreatorModel>(adapter: Flyer
       const savedBlob = await adapterRef.current.downloadSavedFlyer(ownerId, format);
       triggerFlyerDownload(savedBlob, adapterRef.current.savedFileName(format, flyer?.model?.destination), downloadUrls.current);
     } catch (downloadError) {
-      setError(downloadError instanceof Error ? downloadError.message : 'Não foi possível baixar a lâmina salva.');
+      setError(downloadError instanceof Error ? downloadError.message : 'Não foi possível transferir a lâmina guardada.');
     } finally { setDownloading(null); }
   };
 

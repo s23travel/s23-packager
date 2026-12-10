@@ -84,11 +84,11 @@ export function QuotationFlyerCreator({ quotation, open: openProp, showToggle = 
       <h2 id="quotation-flyer-title" className="card-title">Prévia da lâmina</h2>
       <p className={`package-flyer-status${creator.attachment ? ' is-saved' : ''}`} role="status" aria-live="polite">
         {creator.attachmentLoaded
-          ? creator.attachment ? 'Lâmina salva nesta cotação.' : 'Ainda não há uma lâmina salva nesta cotação.'
-          : 'Consultando a lâmina salva…'}
+          ? creator.attachment ? 'Lâmina guardada nesta cotação.' : 'Ainda não há uma lâmina guardada nesta cotação.'
+          : 'Consultando a lâmina guardada…'}
       </p>
       {creator.attachmentError && <div className="package-flyer-notice package-flyer-notice--error" role="alert">
-        <strong>Não foi possível consultar a lâmina salva</strong>
+        <strong>Não foi possível consultar a lâmina guardada</strong>
         <p>{creator.attachmentError}</p>
         <button type="button" className="btn btn-secondary" onClick={creator.retryAttachment}>Tentar novamente</button>
       </div>}
@@ -137,12 +137,12 @@ export function QuotationFlyerCreator({ quotation, open: openProp, showToggle = 
           saving={creator.saving}
           saved={Boolean(creator.attachment)}
           onSave={() => void creator.handleSave()}
-          sectionLabel="Salvar lâmina na cotação"
+          sectionLabel="Guardar lâmina na cotação"
           generateLabel="Gerar lâmina"
-          generateBusyLabel="Gerando a lâmina…"
-          saveLabel="Salvar lâmina na cotação"
-          replaceLabel="Substituir a lâmina salva"
-          saveBusyLabel="Salvando na cotação…"
+          generateBusyLabel="A gerar a lâmina…"
+          saveLabel="Guardar lâmina na cotação"
+          replaceLabel="Substituir a lâmina guardada"
+          saveBusyLabel="A guardar na cotação…"
           previewAlt="Prévia final da lâmina gerada no servidor"
         />}
       </div>}
@@ -151,7 +151,7 @@ export function QuotationFlyerCreator({ quotation, open: openProp, showToggle = 
         <FlyerSavedDownloads
           downloading={creator.downloading}
           onDownload={format => void creator.handleDownloadSaved(format)}
-          label="Baixar a última lâmina salva desta cotação"
+          label="Transferir a última lâmina guardada desta cotação"
         />
       </div>}
       {templateModel && <div className="package-flyer-controls">
@@ -167,7 +167,7 @@ export function QuotationFlyerCreator({ quotation, open: openProp, showToggle = 
               .map(leg => `${leg.carrier} · ${leg.route} · ${leg.date}`)
               .join(' / ')
           }</p>}
-          {templateModel.lodging && <p><strong>Hospedagem:</strong> {
+          {templateModel.lodging && <p><strong>Alojamento:</strong> {
             [templateModel.lodging.name, templateModel.lodging.dateRange, templateModel.lodging.nights, templateModel.lodging.mealPlan]
               .filter(Boolean).join(' · ')
           }</p>}

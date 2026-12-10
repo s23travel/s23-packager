@@ -126,7 +126,7 @@ async function runQuotationFinancialTests() {
   assert(updatedRec.expected_date === '2026-10-15', '19. Data prevista do recebimento atualizada');
   assert(updatedRec.expected_account_id === testAccount.id, '20. Conta de entrada do recebimento atribuída');
   assert(updatedRec.payment_method === 'payment_link', '21. Método de pagamento "payment_link" persistido');
-  assert(updatedRec.notes === 'Link de pagamento enviado ao cliente', '22. Observações do recebimento salvas');
+  assert(updatedRec.notes === 'Link de pagamento enviado ao cliente', '22. Observações do recebimento guardadas');
 
   // 6. Testar validação de método de pagamento inválido no banco
   const { error: invalidMethodErr } = await supabase
@@ -154,9 +154,9 @@ async function runQuotationFinancialTests() {
     expected_date: '2026-11-01',
     description: 'Saldo Final 50%',
   });
-  assert(Boolean(recInstallment2.id), '24. Segunda parcela de recebimento criada (divisão em parcelas)');
-  assert(Number(recInstallment2.amount) === 1600, '25. Valor da segunda parcela verificado (1600)');
-  assert(recInstallment2.payment_method === 'card', '26. Método de pagamento da segunda parcela registrado como "card"');
+  assert(Boolean(recInstallment2.id), '24. Segunda prestação de recebimento criada (divisão em prestações)');
+  assert(Number(recInstallment2.amount) === 1600, '25. Valor da segunda prestação verificado (1600)');
+  assert(recInstallment2.payment_method === 'card', '26. Método de pagamento da segunda prestação registado como "card"');
 
   // 8. Testar adicionar várias parcelas de pagamento a um serviço
   const payInstallment2 = await financialService.createCommitment({
@@ -169,10 +169,10 @@ async function runQuotationFinancialTests() {
     currency: 'EUR',
     status: 'planned',
     payment_method: 'transfer',
-    description: 'Segunda parcela hotel',
+    description: 'Segunda prestação hotel',
   });
-  assert(Boolean(payInstallment2.id), '27. Segunda parcela de pagamento adicionada ao serviço');
-  assert(payInstallment2.operation_service_id === service.id, '28. Parcela vinculada estritamente ao serviço');
+  assert(Boolean(payInstallment2.id), '27. Segunda prestação de pagamento adicionada ao serviço');
+  assert(payInstallment2.operation_service_id === service.id, '28. Prestação vinculada estritamente ao serviço');
 
   // 9. Testar informar fornecedor e alterar estado do serviço (Previsto -> Reservado -> Contratado -> Concluído -> Cancelado)
   const updatedService = await financialService.updateOperationService(service.id, {
@@ -218,12 +218,12 @@ async function runQuotationFinancialTests() {
   // 11. Testar "Cancelar Parcela" mantendo o compromisso no banco com status 'cancelled'
   const countBeforeCancel = (await supabase.from('financial_commitments').select('id', { count: 'exact' }).eq('operation_id', approval.operation_id)).count;
   const cancelledRec = await financialService.cancelCommitment(recInstallment2.id);
-  assert(cancelledRec.status === 'cancelled', '36. Parcela de recebimento cancelada com status "cancelled"');
+  assert(cancelledRec.status === 'cancelled', '36. Prestação de recebimento cancelada com status "cancelled"');
 
   const { data: recAfterCancel } = await supabase.from('financial_commitments').select('*').eq('id', recInstallment2.id).single();
-  assert(recAfterCancel?.status === 'cancelled', '37. Registro da parcela cancelada mantido no banco de dados');
+  assert(recAfterCancel?.status === 'cancelled', '37. Registo da prestação cancelada mantido no banco de dados');
   const countAfterCancel = (await supabase.from('financial_commitments').select('id', { count: 'exact' }).eq('operation_id', approval.operation_id)).count;
-  assert(countBeforeCancel === countAfterCancel, '38. Nenhuma linha excluída do banco ao cancelar parcela');
+  assert(countBeforeCancel === countAfterCancel, '38. Nenhuma linha eliminada do banco ao cancelar prestação');
 
   // 12. Testar que itens cancelados são excluídos dos totais previstos
   const activeReceivables = (await financialService.listCommitments(approval.operation_id))
@@ -231,7 +231,7 @@ async function runQuotationFinancialTests() {
   const totalActiveRecEUR = activeReceivables
     .filter((c) => c.currency === 'EUR')
     .reduce((sum, c) => sum + Number(c.amount), 0);
-  assert(totalActiveRecEUR === 1600, '39. Totais previstos ignoram a parcela cancelada (1600 EUR em vez de 3200 EUR)');
+  assert(totalActiveRecEUR === 1600, '39. Totais previstos ignoram a prestação cancelada (1600 EUR em vez de 3200 EUR)');
 
   // 13. Testar "Cancelar Serviço" mantendo o serviço e cancelando pagamentos previstos abertos em cascata
   const srvCountBefore = (await supabase.from('financial_operation_services').select('id', { count: 'exact' }).eq('operation_id', approval.operation_id)).count;
@@ -242,7 +242,7 @@ async function runQuotationFinancialTests() {
   const { data: srvInDb } = await supabase.from('financial_operation_services').select('*').eq('id', newService.id).single();
   assert(srvInDb?.status === 'cancelled', '42. Serviço cancelado preservado no banco');
   const srvCountAfter = (await supabase.from('financial_operation_services').select('id', { count: 'exact' }).eq('operation_id', approval.operation_id)).count;
-  assert(srvCountBefore === srvCountAfter, '43. Nenhuma linha de serviço excluída do banco ao cancelar serviço');
+  assert(srvCountBefore === srvCountAfter, '43. Nenhuma linha de serviço eliminada do banco ao cancelar serviço');
 
   const { data: payInDb } = await supabase.from('financial_commitments').select('*').eq('id', newServicePayable.id).single();
   assert(payInDb?.status === 'cancelled', '44. Pagamento vinculado ao serviço agora está com status "cancelled" no banco');
@@ -281,7 +281,7 @@ async function runQuotationFinancialTests() {
     operation_id: approval.operation_id,
     operation_service_id: srvWithSettledPay.id,
     type: 'payable',
-    counterparty_name: 'Guia Local Parcela 1',
+    counterparty_name: 'Guia Local Prestação 1',
     amount: 100,
     currency: 'EUR',
     status: 'planned',
@@ -290,7 +290,7 @@ async function runQuotationFinancialTests() {
     operation_id: approval.operation_id,
     operation_service_id: srvWithSettledPay.id,
     type: 'payable',
-    counterparty_name: 'Guia Local Parcela 2',
+    counterparty_name: 'Guia Local Prestação 2',
     amount: 200,
     currency: 'EUR',
     status: 'settled',
@@ -318,7 +318,7 @@ async function runQuotationFinancialTests() {
     .select('status')
     .eq('id', plannedLinkedPay.id)
     .single();
-  assert(payRollbackCheck?.status === 'planned', '50. Rollback garantido: parcela aberta permaneceu "planned"');
+  assert(payRollbackCheck?.status === 'planned', '50. Rollback garantido: prestação aberta permaneceu "planned"');
 
   // 15. Validar que a cotação original permanece intacta
   const originalQuoteCheck = await quotationsService.getQuotationById(quote.id);
@@ -360,7 +360,7 @@ async function runQuotationFinancialTests() {
     status: 'planned',
     payment_method: 'card',
     expected_date: '2026-11-10',
-    description: 'Parcela Ativa para Teste de Liquidação Real',
+    description: 'Prestação Ativa para Teste de Liquidação Real',
   });
 
   const recSettlement1 = await financialService.recordCommitmentSettlement({
@@ -372,9 +372,9 @@ async function runQuotationFinancialTests() {
     description: 'Entrada parcial do cliente',
   });
 
-  assert(Boolean(recSettlement1.transaction_id), '57. Recebimento parcial registrado com sucesso');
+  assert(Boolean(recSettlement1.transaction_id), '57. Recebimento parcial registado com sucesso');
   assert(recSettlement1.type === 'inflow', '58. Recebimento gerou transação do tipo "inflow"');
-  assert(Number(recSettlement1.amount) === 600, '59. Valor registrado confere com 600 EUR');
+  assert(Number(recSettlement1.amount) === 600, '59. Valor registado confere com 600 EUR');
   assert(recSettlement1.commitment_status === 'partially_settled', '60. Situação do compromisso atualizada para "partially_settled"');
   assert(Number(recSettlement1.pending_balance) === 1000, '61. Saldo pendente atualizado para 1000 EUR');
 
@@ -383,7 +383,7 @@ async function runQuotationFinancialTests() {
     .from('financial_transactions')
     .select('*')
     .eq('commitment_id', recInstallmentActive.id);
-  assert(recTxs?.length === 1, '62. Transação real vinculada à parcela persistida no banco');
+  assert(recTxs?.length === 1, '62. Transação real vinculada à prestação persistida no banco');
   assert(recTxs?.[0].type === 'inflow', '63. Tipo da transação é inflow');
 
   // Liquidação total do saldo pendente restante (1000 EUR)
@@ -393,10 +393,10 @@ async function runQuotationFinancialTests() {
     amount: 1000,
     transacted_at: '2026-10-25',
     reference: 'PIX-E2E-REC-2',
-    description: 'Quitação final da parcela',
+    description: 'Quitação final da prestação',
   });
 
-  assert(Boolean(recSettlement2.transaction_id), '64. Quitação final registrada com sucesso');
+  assert(Boolean(recSettlement2.transaction_id), '64. Quitação final registada com sucesso');
   assert(recSettlement2.commitment_status === 'settled', '65. Situação do compromisso atualizada para "settled" (Liquidado)');
   assert(Number(recSettlement2.pending_balance) === 0, '66. Saldo pendente zerado após quitação total');
 
@@ -411,7 +411,7 @@ async function runQuotationFinancialTests() {
     description: 'Adiantamento hotel fornecedor',
   });
 
-  assert(Boolean(paySettlement1.transaction_id), '67. Pagamento parcial de fornecedor registrado com sucesso');
+  assert(Boolean(paySettlement1.transaction_id), '67. Pagamento parcial de fornecedor registado com sucesso');
   assert(paySettlement1.type === 'outflow', '68. Pagamento a fornecedor gerou transação do tipo "outflow"');
   assert(paySettlement1.commitment_status === 'partially_settled', '69. Situação do compromisso a pagar atualizada para "partially_settled"');
   assert(Number(paySettlement1.pending_balance) === 600, '70. Saldo pendente a pagar atualizado para 600 EUR');
@@ -548,7 +548,7 @@ async function runQuotationFinancialTests() {
     cardReceivableErr = true;
     assert(err.message.includes('cartão de crédito') || err.message.includes('recebimento'), '83. Mensagem de erro de bloqueio de recebimento no cartão correta');
   }
-  assert(cardReceivableErr, '84. Bloqueio impede usar conta de cartão para registrar recebimento de cliente');
+  assert(cardReceivableErr, '84. Bloqueio impede usar conta de cartão para registar recebimento de cliente');
 
   // 17.3 Bloqueio: Exigir data de vencimento da fatura ao pagar com cartão
   let missingDueDateErr = false;
@@ -579,9 +579,9 @@ async function runQuotationFinancialTests() {
     invoice_due_date: '2026-11-20',
   });
 
-  assert(Boolean(cardSettlementResult.transaction_id), '87. Pagamento ao fornecedor com cartão registrado com sucesso');
+  assert(Boolean(cardSettlementResult.transaction_id), '87. Pagamento ao fornecedor com cartão registado com sucesso');
   assert(cardSettlementResult.type === 'outflow', '88. Transação gerada no cartão é do tipo "outflow"');
-  assert(Boolean(cardSettlementResult.invoice_commitment_id), '89. Parcela prevista da fatura do cartão criada atomicamente');
+  assert(Boolean(cardSettlementResult.invoice_commitment_id), '89. Prestação prevista da fatura do cartão criada atomicamente');
 
   // Validar a parcela da fatura gerada no banco de dados
   const { data: invoiceCommitment } = await supabase
@@ -590,7 +590,7 @@ async function runQuotationFinancialTests() {
     .eq('id', cardSettlementResult.invoice_commitment_id!)
     .single();
 
-  assert(Boolean(invoiceCommitment), '90. Registro da fatura localizado no banco de dados');
+  assert(Boolean(invoiceCommitment), '90. Registo da fatura localizado no banco de dados');
   assert(invoiceCommitment.is_credit_card_invoice === true, '91. Flag is_credit_card_invoice é true na fatura');
   assert(Number(invoiceCommitment.amount) === 250, '92. Valor da fatura é exatamente o mesmo valor pago ao fornecedor (250 EUR)');
   assert(invoiceCommitment.currency === 'EUR', '93. Moeda da fatura é EUR');
@@ -646,7 +646,7 @@ async function runQuotationFinancialTests() {
     description: 'Pagamento da fatura mensal do cartão Visa',
   });
   assert(Boolean(invoiceSettlement.transaction_id), '102. Fatura do cartão paga via conta bancária com sucesso');
-  assert(invoiceSettlement.type === 'outflow', '103. Saída registrada na conta bancária');
+  assert(invoiceSettlement.type === 'outflow', '103. Saída registada na conta bancária');
   assert(invoiceSettlement.commitment_status === 'settled', '104. Fatura do cartão liquidada com status "settled"');
   assert(Number(invoiceSettlement.pending_balance) === 0, '105. Saldo pendente da fatura zerado');
 
@@ -718,7 +718,7 @@ async function runQuotationFinancialTests() {
     operation_id: approval.operation_id,
   });
 
-  assert(sameCurrencyTransfer.success === true, '113. Transferência mesma moeda registrada com sucesso');
+  assert(sameCurrencyTransfer.success === true, '113. Transferência mesma moeda registada com sucesso');
   assert(sameCurrencyTransfer.source_currency === 'EUR', '114. Moeda de origem é EUR');
   assert(sameCurrencyTransfer.destination_currency === 'EUR', '115. Moeda de destino é EUR');
   assert(Number(sameCurrencyTransfer.source_amount) === 150, '116. Valor de origem é 150 EUR');
@@ -733,8 +733,8 @@ async function runQuotationFinancialTests() {
 
   assert(Boolean(transferTx), '118. Transação de transferência encontrada no banco');
   assert(transferTx.type === 'transfer', '119. Tipo de transação é "transfer"');
-  assert(transferTx.commitment_id === null, '120. Transferência não liquida nenhuma parcela (commitment_id é estritamente NULL)');
-  assert(transferTx.destination_account_id === eurAccount2.id, '121. Conta de destino registrada na transação');
+  assert(transferTx.commitment_id === null, '120. Transferência não liquida nenhuma prestação (commitment_id é estritamente NULL)');
+  assert(transferTx.destination_account_id === eurAccount2.id, '121. Conta de destino registada na transação');
 
   // 18.4 Transferência multimoeda (EUR -> BRL) com taxa de câmbio e custo de remessa opcional
   const crossCurrencyTransfer = await financialService.recordAccountTransfer({
@@ -751,13 +751,13 @@ async function runQuotationFinancialTests() {
     operation_id: approval.operation_id,
   });
 
-  assert(crossCurrencyTransfer.success === true, '122. Transferência multimoeda registrada com sucesso');
+  assert(crossCurrencyTransfer.success === true, '122. Transferência multimoeda registada com sucesso');
   assert(crossCurrencyTransfer.source_currency === 'EUR', '123. Moeda de origem da remessa é EUR');
   assert(crossCurrencyTransfer.destination_currency === 'BRL', '124. Moeda de destino da remessa é BRL');
   assert(Number(crossCurrencyTransfer.source_amount) === 500, '125. Valor de origem é 500 EUR');
   assert(Number(crossCurrencyTransfer.destination_amount) === 3075, '126. Valor de destino é 3075 BRL');
-  assert(Number(crossCurrencyTransfer.exchange_rate) === 6.15, '127. Taxa de câmbio 6.15 registrada');
-  assert(Number(crossCurrencyTransfer.transfer_fee) === 15.00, '128. Custo de remessa de 15 EUR registrado');
+  assert(Number(crossCurrencyTransfer.exchange_rate) === 6.15, '127. Taxa de câmbio 6.15 registada');
+  assert(Number(crossCurrencyTransfer.transfer_fee) === 15.00, '128. Custo de remessa de 15 EUR registado');
 
   const { data: crossTx } = await supabase
     .from('financial_transactions')
@@ -765,7 +765,7 @@ async function runQuotationFinancialTests() {
     .eq('id', crossCurrencyTransfer.transaction_id)
     .single();
 
-  assert(Boolean(crossTx), '129. Registro da transação cambial encontrado no banco');
+  assert(Boolean(crossTx), '129. Registo da transação cambial encontrado no banco');
   assert(Number(crossTx.exchange_rate) === 6.15, '130. Câmbio persistido no banco');
   assert(Number(crossTx.transfer_fee) === 15.00, '131. Tarifa de remessa persistida no banco');
   assert(crossTx.transfer_fee_currency === 'EUR', '132. Moeda da tarifa é EUR');

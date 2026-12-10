@@ -58,12 +58,12 @@ function simulateDevGuard(envDev: boolean, testUrl: string): boolean {
 
 assert(
   simulateDevGuard(true, `https://${PROD_SUPABASE_PROJECT_REF}.supabase.co`) === false,
-  '3. Ambiente de desenvolvimento bloqueia tentativa de conexão ao projeto de produção'
+  '3. Ambiente de desenvolvimento bloqueia tentativa de ligação ao projeto de produção'
 );
 
 assert(
   simulateDevGuard(true, `https://${DEV_SUPABASE_PROJECT_REF}.supabase.co`) === true,
-  '4. Ambiente de desenvolvimento permite conexão ao projeto packager-dev'
+  '4. Ambiente de desenvolvimento permite ligação ao projeto packager-dev'
 );
 
 // Validação determinística do utilitário parseJwtPayload

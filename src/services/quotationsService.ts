@@ -180,7 +180,7 @@ export const quotationsService = {
 
     if (input.status === 'accepted') {
       throw new Error(
-        'Não é permitido criar cotação diretamente com status aprovado. Salve como rascunho e utilize approveQuotationAndCreateOperation.'
+        'Não é permitido criar cotação diretamente com status aprovado. Guarde como rascunho e utilize approveQuotationAndCreateOperation.'
       );
     }
 
@@ -546,11 +546,11 @@ export const quotationsService = {
       if (op) {
         if (op.status === 'cancelled') {
           throw new Error(
-            'Esta cotação possui uma operação financeira vinculada ao histórico contábil e não pode ser excluída fisicamente. Utilize a opção de arquivamento para ocultá-la das listagens normais.'
+            'Esta cotação possui uma operação financeira vinculada ao histórico contábil e não pode ser eliminada fisicamente. Utilize a opção de arquivamento para ocultá-la das listagens normais.'
           );
         } else {
           throw new Error(
-            'Esta cotação possui uma operação financeira vinculada e não pode ser excluída para preservar o histórico financeiro.'
+            'Esta cotação possui uma operação financeira vinculada e não pode ser eliminada para preservar o histórico financeiro.'
           );
         }
       }
@@ -577,7 +577,7 @@ export const quotationsService = {
         msg.includes('violates foreign key')
       ) {
         throw new Error(
-          'Esta cotação possui uma operação financeira vinculada e não pode ser excluída para preservar o histórico financeiro.'
+          'Esta cotação possui uma operação financeira vinculada e não pode ser eliminada para preservar o histórico financeiro.'
         );
       }
 

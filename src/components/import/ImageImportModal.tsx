@@ -57,7 +57,7 @@ export const ImageImportModal: React.FC<ImageImportModalProps> = ({
 
     const validation = validateImageFilesBatch(filesArray, selectedImages.length);
     if (!validation.valid) {
-      setErrorMsg(validation.error || 'Erro na seleção de arquivos.');
+      setErrorMsg(validation.error || 'Erro na seleção de ficheiros.');
       return;
     }
 
@@ -143,9 +143,9 @@ export const ImageImportModal: React.FC<ImageImportModalProps> = ({
   const SERVICE_TYPE_LABELS: Record<string, string> = {
     outbound_transport: 'Transporte de Ida',
     inbound_transport: 'Transporte de Volta',
-    accommodation: 'Hospedagem',
+    accommodation: 'Alojamento',
     transfer: 'Transfer',
-    insurance: 'Seguro-viagem',
+    insurance: 'Seguro de viagem',
     additional: 'Serviço Adicional',
     taxes: 'Impostos / Taxas',
     other: 'Outros Custos',
@@ -181,7 +181,7 @@ export const ImageImportModal: React.FC<ImageImportModalProps> = ({
             </h3>
             <p className="modal-subtitle">
               {step === 'review'
-                ? 'Confira as informações consolidadas identificadas antes de aplicar ao formulário.'
+                ? 'Verifique as informações consolidadas identificadas antes de aplicar ao formulário.'
                 : `Carregue até 10 imagens de cotações para consolidar e preencher o ${
                     targetType === 'package' ? 'Novo Pacote' : 'Nova Cotação'
                   } com IA.`}
@@ -337,10 +337,10 @@ export const ImageImportModal: React.FC<ImageImportModalProps> = ({
             <div className="modal-loading-container">
               <div className="spinner-large" />
               <h4 style={{ marginTop: '1.25rem', marginBottom: '0.5rem' }}>
-                Analisando {selectedImages.length} imagem(ns) com IA...
+                A analisar {selectedImages.length} imagem(ns) com IA...
               </h4>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-                Consolidando informações de voos, hospedagem, transfers, datas, passageiros e custos em uma análise única.
+                Consolidando informações de voos, alojamento, transfers, datas, passageiros e custos em uma análise única.
               </p>
             </div>
           )}
@@ -353,7 +353,7 @@ export const ImageImportModal: React.FC<ImageImportModalProps> = ({
                 <div className="review-conflicts-box">
                   <div className="review-conflicts-header">
                     <span>⚠️</span>
-                    <span>Avisos de Conflitos Detectados entre Imagens (Revise antes de salvar)</span>
+                    <span>Avisos de Conflitos Detectados entre Imagens (Reveja antes de guardar)</span>
                   </div>
                   <ul className="review-conflicts-list">
                     {extractedData.conflicts.map((conf, idx) => (
@@ -438,7 +438,7 @@ export const ImageImportModal: React.FC<ImageImportModalProps> = ({
                   <span className="review-box-label" style={{ marginBottom: 0 }}>
                     🎒 Serviços Extraídos ({extractedData.services.length})
                   </span>
-                  <small style={{ color: 'var(--text-muted)' }}>Você pode remover itens indesejados antes de aplicar</small>
+                  <small style={{ color: 'var(--text-muted)' }}>Pode remover itens indesejados antes de aplicar</small>
                 </div>
 
                 {extractedData.services.length === 0 ? (

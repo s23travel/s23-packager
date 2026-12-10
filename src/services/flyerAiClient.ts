@@ -9,9 +9,9 @@ type Invoke = (name: string, options: { body: FlyerAiInput }) => Promise<{ data:
 
 const messages: Record<string, string> = {
   INVALID_INPUT: 'Informe um destino válido.',
-  INVALID_HINT: 'Revise a indicação da imagem: use de 3 a 200 caracteres, em uma linha e sem símbolos como < > { }.',
+  INVALID_HINT: 'Reveja a indicação da imagem: use de 3 a 200 caracteres, em uma linha e sem símbolos como < > { }.',
   UNAUTHORIZED: 'Entre na sua conta para gerar a lâmina.',
-  AUTH_UNAVAILABLE: 'Não foi possível validar sua sessão.',
+  AUTH_UNAVAILABLE: 'Não foi possível validar a sua sessão.',
   AI_NOT_CONFIGURED: 'A geração de IA não está configurada no servidor.',
   AI_RATE_LIMIT: 'Limite da IA atingido. Tente novamente mais tarde.',
   AI_UNAVAILABLE: 'Não foi possível concluir a geração com a IA. Tente novamente.',

@@ -45,7 +45,7 @@ runTest('1. Pacote com vários custos na mesma moeda (EUR)', () => {
 });
 
 // 2. Soma de transporte + hospedagem + serviços.
-runTest('2. Soma de transporte de ida e volta + hospedagem + serviços', () => {
+runTest('2. Soma de transporte de ida e volta + alojamento + serviços', () => {
   const components: CostComponent[] = [
     { id: '1', category: 'outbound_transport', description: 'Voo Ida', amount: 350.50, currency: 'EUR', quantity: 1 },
     { id: '2', category: 'inbound_transport', description: 'Voo Volta', amount: 320.25, currency: 'EUR', quantity: 1 },

@@ -80,7 +80,7 @@ const quotationRecord = {
         currency: 'EUR' as const,
         amount: 0,
         quantity: 1,
-        mealPlan: 'Café da manhã (BB)',
+        mealPlan: 'Pequeno-almoço (BB)',
       },
     ],
   },
@@ -182,7 +182,7 @@ async function run() {
   assert.ok(modelResult.model);
   assert.equal(modelResult.model?.template, 'quotation');
   assert.equal(modelResult.model?.clientName, 'Sandra Colognesi');
-  assert.equal(modelResult.model?.proposalDate, '11/11/2026', 'data da lâmina deve refletir updated_at, não a criação nem a data anterior salva no conteúdo');
+  assert.equal(modelResult.model?.proposalDate, '11/11/2026', 'data da lâmina deve refletir updated_at, não a criação nem a data anterior guardada no conteúdo');
   assert.equal(modelResult.model?.destination, 'Paris');
   assert.equal(modelResult.model?.subtitle, subtitle);
   assert.equal(modelResult.model?.price.total.formatted, '€ 700,00');
@@ -190,7 +190,7 @@ async function run() {
   assert.equal(modelResult.model?.balanceDueDate, '20/03');
   assert.deepEqual(modelResult.model?.included, [
     { kind: 'air', label: 'Aéreo' },
-    { kind: 'accommodation', label: 'Hospedagem com café da manhã' },
+    { kind: 'accommodation', label: 'Alojamento com pequeno-almoço' },
   ]);
   assert.equal(JSON.stringify(modelResult.model).includes('fornecedor secreto'), false, 'sem copy interno');
 

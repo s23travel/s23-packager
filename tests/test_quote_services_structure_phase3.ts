@@ -118,7 +118,7 @@ runTest('3. Múltiplos serviços heterogêneos somam custos corretamente', () =>
 });
 
 // 4. Múltiplos serviços do mesmo tipo
-runTest('4. Múltiplos serviços do mesmo tipo (ex: 2 hospedagens, 2 transfers)', () => {
+runTest('4. Múltiplos serviços do mesmo tipo (ex: 2 alojamentos, 2 transfers)', () => {
   const h1 = createDefaultServiceItem('accommodation', 'EUR', 'Tóquio');
   h1.description = 'Hotel Keio Plaza Tóquio';
   h1.amount = 600;
@@ -478,7 +478,7 @@ runTest('18. Carregamento e normalização em memória de cotação legada', () 
         id: 'h-leg-1',
         name: 'Hotel Quirinale Roma',
         destination: 'Roma',
-        mealPlan: 'Café da manhã (BB)',
+        mealPlan: 'Pequeno-almoço (BB)',
         nights: 5,
       },
     ],
@@ -544,11 +544,11 @@ runTest('21. Preservação de customNotes, extraServicesNotes e transferService'
     services: [],
     customNotes: 'Passaportes com validade mínima de 6 meses',
     extraServicesNotes: 'Passeio Chichen Itza opcional',
-    transferService: 'Transfer van compartilhada',
+    transferService: 'Transfer van partilhada',
   };
   assert.strictEqual(quoteData.customNotes, 'Passaportes com validade mínima de 6 meses');
   assert.strictEqual(quoteData.extraServicesNotes, 'Passeio Chichen Itza opcional');
-  assert.strictEqual(quoteData.transferService, 'Transfer van compartilhada');
+  assert.strictEqual(quoteData.transferService, 'Transfer van partilhada');
 });
 
 // 22. Snapshot independente do pacote base
@@ -613,13 +613,13 @@ runTest('23. Alteração no pacote base não impacta cotação já criada', () =
 });
 
 // 24. Múltiplas hospedagens
-runTest('24. Cotação suporta múltiplas hospedagens com regimes e destinos distintos', () => {
+runTest('24. Cotação suporta múltiplos alojamentos com regimes e destinos distintos', () => {
   const h1: ServiceItem = {
     id: 'h-1',
     type: 'accommodation',
     description: 'Hotel Atenas Centro',
     destination: 'Atenas',
-    mealPlan: 'Café da manhã (BB)',
+    mealPlan: 'Pequeno-almoço (BB)',
     amount: 300,
     currency: 'EUR',
     quantity: 1,
@@ -643,7 +643,7 @@ runTest('24. Cotação suporta múltiplas hospedagens com regimes e destinos dis
   });
 
   assert.strictEqual(summary.totalCost, 1200);
-  assert.strictEqual(h1.mealPlan, 'Café da manhã (BB)');
+  assert.strictEqual(h1.mealPlan, 'Pequeno-almoço (BB)');
   assert.strictEqual(h2.mealPlan, 'Meia-pensão (HB)');
 });
 

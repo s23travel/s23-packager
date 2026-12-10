@@ -64,7 +64,7 @@ runTest('1. Pacote novo com services[] constrói payload corretamente', () => {
 });
 
 // 2. destination no nível raiz
-runTest('2. destination no nível raiz é respeitado mesmo se diferente da hospedagem', () => {
+runTest('2. destination no nível raiz é respeitado mesmo se diferente do alojamento', () => {
   const pkg: Package = {
     id: 'pkg-dest-1',
     reference: 'PK-DEST',
@@ -133,7 +133,7 @@ runTest('4. Transporte de volta mapeado para inclusão comercial', () => {
 });
 
 // 5. Múltiplas hospedagens
-runTest('5. Múltiplas hospedagens refletidas no conteúdo sem sobreposição', () => {
+runTest('5. Múltiplos alojamentos refletidos no conteúdo sem sobreposição', () => {
   const pkg: Package = {
     id: 'pkg-multihotel',
     reference: 'PK-MULTI',
@@ -181,7 +181,7 @@ runTest('6. Transfer é mapeado para incluído', () => {
 });
 
 // 7. Seguro
-runTest('7. Seguro-viagem é mapeado para incluído', () => {
+runTest('7. Seguro de viagem é mapeado para incluído', () => {
   const pkg: Package = {
     id: 'pkg-ins',
     reference: 'PK-INS',
@@ -200,7 +200,7 @@ runTest('7. Seguro-viagem é mapeado para incluído', () => {
   };
 
   const input = buildContentGenerationInput({ package: pkg });
-  assert(input.includedServices.some((s) => s.includes('Seguro-viagem: Seguro Viagem Europa 30k')));
+  assert(input.includedServices.some((s) => s.includes('Seguro de viagem: Seguro Viagem Europa 30k')));
 });
 
 // 8. Serviços adicionais
@@ -287,7 +287,7 @@ runTest('11. Múltiplos serviços simultâneos são consolidados no payload', ()
       services: [
         { id: '1', type: 'outbound_transport', description: 'Porto → Atenas', carrier: 'Lufthansa', amount: 200, currency: 'EUR', quantity: 1 },
         { id: '2', type: 'inbound_transport', description: 'Atenas → Porto', carrier: 'Lufthansa', amount: 200, currency: 'EUR', quantity: 1 },
-        { id: '3', type: 'accommodation', description: 'Hotel Acropolis', mealPlan: 'Café da manhã', amount: 400, currency: 'EUR', quantity: 4 },
+        { id: '3', type: 'accommodation', description: 'Hotel Acropolis', mealPlan: 'Pequeno-almoço', amount: 400, currency: 'EUR', quantity: 4 },
         { id: '4', type: 'transfer', description: 'Aeroporto / Hotel in/out', amount: 60, currency: 'EUR', quantity: 1 },
         { id: '5', type: 'insurance', description: 'Seguro Viagem Plus', amount: 35, currency: 'EUR', quantity: 1 },
         { id: '6', type: 'additional', description: 'Ingresso Museu da Acrópole', amount: 25, currency: 'EUR', quantity: 1 },
@@ -306,7 +306,7 @@ runTest('12. Ausência de serviços opcionais não gera itens fictícios', () =>
   const pkg: Package = {
     id: 'pkg-minimal',
     reference: 'PK-MIN',
-    name: 'Somente Hospedagem',
+    name: 'Somente Alojamento',
     status: 'active',
     base_currency: 'EUR',
     created_at: '',

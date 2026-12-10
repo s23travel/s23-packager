@@ -79,7 +79,7 @@ runTest('4. Rejeição com erro claro quando submetidas 11 imagens', () => {
   );
   const res = validateImageFilesBatch(files, 0);
   assert.strictEqual(res.valid, false);
-  assert.strictEqual(res.error, 'Você pode analisar até 10 imagens por vez.');
+  assert.strictEqual(res.error, 'Pode analisar até 10 imagens por vez.');
 });
 
 // 5. Imagem acima de 8 MB
@@ -154,7 +154,7 @@ runTest('8. Horários de voo são preservados sem modificações indevidas', () 
 });
 
 // 9. Hospedagem
-runTest('9. Hospedagem é mapeada para type "accommodation" com metadados', () => {
+runTest('9. Alojamento é mapeada para type "accommodation" com metadados', () => {
   const raw = {
     destination: 'Paris',
     services: [
@@ -162,7 +162,7 @@ runTest('9. Hospedagem é mapeada para type "accommodation" com metadados', () =
         type: 'accommodation',
         description: 'Hotel Mercure Paris Centre',
         destination: 'Paris',
-        mealPlan: 'Café da manhã (BB)',
+        mealPlan: 'Pequeno-almoço (BB)',
         quantity: 5,
         amount: 600,
         currency: 'EUR',
@@ -174,12 +174,12 @@ runTest('9. Hospedagem é mapeada para type "accommodation" com metadados', () =
   assert.strictEqual(h.type, 'accommodation');
   assert.strictEqual(h.description, 'Hotel Mercure Paris Centre');
   assert.strictEqual(h.destination, 'Paris');
-  assert.strictEqual(h.mealPlan, 'Café da manhã (BB)');
+  assert.strictEqual(h.mealPlan, 'Pequeno-almoço (BB)');
   assert.strictEqual(h.quantity, 5);
 });
 
 // 10. Múltiplas hospedagens
-runTest('10. Múltiplas hospedagens não são sobrescritas e coexistem em services[]', () => {
+runTest('10. Múltiplos alojamentos não são sobrescritas e coexistem em services[]', () => {
   const raw = {
     destination: 'Grécia',
     services: [
@@ -217,7 +217,7 @@ runTest('12. Transfer é mapeado para type "transfer"', () => {
 });
 
 // 13. Seguro
-runTest('13. Seguro-viagem é mapeado para type "insurance"', () => {
+runTest('13. Seguro de viagem é mapeado para type "insurance"', () => {
   const raw = {
     services: [
       { type: 'insurance', description: 'Seguro Viagem Europa 30k', amount: 35, currency: 'EUR' },
@@ -228,7 +228,7 @@ runTest('13. Seguro-viagem é mapeado para type "insurance"', () => {
 });
 
 // 14. Serviço adicional
-runTest('14. Serviço adicional (passeio, aluguel) mapeia para "additional"', () => {
+runTest('14. Serviço adicional (passeio, aluguer) mapeia para "additional"', () => {
   const raw = {
     services: [
       { type: 'additional', description: 'Passeio Guiado Vaticano', amount: 65, currency: 'EUR' },
@@ -335,7 +335,7 @@ runTest('23. Valores numéricos não identificados não são alucinados', () => 
 });
 
 // 24. Conflito entre imagens
-runTest('24. Conflito detectado entre imagens é registrado estruturadamente', () => {
+runTest('24. Conflito detectado entre imagens é registado estruturadamente', () => {
   const raw = {
     services: [],
     conflicts: [
@@ -445,7 +445,7 @@ runTest('30. Aplicação ao formulário injeta destination e services[] diretame
 });
 
 // 31. Edição após importação
-runTest('31. Usuário pode editar valores do serviço importado no formulário', () => {
+runTest('31. Utilizador pode editar valores do serviço importado no formulário', () => {
   const item: ServiceItem = { id: 'uuid-1', type: 'accommodation', description: 'Hotel Original', amount: 200, quantity: 1, currency: 'EUR' };
   // Edição
   const updatedItem = { ...item, description: 'Hotel Editado pelo Operador', amount: 250 };
@@ -454,7 +454,7 @@ runTest('31. Usuário pode editar valores do serviço importado no formulário',
 });
 
 // 32. Remoção após importação
-runTest('32. Usuário pode remover um serviço importado da lista', () => {
+runTest('32. Utilizador pode remover um serviço importado da lista', () => {
   let list: ServiceItem[] = [
     { id: '1', type: 'outbound_transport', description: 'Voo', amount: 100, quantity: 1, currency: 'EUR' },
     { id: '2', type: 'transfer', description: 'Transfer', amount: 50, quantity: 1, currency: 'EUR' },
@@ -491,7 +491,7 @@ runTest('35. Formato de erro controlado da Edge Function é devidamente estrutur
   const errorPayload = {
     success: false,
     error: 'FILE_TOO_LARGE',
-    details: 'Arquivo excede o limite máximo permitido de 8MB.',
+    details: 'Ficheiro excede o limite máximo permitido de 8MB.',
   };
   assert.strictEqual(errorPayload.success, false);
   assert(errorPayload.error.includes('FILE_TOO_LARGE'));

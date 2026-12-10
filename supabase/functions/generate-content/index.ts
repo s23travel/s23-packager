@@ -62,7 +62,7 @@ serve(async (req) => {
         JSON.stringify({
           error: 'GEMINI_API_KEY_MISSING',
           message:
-            'A variável GEMINI_API_KEY não está configurada nos secrets do Supabase Edge Functions. Configure a secret GEMINI_API_KEY nas configurações de Edge Functions do projeto Supabase.',
+            'A variável GEMINI_API_KEY não está configurada nos secrets do Supabase Edge Functions. Configure a secret GEMINI_API_KEY nas definições de Edge Functions do projeto Supabase.',
         }),
         {
           status: 500,
@@ -86,7 +86,7 @@ REGRAS DE OURO — DADOS COMERCIAIS SOBERANOS (NÍVEL 1):
 1. Preço de Venda ao Público: O valor comercial deve ser exatamente ${salePrice}. NUNCA altere ou deduza custos/margens.
 2. Moeda: ${input.currency}.
 3. Destino Comercial: ${input.destination}.
-4. Hotel: Use sempre descrição genérica (ex: "Hospedagem selecionada" ou "Hospedagem em hotel"). NUNCA invente nem mencione nome específico de hotel.
+4. Hotel: Use sempre descrição genérica (ex: "Alojamento selecionado" ou "Alojamento em hotel"). NUNCA invente nem mencione nome específico de hotel.
 5. Serviços Contratados (Fonte Autoritativa):
 ${servicesList}
 6. Itens Inclusos: Baseie-se estritamente nos serviços contratados acima e nos itens fornecidos: ${JSON.stringify(input.includedServices || [])}.
@@ -99,7 +99,7 @@ ${servicesList}
 REGRAS DE GENERALIZAÇÃO PARA O WEBSITE PÚBLICO:
 - PROIBIÇÃO DE COMPANHIAS AÉREAS: NUNCA mencione nomes explícitos de companhias aéreas (ex: Ryanair, TAP, Latam). Escreva de forma genérica: "voo de ida", "voo de volta", "transporte aéreo".
 - PROIBIÇÃO DE HORÁRIOS DE VOOS: NUNCA mencione horários específicos de partida ou chegada (ex: 15:05 → 19:20). Descreva genericamente o transporte aéreo.
-- PROIBIÇÃO DE NOME EXPLÍCITO DE HOTEL: NUNCA cite o nome do hotel no texto ou itens inclusos. Use termos genéricos como "hospedagem selecionada", "hospedagem em hotel" ou "acomodação em hotel".
+- PROIBIÇÃO DE NOME EXPLÍCITO DE HOTEL: NUNCA cite o nome do hotel no texto ou itens inclusos. Use termos genéricos como "alojamento selecionado", "alojamento em hotel" ou "acomodação em hotel".
 
 PESQUISA WEB (GOOGLE SEARCH GROUNDING - NÍVEL 2):
 Pesquise informações reais e públicas sobre o destino (${input.destination}) para enriquecer o bloco 'sobre' e 'infoDestino' (clima, cultura, documentação para brasileiros, atrativos principais).

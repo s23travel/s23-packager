@@ -79,7 +79,7 @@ const getDueInfo = (expectedDate: string | null, isOverdue: boolean) => {
 const getCommitmentStatusBadge = (status: string, type: 'receivable' | 'payable') => {
   if (status === 'partially_settled') {
     return (
-      <span className="badge badge-warning" title="Parcela com liquidação parcial registrada">
+      <span className="badge badge-warning" title="Prestação com liquidação parcial registada">
         {type === 'receivable' ? 'Parcialmente Recebido' : 'Parcialmente Pago'}
       </span>
     );
@@ -469,13 +469,13 @@ export const FinancialPage: React.FC = () => {
           description: accDesc.trim() || undefined,
           active: accActive,
         });
-        setFeedback({ type: 'success', message: 'Nova conta cadastrada com sucesso.' });
+        setFeedback({ type: 'success', message: 'Nova conta registada com sucesso.' });
       }
       setIsAddingNewAccount(false);
       setEditingAccountId(null);
       await loadData();
     } catch (err: any) {
-      setFeedback({ type: 'error', message: `Erro ao salvar conta: ${err.message}` });
+      setFeedback({ type: 'error', message: `Erro ao guardar conta: ${err.message}` });
     } finally {
       setSaving(false);
     }
@@ -524,7 +524,7 @@ export const FinancialPage: React.FC = () => {
   const handleDeleteAccount = async (acc: FinancialAccount) => {
     if (
       !window.confirm(
-        `Deseja realmente excluir fisicamente a conta "${acc.name}" (${acc.currency})?\n\nEsta ação apagará permanentemente a conta do cadastro. Contas com histórico contábil vinculado não poderão ser excluídas.`
+        `Pretende realmente eliminar fisicamente a conta "${acc.name}" (${acc.currency})?\n\nEsta ação apagará permanentemente a conta do registo. Contas com histórico contábil vinculado não poderão ser eliminadas.`
       )
     ) {
       return;
@@ -534,11 +534,11 @@ export const FinancialPage: React.FC = () => {
       await financialService.deleteAccount(acc.id);
       setFeedback({
         type: 'success',
-        message: `Conta "${acc.name}" excluída com sucesso.`,
+        message: `Conta "${acc.name}" eliminada com sucesso.`,
       });
       await loadData();
     } catch (err: any) {
-      setFeedback({ type: 'error', message: `Erro ao excluir conta: ${err.message}` });
+      setFeedback({ type: 'error', message: `Erro ao eliminar conta: ${err.message}` });
     } finally {
       setSaving(false);
     }
@@ -589,11 +589,11 @@ export const FinancialPage: React.FC = () => {
       setIsAdjustmentModalOpen(false);
       setFeedback({
         type: 'success',
-        message: `Transação de ajuste de ${adjBalanceDirection === 'positive' ? '+' : '−'}${formatMoney(amount, targetAccount.currency)} registrada com sucesso em "${targetAccount.name}".`,
+        message: `Transação de ajuste de ${adjBalanceDirection === 'positive' ? '+' : '−'}${formatMoney(amount, targetAccount.currency)} registada com sucesso em "${targetAccount.name}".`,
       });
       await loadData();
     } catch (err: any) {
-      setFeedback({ type: 'error', message: `Erro ao registrar ajuste: ${err.message}` });
+      setFeedback({ type: 'error', message: `Erro ao registar ajuste: ${err.message}` });
     } finally {
       setSaving(false);
     }
@@ -749,7 +749,7 @@ export const FinancialPage: React.FC = () => {
     if (settlementTarget.type === 'receivable' && selectedAcc.type === 'credit_card') {
       setFeedback({
         type: 'error',
-        message: 'Não é permitido utilizar conta do tipo cartão de crédito para registrar recebimentos de clientes.',
+        message: 'Não é permitido utilizar conta do tipo cartão de crédito para registar recebimentos de clientes.',
       });
       return;
     }
@@ -799,7 +799,7 @@ export const FinancialPage: React.FC = () => {
         message: `${actionName} de ${formatMoney(res.amount, res.currency)} liquidado com sucesso.${residualNotice}${invoiceNotice}`,
       });
     } catch (err: any) {
-      setFeedback({ type: 'error', message: `Erro ao registrar liquidação: ${err.message}` });
+      setFeedback({ type: 'error', message: `Erro ao registar liquidação: ${err.message}` });
     } finally {
       setSaving(false);
     }
@@ -840,7 +840,7 @@ export const FinancialPage: React.FC = () => {
         <div>
           <h1 className="page-title">Ambiente Financeiro Global</h1>
           <p className="page-subtitle">
-            Posição consolidada de tesouraria, administração cadastral de contas, compromissos operacionais e extrato contábil.
+            Posição consolidada de tesouraria, administração de registo de contas, compromissos operacionais e extrato contábil.
           </p>
         </div>
 
@@ -850,7 +850,7 @@ export const FinancialPage: React.FC = () => {
             className="btn btn-secondary"
             onClick={handleOpenTransferModal}
             disabled={loading || saving}
-            title="Transferir recursos entre contas gerando lançamentos históricos"
+            title="Transferir recursos entre contas a gerar lançamentos históricos"
           >
             Transferir entre contas
           </button>
@@ -859,7 +859,7 @@ export const FinancialPage: React.FC = () => {
             className="btn btn-primary"
             onClick={handleOpenAccountModal}
             disabled={loading || saving}
-            title="Cadastrar nova conta ou gerenciar dados cadastrais"
+            title="Registar nova conta ou gerir dados de registo"
           >
             Administrar Contas ({allAccounts.length})
           </button>
@@ -1042,10 +1042,10 @@ export const FinancialPage: React.FC = () => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
             <div>
               <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600 }}>
-                Contas — Cadastro, Status e Dados de Abertura
+                Contas — Registo, Status e Dados de Abertura
               </h3>
               <p style={{ margin: '0.2rem 0 0 0', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-                Administração cadastral de contas bancárias, caixas e cartões da agência. Esta área não realiza lançamentos contábeis.
+                Administração de registo de contas bancárias, caixas e cartões da agência. Esta área não realiza lançamentos contábeis.
               </p>
             </div>
             <button
@@ -1062,10 +1062,10 @@ export const FinancialPage: React.FC = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.75rem' }}>
               <div style={{ flex: '1 1 520px' }}>
                 <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
-                  Painel Administrativo de Cadastro &amp; Saldos de Abertura
+                  Painel Administrativo de Registo &amp; Saldos de Abertura
                 </div>
                 <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                  Esta tela destina-se <strong>exclusivamente ao cadastro de contas, edição de nomes, ativação/desativação e fixação dos dados de abertura</strong> (saldo inicial e data de referência). Ela <strong>não processa lançamentos nem registra movimentações</strong>. Para transferências entre contas ou conciliações com lançamento histórico de ajuste, utilize a aba <strong>Movimentações &amp; Ajustes</strong>.
+                  Este ecrã destina-se <strong>exclusivamente ao registo de contas, edição de nomes, ativação/desativação e fixação dos dados de abertura</strong> (saldo inicial e data de referência). Ela <strong>não processa lançamentos nem registra movimentações</strong>. Para transferências entre contas ou conciliações com lançamento histórico de ajuste, utilize a aba <strong>Movimentações &amp; Ajustes</strong>.
                 </div>
               </div>
               <button
@@ -1094,15 +1094,15 @@ export const FinancialPage: React.FC = () => {
                     <th>Moeda</th>
                     <th style={{ textAlign: 'right' }}>Saldo de Abertura</th>
                     <th>Data de Abertura</th>
-                    <th>Status Cadastral</th>
-                    <th style={{ textAlign: 'center' }}>Ações Cadastrais</th>
+                    <th>Estado de registo</th>
+                    <th style={{ textAlign: 'center' }}>Ações de registo</th>
                   </tr>
                 </thead>
                 <tbody>
                   {eurAccountsAdmin.length === 0 ? (
                     <tr>
                       <td colSpan={7} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '1.5rem' }}>
-                        Nenhuma conta em EUR cadastrada.
+                        Nenhuma conta em EUR registada.
                       </td>
                     </tr>
                   ) : (
@@ -1194,9 +1194,9 @@ export const FinancialPage: React.FC = () => {
                               style={{ fontSize: '0.75rem', padding: '0.2rem 0.5rem' }}
                               onClick={() => handleDeleteAccount(acc)}
                               disabled={saving}
-                              title="Excluir conta fisicamente"
+                              title="Eliminar conta fisicamente"
                             >
-                              Excluir
+                              Eliminar
                             </button>
                           </div>
                         </td>
@@ -1223,15 +1223,15 @@ export const FinancialPage: React.FC = () => {
                     <th>Moeda</th>
                     <th style={{ textAlign: 'right' }}>Saldo de Abertura</th>
                     <th>Data de Abertura</th>
-                    <th>Status Cadastral</th>
-                    <th style={{ textAlign: 'center' }}>Ações Cadastrais</th>
+                    <th>Estado de registo</th>
+                    <th style={{ textAlign: 'center' }}>Ações de registo</th>
                   </tr>
                 </thead>
                 <tbody>
                   {brlAccountsAdmin.length === 0 ? (
                     <tr>
                       <td colSpan={7} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '1.5rem' }}>
-                        Nenhuma conta em BRL cadastrada.
+                        Nenhuma conta em BRL registada.
                       </td>
                     </tr>
                   ) : (
@@ -1323,9 +1323,9 @@ export const FinancialPage: React.FC = () => {
                               style={{ fontSize: '0.75rem', padding: '0.2rem 0.5rem' }}
                               onClick={() => handleDeleteAccount(acc)}
                               disabled={saving}
-                              title="Excluir conta fisicamente"
+                              title="Eliminar conta fisicamente"
                             >
-                              Excluir
+                              Eliminar
                             </button>
                           </div>
                         </td>
@@ -1349,7 +1349,7 @@ export const FinancialPage: React.FC = () => {
               lineHeight: 1.45,
             }}
           >
-            ℹ️ <strong>Entendimento Contábil:</strong> O <em>Saldo de Abertura</em> representa o saldo inicial informado no momento do cadastro ou abertura da conta. Ele é uma referência estática e <strong>não é alterado</strong> por transferências, pagamentos, recebimentos ou ajustes. O saldo disponível e consolidado em tempo real é apurado na aba <strong>Visão Geral</strong>, e qualquer conciliação deve ser lançada na aba <strong>Movimentações &amp; Ajustes</strong>.
+            ℹ️ <strong>Entendimento Contábil:</strong> O <em>Saldo de Abertura</em> representa o saldo inicial informado no momento do registo ou abertura da conta. Ele é uma referência estática e <strong>não é alterado</strong> por transferências, pagamentos, recebimentos ou ajustes. O saldo disponível e consolidado em tempo real é apurado na aba <strong>Visão Geral</strong>, e qualquer conciliação deve ser lançada na aba <strong>Movimentações &amp; Ajustes</strong>.
           </div>
         </div>
       )}
@@ -1740,7 +1740,7 @@ export const FinancialPage: React.FC = () => {
                                 style={{ fontSize: '0.75rem', padding: '0.2rem 0.6rem', whiteSpace: 'nowrap' }}
                                 onClick={() => handleOpenSettlement(c)}
                                 disabled={saving}
-                                title="Registrar recebimento real (parcial ou total)"
+                                title="Registar recebimento real (parcial ou total)"
                               >
                                 ✓ Liquidar
                               </button>
@@ -1910,7 +1910,7 @@ export const FinancialPage: React.FC = () => {
                                 style={{ fontSize: '0.75rem', padding: '0.2rem 0.6rem', whiteSpace: 'nowrap' }}
                                 onClick={() => handleOpenSettlement(c)}
                                 disabled={saving}
-                                title={c.is_credit_card_invoice ? 'Registrar pagamento de fatura do cartão' : 'Registrar pagamento real (parcial ou total)'}
+                                title={c.is_credit_card_invoice ? 'Registar pagamento de fatura do cartão' : 'Registar pagamento real (parcial ou total)'}
                               >
                                 ✓ Liquidar
                               </button>
@@ -2356,16 +2356,16 @@ export const FinancialPage: React.FC = () => {
                 className="btn btn-sm btn-primary"
                 onClick={() => handleOpenNewAdjustment()}
                 disabled={loading || saving || activeAccounts.length === 0}
-                title="Registrar um lançamento histórico de ajuste de saldo"
+                title="Registar um lançamento histórico de ajuste de saldo"
               >
-                ± Registrar ajuste
+                ± Registar ajuste
               </button>
               <button
                 type="button"
                 className="btn btn-sm btn-secondary"
                 onClick={handleOpenTransferModal}
                 disabled={loading || saving || activeAccounts.length < 2}
-                title="Transferir entre contas gerando movimentações históricas"
+                title="Transferir entre contas a gerar movimentações históricas"
               >
                 ⇄ Transferir entre contas
               </button>
@@ -2404,7 +2404,7 @@ export const FinancialPage: React.FC = () => {
                 <span>🔒</span> Saldo de Abertura Inalterado
               </div>
               <div style={{ color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                Movimentações e conciliações <strong>não alteram os dados de abertura</strong> das contas. O saldo disponível apurado pelo sistema resulta da soma estrita entre o saldo de abertura cadastrado e a totalidade das transações históricas executadas.
+                Movimentações e conciliações <strong>não alteram os dados de abertura</strong> das contas. O saldo disponível apurado pelo sistema resulta da soma estrita entre o saldo de abertura registado e a totalidade das transações históricas executadas.
               </div>
             </div>
           </div>
@@ -2558,10 +2558,10 @@ export const FinancialPage: React.FC = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700 }}>
-                  Cadastro e Configuração de Contas
+                  Registo e Configuração de Contas
                 </h3>
                 <p style={{ margin: '0.2rem 0 0 0', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-                  Administração cadastral de contas bancárias, caixas e cartões da agência.
+                  Administração de registo de contas bancárias, caixas e cartões da agência.
                 </p>
               </div>
               <button
@@ -2587,9 +2587,9 @@ export const FinancialPage: React.FC = () => {
               }}
             >
               <strong style={{ color: 'var(--accent-primary)', display: 'block', marginBottom: '0.15rem' }}>
-                🏛️ Painel Administrativo de Cadastro
+                🏛️ Painel Administrativo de Registo
               </strong>
-              Este painel destina-se exclusivamente ao cadastro de contas, edição de nomes, ativação/desativação e fixação do saldo e data de abertura. <strong>Não realiza lançamentos ou movimentações financeiras.</strong> Para conciliações de saldo ou transferências, utilize a aba <strong>Movimentações &amp; Ajustes</strong>.
+              Este painel destina-se exclusivamente ao registo de contas, edição de nomes, ativação/desativação e fixação do saldo e data de abertura. <strong>Não realiza lançamentos ou movimentações financeiras.</strong> Para conciliações de saldo ou transferências, utilize a aba <strong>Movimentações &amp; Ajustes</strong>.
             </div>
 
             {/* Formulário de Nova / Editar Conta */}
@@ -2714,7 +2714,7 @@ export const FinancialPage: React.FC = () => {
                     className="btn btn-sm btn-primary"
                     disabled={saving || !accName.trim()}
                   >
-                    {saving ? 'Salvando...' : editingAccountId ? 'Salvar Alterações' : 'Cadastrar Conta'}
+                    {saving ? 'A guardar...' : editingAccountId ? 'Guardar Alterações' : 'Registar Conta'}
                   </button>
                 </div>
               </form>
@@ -2741,15 +2741,15 @@ export const FinancialPage: React.FC = () => {
                     <th style={{ padding: '0.5rem' }}>Moeda</th>
                     <th style={{ padding: '0.5rem', textAlign: 'right' }}>Saldo de Abertura</th>
                     <th style={{ padding: '0.5rem' }}>Data de Abertura</th>
-                    <th style={{ padding: '0.5rem' }}>Status Cadastral</th>
-                    <th style={{ padding: '0.5rem', textAlign: 'center' }}>Ações Cadastrais</th>
+                    <th style={{ padding: '0.5rem' }}>Estado de registo</th>
+                    <th style={{ padding: '0.5rem', textAlign: 'center' }}>Ações de registo</th>
                   </tr>
                 </thead>
                 <tbody>
                   {allAccounts.length === 0 ? (
                     <tr>
                       <td colSpan={7} style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                        Nenhuma conta cadastrada.
+                        Nenhuma conta registada.
                       </td>
                     </tr>
                   ) : (
@@ -2837,9 +2837,9 @@ export const FinancialPage: React.FC = () => {
                               style={{ fontSize: '0.72rem', padding: '0.2rem 0.45rem' }}
                               onClick={() => handleDeleteAccount(acc)}
                               disabled={saving}
-                              title="Excluir conta fisicamente"
+                              title="Eliminar conta fisicamente"
                             >
-                              Excluir
+                              Eliminar
                             </button>
                           </div>
                         </td>
@@ -2928,7 +2928,7 @@ export const FinancialPage: React.FC = () => {
               <strong style={{ color: 'var(--accent-primary)', display: 'block', marginBottom: '0.15rem' }}>
                 Lançamento de Movimento Histórico
               </strong>
-              Esta transferência cria duas movimentações no extrato histórico: uma saída na conta de origem e uma entrada na conta de destino. Os saldos de abertura e configurações de cadastro de ambas as contas permanecem inalterados.
+              Esta transferência cria duas movimentações no extrato histórico: uma saída na conta de origem e uma entrada na conta de destino. Os saldos de abertura e definições de registo de ambas as contas permanecem inalterados.
             </div>
 
             <form onSubmit={handleExecuteTransfer}>
@@ -3125,7 +3125,7 @@ export const FinancialPage: React.FC = () => {
                   className="btn btn-primary"
                   disabled={saving || !transferAmount}
                 >
-                  {saving ? 'Registrando...' : 'Confirmar Transferência'}
+                  {saving ? 'A registar...' : 'Confirmar Transferência'}
                 </button>
               </div>
             </form>
@@ -3167,7 +3167,7 @@ export const FinancialPage: React.FC = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700 }}>
-                  Registrar Ajuste de Saldo
+                  Registar Ajuste de Saldo
                 </h3>
                 <p style={{ margin: '0.2rem 0 0 0', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
                   Movimentação contábil para conciliação do saldo real em caixa
@@ -3198,7 +3198,7 @@ export const FinancialPage: React.FC = () => {
               <strong style={{ color: 'var(--accent-primary)', display: 'block', marginBottom: '0.2rem' }}>
                 ℹ️ Criação de Transação Histórica
               </strong>
-              Este ajuste registrará um lançamento financeiro histórico permanente no extrato contábil (<code>balance_adjustment</code>). O <strong>saldo atual</strong> é recalculado pelo motor contábil, mantendo o <strong>Saldo de Abertura</strong> e os dados cadastrais da conta rigorosamente inalterados.
+              Este ajuste registará um lançamento financeiro histórico permanente no extrato contábil (<code>balance_adjustment</code>). O <strong>saldo atual</strong> é recalculado pelo motor contábil, mantendo o <strong>Saldo de Abertura</strong> e os dados de registo da conta rigorosamente inalterados.
             </div>
 
             <form onSubmit={handleSaveBalanceAdjustment}>
@@ -3315,7 +3315,7 @@ export const FinancialPage: React.FC = () => {
                   className="btn btn-sm btn-primary"
                   disabled={saving || !adjBalanceAmount || !adjBalanceReason.trim() || !adjAccountId}
                 >
-                  {saving ? 'Registrando...' : `Registrar Ajuste ${adjBalanceDirection === 'positive' ? '(+)' : '(−)'}`}
+                  {saving ? 'A registar...' : `Registar Ajuste ${adjBalanceDirection === 'positive' ? '(+)' : '(−)'}`}
                 </button>
               </div>
             </form>
@@ -3359,13 +3359,13 @@ export const FinancialPage: React.FC = () => {
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700 }}>
                   {settlementTarget.type === 'receivable'
-                    ? 'Registrar Recebimento'
+                    ? 'Registar Recebimento'
                     : settlementTarget.is_credit_card_invoice
-                    ? 'Registrar Pagamento da Fatura do Cartão'
-                    : 'Registrar Pagamento a Fornecedor'}
+                    ? 'Registar Pagamento da Fatura do Cartão'
+                    : 'Registar Pagamento a Fornecedor'}
                 </h3>
                 <p style={{ margin: '0.2rem 0 0 0', color: 'var(--text-muted)', fontSize: '0.82rem' }}>
-                  Liquidação operacional em caixa com registro de movimentação permanente
+                  Liquidação operacional em caixa com registo de movimentação permanente
                 </p>
               </div>
               <button
@@ -3436,7 +3436,7 @@ export const FinancialPage: React.FC = () => {
 
                     {settlementTarget.description && (
                       <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                        <strong>Item / Parcela:</strong> {settlementTarget.description}
+                        <strong>Item / Prestação:</strong> {settlementTarget.description}
                       </div>
                     )}
 
@@ -3487,10 +3487,10 @@ export const FinancialPage: React.FC = () => {
                   {eligibleAccounts.length === 0 ? (
                     <div className="card" style={{ background: 'rgba(239, 68, 68, 0.08)', borderColor: 'var(--danger)', marginBottom: '1rem', padding: '1rem' }}>
                       <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--danger)', fontWeight: 600 }}>
-                        ⚠️ Não há contas financeiras ativas elegíveis cadastradas na moeda {settlementTarget.currency}.
+                        ⚠️ Não há contas financeiras ativas elegíveis registadas na moeda {settlementTarget.currency}.
                       </p>
                       <p style={{ margin: '0.35rem 0 0.75rem 0', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                        Para liquidar este compromisso sem conversão indevida, cadastre ou ative previamente uma conta em {settlementTarget.currency}.
+                        Para liquidar este compromisso sem conversão indevida, registe ou ative previamente uma conta em {settlementTarget.currency}.
                       </p>
                       <button
                         type="button"
@@ -3502,7 +3502,7 @@ export const FinancialPage: React.FC = () => {
                           setAccCurrency(settlementTarget.currency);
                         }}
                       >
-                        + Cadastrar Conta em {settlementTarget.currency}
+                        + Registar Conta em {settlementTarget.currency}
                       </button>
                     </div>
                   ) : (
@@ -3696,7 +3696,7 @@ export const FinancialPage: React.FC = () => {
                       }
                     >
                       {saving
-                        ? 'Processando Liquidação...'
+                        ? 'A processar Liquidação...'
                         : isFull
                         ? '✓ Confirmar Liquidação Total'
                         : '✓ Confirmar Liquidação Parcial'}

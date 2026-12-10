@@ -133,19 +133,19 @@ async function runLiveSplitCommitmentTests() {
     });
 
     assert(splitRes1.success === true, '8. splitCommitment executou com sucesso para valor par');
-    assert(splitRes1.first_amount === 50.00, '9. Retorno da 1ª parcela = 50.00 EUR');
-    assert(splitRes1.second_amount === 50.00, '10. Retorno da 2ª parcela = 50.00 EUR');
+    assert(splitRes1.first_amount === 50.00, '9. Retorno da 1ª prestação = 50.00 EUR');
+    assert(splitRes1.second_amount === 50.00, '10. Retorno da 2ª prestação = 50.00 EUR');
 
     // Validar diretamente na tabela PostgreSQL
     const { data: dbComm1 } = await supabase.from('financial_commitments').select('*').eq('id', comm1.id).single();
     const { data: dbComm1Second } = await supabase.from('financial_commitments').select('*').eq('id', splitRes1.second_commitment.id).single();
 
-    assert(Number(dbComm1.amount) === 50.00, '11. PostgreSQL persistiu 50.00 EUR na 1ª parcela');
+    assert(Number(dbComm1.amount) === 50.00, '11. PostgreSQL persistiu 50.00 EUR na 1ª prestação');
     assert(dbComm1.description.includes('(1/2)'), '12. PostgreSQL atualizou descrição para (1/2)');
-    assert(Number(dbComm1Second.amount) === 50.00, '13. PostgreSQL persistiu 50.00 EUR na 2ª parcela');
-    assert(dbComm1Second.description.includes('(2/2)'), '14. PostgreSQL definiu descrição (2/2) na nova parcela');
-    assert(dbComm1Second.status === 'planned', '15. 2ª parcela persistida com status "planned"');
-    assert(dbComm1Second.operation_id === operation1Id, '16. 2ª parcela vinculada à mesma operação financeira');
+    assert(Number(dbComm1Second.amount) === 50.00, '13. PostgreSQL persistiu 50.00 EUR na 2ª prestação');
+    assert(dbComm1Second.description.includes('(2/2)'), '14. PostgreSQL definiu descrição (2/2) na nova prestação');
+    assert(dbComm1Second.status === 'planned', '15. 2ª prestação persistida com status "planned"');
+    assert(dbComm1Second.operation_id === operation1Id, '16. 2ª prestação vinculada à mesma operação financeira');
 
     // -------------------------------------------------------------
     // Cenário 2: Divisão de Cêntimos Ímpares (CEIL na 1ª parcela)
@@ -166,8 +166,8 @@ async function runLiveSplitCommitmentTests() {
       commitment_id: comm2.id,
     });
 
-    assert(splitRes2.first_amount === 50.03, '17. 1ª parcela recebeu teto determinístico (50.03 EUR)');
-    assert(splitRes2.second_amount === 50.02, '18. 2ª parcela recebeu restante exato (50.02 EUR)');
+    assert(splitRes2.first_amount === 50.03, '17. 1ª prestação recebeu teto determinístico (50.03 EUR)');
+    assert(splitRes2.second_amount === 50.02, '18. 2ª prestação recebeu restante exato (50.02 EUR)');
 
     const { data: dbComm2 } = await supabase.from('financial_commitments').select('*').eq('id', comm2.id).single();
     const { data: dbComm2Second } = await supabase.from('financial_commitments').select('*').eq('id', splitRes2.second_commitment.id).single();
@@ -195,8 +195,8 @@ async function runLiveSplitCommitmentTests() {
       first_amount: 33.33,
     });
 
-    assert(splitRes3.first_amount === 33.33, '20. 1ª parcela customizada = 33.33 EUR');
-    assert(splitRes3.second_amount === 66.67, '21. 2ª parcela complementar = 66.67 EUR');
+    assert(splitRes3.first_amount === 33.33, '20. 1ª prestação customizada = 33.33 EUR');
+    assert(splitRes3.second_amount === 66.67, '21. 2ª prestação complementar = 66.67 EUR');
 
     const { data: dbComm3 } = await supabase.from('financial_commitments').select('*').eq('id', comm3.id).single();
     const { data: dbComm3Second } = await supabase.from('financial_commitments').select('*').eq('id', splitRes3.second_commitment.id).single();
@@ -370,7 +370,7 @@ async function runLiveSplitCommitmentTests() {
 
     assert(Number(dbComm7After.amount) === 75.00, '31. Rollback preservou o montante original de 75.00 EUR (sem corte de 50%)');
     assert(dbComm7After.description === 'Recebimento Rollback Intacto', '32. Rollback preservou a descrição original intacta');
-    assert(countBefore === countAfter, '33. Rollback garantiu que nenhuma parcela órfã foi criada no banco de dados');
+    assert(countBefore === countAfter, '33. Rollback garantiu que nenhuma prestação órfã foi criada no banco de dados');
 
     console.log('\n=============================================================');
     console.log('🎉 TODOS OS 33 TESTES DE INTEGRAÇÃO REAL EM DEV PASSARAM!');

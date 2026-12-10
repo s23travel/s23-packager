@@ -7,7 +7,7 @@ function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 
-Deno.test('Edge Functions exigem usuário permanente validado pelo Auth', async () => {
+Deno.test('Edge Functions exigem utilizador permanente validado pelo Auth', async () => {
   const request = (header?: string) => new Request('https://example.test', {
     headers: header ? { Authorization: header } : {},
   });
@@ -22,10 +22,10 @@ Deno.test('Edge Functions exigem usuário permanente validado pelo Auth', async 
   assert(await authorizeUser(request(), { ...config, fetch: mock(200, {}) }) === 'unauthorized', 'sem token');
   assert(calls === 0, 'não deve consultar Auth sem token');
   assert(await authorizeUser(request('Bearer token-teste'), { ...config, fetch: mock(401, {}) }) === 'unauthorized', 'token inválido');
-  assert(await authorizeUser(request('Bearer token-teste'), { ...config, fetch: mock(200, { id: '1', role: 'authenticated', is_anonymous: true }) }) === 'unauthorized', 'usuário anônimo');
-  assert(await authorizeUser(request('Bearer token-teste'), { ...config, fetch: mock(200, { id: '1', role: 'authenticated' }) }) === 'unauthorized', 'usuário sem indicação de anonimato');
-  assert(await authorizeUser(request('Bearer token-teste'), { ...config, fetch: mock(200, { id: '1', role: 'service_role', is_anonymous: false }) }) === 'unauthorized', 'chave privilegiada não é usuário');
-  assert(await authorizeUser(request('Bearer token-teste'), { ...config, fetch: mock(200, { id: '1', role: 'authenticated', is_anonymous: false }) }) === 'ok', 'usuário permanente');
+  assert(await authorizeUser(request('Bearer token-teste'), { ...config, fetch: mock(200, { id: '1', role: 'authenticated', is_anonymous: true }) }) === 'unauthorized', 'utilizador anónimo');
+  assert(await authorizeUser(request('Bearer token-teste'), { ...config, fetch: mock(200, { id: '1', role: 'authenticated' }) }) === 'unauthorized', 'utilizador sem indicação de anonimato');
+  assert(await authorizeUser(request('Bearer token-teste'), { ...config, fetch: mock(200, { id: '1', role: 'service_role', is_anonymous: false }) }) === 'unauthorized', 'chave privilegiada não é utilizador');
+  assert(await authorizeUser(request('Bearer token-teste'), { ...config, fetch: mock(200, { id: '1', role: 'authenticated', is_anonymous: false }) }) === 'ok', 'utilizador permanente');
   assert(await authorizeUser(request('Bearer token-teste'), { ...config, fetch: mock(503, {}) }) === 'unavailable', 'falha do Auth');
   assert(await authorizeUser(request('Bearer token-teste'), { ...config, fetch: (() => Promise.reject(new Error('offline'))) as typeof fetch }) === 'unavailable', 'falha de rede');
 });
@@ -78,16 +78,16 @@ Deno.test('migrations restringem tabelas e todas as RPCs em banco isolado', asyn
 
     await db.exec(`SET ROLE authenticated; SET request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","is_anonymous":false}';`);
     await db.exec("INSERT INTO public.packages (reference, name) VALUES ('TESTE-001', 'Teste');");
-    assert((await db.query('SELECT * FROM public.packages')).rows.length === 1, 'usuário permanente sem acesso');
+    assert((await db.query('SELECT * FROM public.packages')).rows.length === 1, 'utilizador permanente sem acesso');
     await db.query('SELECT * FROM public.get_financial_account_balances()');
 
     await db.exec(`SET request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","is_anonymous":true}';`);
-    assert((await db.query('SELECT * FROM public.packages')).rows.length === 0, 'usuário anônimo leu tabela');
+    assert((await db.query('SELECT * FROM public.packages')).rows.length === 0, 'utilizador anónimo leu tabela');
     try {
       await db.exec("INSERT INTO public.packages (reference, name) VALUES ('TESTE-002', 'Negado');");
-      throw new Error('usuário anônimo gravou tabela');
+      throw new Error('utilizador anónimo gravou tabela');
     } catch (error) {
-      assert((error as { code?: string }).code === '42501', `usuário anônimo não foi bloqueado: ${error}`);
+      assert((error as { code?: string }).code === '42501', `utilizador anónimo não foi bloqueado: ${error}`);
     }
     const calls = [
       'approve_quotation_and_create_operation(null,null)', 'cancel_operation_service(null)',
@@ -103,7 +103,7 @@ Deno.test('migrations restringem tabelas e todas as RPCs em banco isolado', asyn
     for (const call of calls) {
       try {
         await db.query(`SELECT * FROM public.${call}`);
-        throw new Error(`RPC permitiu usuário anônimo: ${call}`);
+        throw new Error(`RPC permitiu utilizador anónimo: ${call}`);
       } catch (error) {
         assert((error as { code?: string }).code === '42501', `RPC não bloqueou autenticação: ${call}: ${error}`);
       }
@@ -113,7 +113,7 @@ Deno.test('migrations restringem tabelas e todas as RPCs em banco isolado', asyn
       try {
         await db.query(`SELECT * FROM public.${call}`);
       } catch (error) {
-        assert((error as { code?: string }).code !== '42501', `RPC rejeitou usuário permanente: ${call}: ${error}`);
+        assert((error as { code?: string }).code !== '42501', `RPC rejeitou utilizador permanente: ${call}: ${error}`);
       }
     }
     await db.exec(`SET request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated"}';`);

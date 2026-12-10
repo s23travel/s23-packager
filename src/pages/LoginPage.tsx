@@ -19,10 +19,10 @@ export const LoginPage: React.FC = () => {
         password,
       });
       if (signInError) {
-        setError('Não foi possível entrar. Confira seu e-mail e senha e tente novamente.');
+        setError('Não foi possível entrar. Verifique o seu e-mail e palavra-passe e tente novamente.');
       }
     } catch {
-      setError('Não foi possível conectar. Verifique sua conexão e tente novamente.');
+      setError('Não foi possível ligar. Verifique a sua ligação e tente novamente.');
     } finally {
       setLoading(false);
     }
@@ -36,7 +36,7 @@ export const LoginPage: React.FC = () => {
           <span className="brand-title">Packager</span>
         </div>
         <h1 id="login-title">Entrar no Packager</h1>
-        <p className="login-description">Acesse com seu e-mail e senha cadastrados.</p>
+        <p className="login-description">Aceda com o seu e-mail e palavra-passe registados.</p>
         <form className="login-form" onSubmit={handleSubmit}>
           <div className="form-group">
             <label className="form-label" htmlFor="login-email">E-mail</label>
@@ -44,7 +44,7 @@ export const LoginPage: React.FC = () => {
               value={email} onChange={(event) => setEmail(event.target.value)} />
           </div>
           <div className="form-group">
-            <label className="form-label" htmlFor="login-password">Senha</label>
+            <label className="form-label" htmlFor="login-password">Palavra-passe</label>
             <input id="login-password" type="password" autoComplete="current-password" required
               value={password} onChange={(event) => setPassword(event.target.value)} />
           </div>

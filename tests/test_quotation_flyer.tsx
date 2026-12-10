@@ -81,7 +81,7 @@ const quote: Quotation = {
         currency: 'EUR',
         amount: 0,
         quantity: 1,
-        mealPlan: 'Café da manhã (BB)',
+        mealPlan: 'Pequeno-almoço (BB)',
       },
     ],
   },
@@ -135,14 +135,14 @@ assert.match(html, /Bagagem de mão incluída/, 'bagagem');
 console.log('✅ Cartão VOOS (ida/regresso, datas, rotas, horários, tarifa e bagagem)');
 
 // 5. Cartão de hospedagem + incluídos/não incluídos
-assert.match(html, /quotation-flyer__card--lodging/, 'cartão de hospedagem');
-assert.match(html, /Hospedagem/, 'título do cartão de hospedagem');
+assert.match(html, /quotation-flyer__card--lodging/, 'cartão de alojamento');
+assert.match(html, /Alojamento/, 'título do cartão de alojamento');
 assert.match(html, /Ibis Paris Alésia Montparnasse 14ème/, 'nome do hotel');
 assert.match(html, /3 noites/, 'noites');
-assert.match(html, /café da manhã/, 'regime');
+assert.match(html, /pequeno-almoço/, 'regime');
 assert.match(html, /Incluído/, 'bloco incluído');
 assert.match(html, /Aéreo/, 'item incluído aéreo');
-assert.match(html, /Hospedagem com café da manhã/, 'item incluído hospedagem');
+assert.match(html, /Alojamento com pequeno-almoço/, 'item incluído alojamento');
 assert.match(html, /Não incluído/, 'bloco não incluído');
 assert.match(html, /Taxa local de 34€ paga no hotel/, 'primeira linha do não incluído');
 assert.equal((html.match(/quotation-flyer__included-item/g) || []).length, 2, 'uma linha por incluído');
@@ -207,7 +207,7 @@ const bare = renderQuotationFlyerMarkup(
   'logo.png'
 );
 assert.doesNotMatch(bare, /quotation-flyer__card--flights/, 'sem transporte, sem cartão de voos');
-assert.doesNotMatch(bare, /quotation-flyer__card--lodging/, 'sem hospedagem, sem cartão de hotel');
+assert.doesNotMatch(bare, /quotation-flyer__card--lodging/, 'sem alojamento, sem cartão de hotel');
 assert.doesNotMatch(bare, /Pagamento/i, 'sem sinal, sem bloco de pagamento');
 assert.match(bare, /Consulte-nos sobre outras saídas e datas/, 'a linha de outras saídas continua');
 console.log('✅ Blocos condicionais');

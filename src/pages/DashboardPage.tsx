@@ -186,7 +186,7 @@ export const DashboardPage: React.FC = () => {
             title="Atualizar dados financeiros"
             disabled={loading}
           >
-            {loading ? 'Atualizando...' : '↻ Atualizar'}
+            {loading ? 'A atualizar...' : '↻ Atualizar'}
           </button>
           <Link to="/pacotes/novo" className="btn btn-secondary">
             + Novo Pacote
@@ -270,7 +270,7 @@ export const DashboardPage: React.FC = () => {
               }}
             >
               {loading
-                ? 'Carregando indicadores financeiros...'
+                ? 'A carregar indicadores financeiros...'
                 : criticalAlerts.length > 0
                 ? `${criticalAlerts.length} alerta(s) financeiro(s) crítico(s)`
                 : 'Caixa e vencimentos em dia'}
@@ -410,7 +410,7 @@ export const DashboardPage: React.FC = () => {
 
             {loading ? (
               <div className="loading-state">
-                <p>Carregando contas...</p>
+                <p>A carregar contas...</p>
               </div>
             ) : eurAccounts.length === 0 ? (
               <div style={{ padding: '1rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '12px', border: '1px dashed var(--border-subtle)', borderRadius: 'var(--radius-sm)' }}>
@@ -568,7 +568,7 @@ export const DashboardPage: React.FC = () => {
 
             {loading ? (
               <div className="loading-state">
-                <p>Carregando contas...</p>
+                <p>A carregar contas...</p>
               </div>
             ) : brlAccounts.length === 0 ? (
               <div style={{ padding: '1rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '12px', border: '1px dashed var(--border-subtle)', borderRadius: 'var(--radius-sm)' }}>
@@ -669,7 +669,7 @@ export const DashboardPage: React.FC = () => {
 
         {loading ? (
           <div style={{ padding: '1.25rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
-            Carregando pendências...
+            A carregar pendências...
           </div>
         ) : overdueCommitments.length === 0 ? (
           <div style={{ padding: '1.25rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
@@ -770,11 +770,11 @@ export const DashboardPage: React.FC = () => {
 
           {loading ? (
             <div style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
-              Carregando pacotes...
+              A carregar pacotes...
             </div>
           ) : sortedPackages.length === 0 ? (
             <div style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
-              Nenhum pacote cadastrado.
+              Nenhum pacote registado.
             </div>
           ) : (
             <>
@@ -848,11 +848,11 @@ export const DashboardPage: React.FC = () => {
 
           {loading ? (
             <div style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
-              Carregando cotações...
+              A carregar cotações...
             </div>
           ) : sortedQuotes.length === 0 ? (
             <div style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
-              Nenhuma cotação registrada ainda.
+              Nenhuma cotação registada ainda.
             </div>
           ) : (
             <>

@@ -47,7 +47,7 @@ const packageModel = {
   deposit: { amount: 250, currency: 'BRL' as const, formatted: 'R$ 250,00' },
   items: [
     { kind: 'air' as const, label: 'Aéreo' },
-    { kind: 'accommodation' as const, label: 'Hotel com café da manhã' },
+    { kind: 'accommodation' as const, label: 'Hotel com pequeno-almoço' },
   ],
   paymentConditions: 'Entrada de 30% e saldo antes da viagem',
   subtitle: 'Uma viagem inesquecível',
@@ -85,11 +85,11 @@ const quotationModel = {
     name: 'Ibis Paris Alésia Montparnasse',
     dateRange: '02 ABR — 05 ABR 2027',
     nights: '3 noites',
-    mealPlan: 'Café da manhã',
+    mealPlan: 'Pequeno-almoço',
   },
   included: [
     { kind: 'air' as const, label: 'Voo de ida e volta' },
-    { kind: 'accommodation' as const, label: '3 noites de hospedagem' },
+    { kind: 'accommodation' as const, label: '3 noites de alojamento' },
   ],
   notIncluded: ['Taxa local de 34€ paga no hotel'],
   price: {
@@ -159,7 +159,7 @@ assert.ok(!validQuotationModel({ ...quotationModel, passengers: { ...quotationMo
 assert.ok(!validQuotationModel({ ...quotationModel, transport: { ...quotationModel.transport!, outbound: { ...quotationModel.transport!.outbound, route: 'R'.repeat(31) } } }), 'rota longa é rejeitada');
 assert.ok(!validQuotationModel({ ...quotationModel, transport: { ...quotationModel.transport!, outbound: { ...quotationModel.transport!.outbound, departureTime: '08:100' } } }), 'horário longo é rejeitado');
 assert.ok(!validQuotationModel({ ...quotationModel, transport: { ...quotationModel.transport!, outbound: { ...quotationModel.transport!.outbound, extra: 'x' } } }), 'perna com chave desconhecida é rejeitada');
-assert.ok(!validQuotationModel({ ...quotationModel, lodging: { ...quotationModel.lodging!, name: 'H'.repeat(61) } }), 'hospedagem longa é rejeitada');
+assert.ok(!validQuotationModel({ ...quotationModel, lodging: { ...quotationModel.lodging!, name: 'H'.repeat(61) } }), 'alojamento longa é rejeitada');
 assert.ok(!validQuotationModel({ ...quotationModel, included: Array.from({ length: 7 }, () => ({ kind: 'air', label: 'Voo' })) }), 'mais de 6 incluídos é rejeitado');
 assert.ok(!validQuotationModel({ ...quotationModel, notIncluded: ['a', 'b', 'c', 'd'] }), 'mais de 3 não incluídos é rejeitado');
 assert.ok(!validQuotationModel({ ...quotationModel, notIncluded: ['x'.repeat(101)] }), 'linha não incluída longa é rejeitada');
@@ -191,7 +191,7 @@ const parityQuote = {
       { id: 'in', type: 'inbound_transport', description: 'Voo de volta Paris (ORY) para Porto (OPO)',
         carrier: 'easyJet', currency: 'EUR', amount: 0, quantity: 1, departureTime: '21:40', arrivalTime: '23:05' },
       { id: 'hotel', type: 'accommodation', description: 'Ibis Paris Alésia Montparnasse',
-        currency: 'EUR', amount: 0, quantity: 1, mealPlan: 'Café da manhã (BB)' },
+        currency: 'EUR', amount: 0, quantity: 1, mealPlan: 'Pequeno-almoço (BB)' },
     ],
   },
 } as Quotation;

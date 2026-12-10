@@ -69,7 +69,7 @@ function lodgingCard(model: QuotationFlyerModel): string {
   const notIncluded = notIncludedMarkup(model.notIncluded);
   if (!lodging && !included && !notIncluded) return '';
   const modifier = lodging ? 'quotation-flyer__card--lodging' : 'quotation-flyer__card--extras';
-  const label = lodging ? 'Hospedagem' : 'Serviços da proposta';
+  const label = lodging ? 'Alojamento' : 'Serviços da proposta';
   const nights = lodging?.nights
     ? `<span class="quotation-flyer__nights">${escapeHtml(lodging.nights)}</span>`
     : '';

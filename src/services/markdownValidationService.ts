@@ -61,7 +61,7 @@ export function validatePackageMarkdown(
     return {
       valid: false,
       errors: [
-        'Estrutura inválida: o arquivo deve iniciar com "---", conter o bloco frontmatter YAML e fechar com "---".',
+        'Estrutura inválida: o ficheiro deve iniciar com "---", conter o bloco frontmatter YAML e fechar com "---".',
       ],
     };
   }
@@ -71,18 +71,18 @@ export function validatePackageMarkdown(
 
   // 2. Verificação de Ausência de 'undefined', 'null' ou 'NaN'
   if (markdown.includes('undefined')) {
-    errors.push("O arquivo Markdown contém o valor proibido 'undefined'.");
+    errors.push("O ficheiro Markdown contém o valor proibido 'undefined'.");
   }
   if (markdown.includes('NaN')) {
-    errors.push("O arquivo Markdown contém o valor proibido 'NaN'.");
+    errors.push("O ficheiro Markdown contém o valor proibido 'NaN'.");
   }
   if (/\bnull\b/.test(markdown)) {
-    errors.push("O arquivo Markdown contém o valor proibido 'null'.");
+    errors.push("O ficheiro Markdown contém o valor proibido 'null'.");
   }
 
   // 3. Verificação de Placeholders
   if (PLACEHOLDER_REGEX.test(markdown)) {
-    errors.push('O arquivo Markdown contém marcadores/placeholders não preenchidos (ex: [hotel], [data]).');
+    errors.push('O ficheiro Markdown contém marcadores/placeholders não preenchidos (ex: [hotel], [data]).');
   }
 
   // 4. Verificação de Dados Confidenciais / Internos
@@ -101,7 +101,7 @@ export function validatePackageMarkdown(
   // Verifica IDs internos de UUID no markdown (ex: 8-4-4-4-12)
   const uuidRegex = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i;
   if (uuidRegex.test(markdown)) {
-    errors.push('O arquivo Markdown contém identificadores internos do banco de dados (UUID).');
+    errors.push('O ficheiro Markdown contém identificadores internos do banco de dados (UUID).');
   }
 
   // 5. Parser de Frontmatter para checagem estrutural

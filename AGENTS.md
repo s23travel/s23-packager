@@ -1,7 +1,7 @@
 # Instruções para agentes — Packager (S23)
 
 ## Contexto
-Aplicação web interna para gerir pacotes de viagem, cotações e operações financeiras da S23. É uma SPA React 18 + TypeScript + Vite; persiste dados no Supabase (Postgres) e gera artefactos estáticos para Cloudflare Pages. Interface, comentários e documentação em pt-BR; identificadores de código em inglês. Antigravity é histórico de IDE, não dependência de runtime.
+Aplicação web interna para gerir pacotes de viagem, cotações e operações financeiras da S23. É uma SPA React 18 + TypeScript + Vite; persiste dados no Supabase (Postgres) e gera artefactos estáticos para Cloudflare Pages. Interface e textos mostrados ao utilizador em pt-PT (termos pt-BR de dados importados são convertidos por `src/lib/ptPT.ts`); comentários e documentação em pt-BR; identificadores de código em inglês. Antigravity é histórico de IDE, não dependência de runtime.
 
 ## Orientação operacional
 - Antes de editar, verificar `git status` e ler [docs/ONBOARDING.md](docs/ONBOARDING.md), além da documentação específica do domínio.

@@ -346,7 +346,7 @@ export const PackageContentEditor: React.FC<PackageContentEditorProps> = ({
                 gap: '0.25rem',
               }}
             >
-              ● Alterações pendentes de salvamento
+              ● Alterações pendentes de gravação
             </span>
           ) : (
             <span
@@ -380,7 +380,7 @@ export const PackageContentEditor: React.FC<PackageContentEditorProps> = ({
             className="btn btn-primary"
             style={{ fontSize: '0.8125rem', padding: '0.45rem 1.15rem' }}
           >
-            {isSaving ? 'Validando e Salvando...' : '💾 Salvar conteúdo'}
+            {isSaving ? 'Validando e A guardar...' : '💾 Guardar conteúdo'}
           </button>
         </div>
       </div>
@@ -1046,7 +1046,7 @@ export const PackageContentEditor: React.FC<PackageContentEditorProps> = ({
               fontSize: '0.875rem',
             }}
           >
-            Nenhum dia de roteiro cadastrado. Clique em "+ Adicionar Dia" para estruturar a programação.
+            Nenhum dia de roteiro registado. Clique em "+ Adicionar Dia" para estruturar a programação.
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -1528,7 +1528,7 @@ export const PackageContentEditor: React.FC<PackageContentEditorProps> = ({
           className="btn btn-primary"
           style={{ minWidth: '160px' }}
         >
-          {isSaving ? 'Validando e Salvando...' : '💾 Salvar conteúdo'}
+          {isSaving ? 'Validando e A guardar...' : '💾 Guardar conteúdo'}
         </button>
       </div>
     </div>

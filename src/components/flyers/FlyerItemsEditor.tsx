@@ -10,7 +10,7 @@ import {
 const FLYER_ITEM_KIND_LABELS: Record<FlyerItemKind, string> = {
   air: 'Aéreo',
   transport: 'Transporte',
-  accommodation: 'Hospedagem',
+  accommodation: 'Alojamento',
   transfer: 'Transfer',
   insurance: 'Seguro',
   additional: 'Extra',

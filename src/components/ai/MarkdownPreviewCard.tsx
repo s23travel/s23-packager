@@ -85,7 +85,7 @@ export const MarkdownPreviewCard: React.FC<MarkdownPreviewCardProps> = ({
             </span>
           </div>
           <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
-            Arquivo Markdown gerado de forma determinística a partir do conteúdo revisado. Pronto para upload manual no Manager.
+            Ficheiro Markdown gerado de forma determinística a partir do conteúdo revisado. Pronto para upload manual no Manager.
           </p>
         </div>
 
@@ -104,7 +104,7 @@ export const MarkdownPreviewCard: React.FC<MarkdownPreviewCardProps> = ({
             className="btn btn-primary"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.45rem 0.85rem' }}
           >
-            ⬇️ Baixar .md
+            ⬇️ Transferir .md
           </button>
         </div>
       </div>
@@ -122,7 +122,7 @@ export const MarkdownPreviewCard: React.FC<MarkdownPreviewCardProps> = ({
             marginBottom: '0.35rem',
           }}
         >
-          Visualização do Arquivo (.md)
+          Visualização do Ficheiro (.md)
         </label>
         <textarea
           id="markdown-preview-textarea"

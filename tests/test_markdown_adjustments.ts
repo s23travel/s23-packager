@@ -142,7 +142,7 @@ runTest('TESTE 2: Observação de pagamento editada manualmente é persistida e 
 
   // 4. Sair e recarregar
   const reloaded = persistedDatabase[pkgId];
-  assert(reloaded, 'Registro deve existir no banco');
+  assert(reloaded, 'Registo deve existir no banco');
   assert.strictEqual(reloaded.content.pagamento.observacao, customNote, 'A observação deve ser exatamente a editada pelo operador');
   assert(reloaded.markdown.includes(customNote), 'O Markdown carregado deve conter a observação editada');
 });
@@ -255,7 +255,7 @@ runTest('TESTE 6: Generalização no Markdown omite Ryanair, 15:05, 19:20 e Hote
         amount: 500,
         currency: 'EUR' as const,
         quantity: 5,
-        mealPlan: 'Café da manhã',
+        mealPlan: 'Pequeno-almoço',
       },
     ],
     financials: {
@@ -286,7 +286,7 @@ runTest('TESTE 6: Generalização no Markdown omite Ryanair, 15:05, 19:20 e Hote
     incluso: [
       { icon: 'gift', title: 'Guia exclusivo S23', desc: 'Dicas' },
       { icon: 'plane', title: 'Voo Ryanair OPO → VIE (15:05 → 19:20)' },
-      { icon: 'bed', title: 'Estadia no Hotel Brixen com café da manhã' },
+      { icon: 'bed', title: 'Estadia no Hotel Brixen com pequeno-almoço' },
     ],
     naoIncluso: [],
     pagamento: {
@@ -310,7 +310,7 @@ runTest('TESTE 6: Generalização no Markdown omite Ryanair, 15:05, 19:20 e Hote
   assert(!md.toLowerCase().includes('hotel brixen'), 'Markdown público NÃO deve conter "Hotel Brixen"');
 
   // Mas a rota genérica e o serviço de voo continuam descritos de forma comercial
-  assert(md.includes('Transporte aéreo') || md.includes('transporte aéreo') || md.includes('Voo') || md.includes('OPO → VIE') || md.includes('Hospedagem'));
+  assert(md.includes('Transporte aéreo') || md.includes('transporte aéreo') || md.includes('Voo') || md.includes('OPO → VIE') || md.includes('Alojamento'));
 
   // IMPORTANTE: Verifica que o pacote original não foi modificado
   assert.strictEqual(originalPackageData.services[0].carrier, 'Ryanair', 'Pacote original DEVE manter Ryanair');
@@ -423,7 +423,7 @@ runTest('TESTE 8: Geração de WhatsApp permanece 100% funcional e preserva dado
         id: 's2',
         type: 'accommodation' as const,
         description: 'Hotel Brixen Viena',
-        mealPlan: 'Café da manhã',
+        mealPlan: 'Pequeno-almoço',
         amount: 600,
         currency: 'EUR' as const,
         quantity: 7,

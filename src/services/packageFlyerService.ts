@@ -65,7 +65,7 @@ export function createPackageFlyer(pkg: Package): PackageFlyerResult {
   }
   if (typeof amount === 'number' && amount > 0 && typeof total === 'number' && total > 0 && hasPassengers &&
     Math.abs(calculatePricePerPerson(total, passengers) - amount) > 0.009) {
-    errors.push('O preço por pessoa diverge do total e dos passageiros. Revise o financeiro.');
+    errors.push('O preço por pessoa diverge do total e dos passageiros. Reveja o financeiro.');
   }
   if ((currency !== 'BRL' && currency !== 'EUR') || (financials?.currency && financials.currency !== currency) ||
     (financials?.pricePerPersonAmount && financials.pricePerPersonAmount.currency !== currency) ||
@@ -91,7 +91,7 @@ export function createPackageFlyer(pkg: Package): PackageFlyerResult {
   let paymentConditions: string | undefined;
   if (typeof data.paymentConditions === 'string' && data.paymentConditions.trim()) {
     paymentConditions = safePaymentConditions(data.paymentConditions);
-    if (!paymentConditions) warnings.push('Condições de pagamento omitidas: revise o texto comercial antes de divulgar.');
+    if (!paymentConditions) warnings.push('Condições de pagamento omitidas: reveja o texto comercial antes de divulgar.');
   } else if (!deposit) warnings.push('Condições de pagamento não informadas.');
 
   if (errors.length || !validDate(start) || !validDate(end) || typeof amount !== 'number') return { model: null, errors, warnings };

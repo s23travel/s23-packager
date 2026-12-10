@@ -194,11 +194,11 @@ const fxTransfer: FinancialTransaction = {
   updated_at: new Date().toISOString(),
 };
 
-assert(fxTransfer.type === 'transfer', '19. Transação registrada como transferência');
+assert(fxTransfer.type === 'transfer', '19. Transação registada como transferência');
 assert(fxTransfer.operation_id === null, '20. Transferência não vinculada a despesa operacional');
 assert(fxTransfer.currency === 'EUR' && fxTransfer.destination_currency === 'BRL', '21. Transferência armazena moedas de origem e destino separadamente');
-assert(fxTransfer.exchange_rate === 6.15 && fxTransfer.destination_amount === 6150, '22. Taxa de câmbio e valor convertido registrados com precisão');
-assert(fxTransfer.transfer_fee === 15.0 && fxTransfer.transfer_fee_currency === 'EUR', '23. Custo de taxa de remessa registrado separadamente');
+assert(fxTransfer.exchange_rate === 6.15 && fxTransfer.destination_amount === 6150, '22. Taxa de câmbio e valor convertido registados com precisão');
+assert(fxTransfer.transfer_fee === 15.0 && fxTransfer.transfer_fee_currency === 'EUR', '23. Custo de taxa de remessa registado separadamente');
 
 // 7. Derivação de Serviços: Custo Total = amount * quantity e Preservação de Moeda
 function deriveServiceAndCommitment(

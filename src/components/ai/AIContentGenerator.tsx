@@ -282,11 +282,11 @@ export const AIContentGenerator: React.FC<AIContentGeneratorProps> = ({ source }
       setMarkdownString(md);
       setMarkdownFileName(filename);
       setIsDirty(false);
-      setSaveSuccessMessage('Conteúdo validado e salvo com sucesso no Pacote Base!');
+      setSaveSuccessMessage('Conteúdo validado e guardado com sucesso no Pacote Base!');
       setTimeout(() => setSaveSuccessMessage(null), 5000);
     } catch (err: any) {
       console.error('Erro ao salvar/validar Markdown:', err);
-      setValidationErrors([err.message || 'Erro inesperado ao salvar conteúdo no Supabase.']);
+      setValidationErrors([err.message || 'Erro inesperado ao guardar conteúdo no Supabase.']);
     } finally {
       setSaving(false);
     }
@@ -307,7 +307,7 @@ export const AIContentGenerator: React.FC<AIContentGeneratorProps> = ({ source }
         }}
       >
         <span style={{ display: 'inline-block', marginRight: '0.5rem' }}>⏳</span>
-        Carregando conteúdo do website para o Pacote Base...
+        A carregar conteúdo do website para o Pacote Base...
       </div>
     );
   }
@@ -365,12 +365,12 @@ export const AIContentGenerator: React.FC<AIContentGeneratorProps> = ({ source }
                     gap: '0.25rem',
                   }}
                 >
-                  ✓ Conteúdo salvo
+                  ✓ Conteúdo guardado
                 </span>
               )}
             </div>
             <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-              Crie e revise o conteúdo público deste pacote antes de gerar o arquivo Markdown para publicação no Manager.
+              Crie e reveja o conteúdo público deste pacote antes de gerar o ficheiro Markdown para publicação no Manager.
             </p>
           </div>
 
@@ -382,7 +382,7 @@ export const AIContentGenerator: React.FC<AIContentGeneratorProps> = ({ source }
               className="btn btn-primary"
               style={{ padding: '0.6rem 1.25rem', fontWeight: 600 }}
             >
-              {generating ? '✨ Gerando com IA...' : '✨ Gerar conteúdo estruturado'}
+              {generating ? '✨ A gerar com IA...' : '✨ Gerar conteúdo estruturado'}
             </button>
           )}
         </div>
@@ -448,7 +448,7 @@ export const AIContentGenerator: React.FC<AIContentGeneratorProps> = ({ source }
                     color: '#16a34a',
                   }}
                 >
-                  ✓ Validado e salvo
+                  ✓ Validado e guardado
                 </span>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.5rem', fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
@@ -485,7 +485,7 @@ export const AIContentGenerator: React.FC<AIContentGeneratorProps> = ({ source }
                 className="btn btn-primary"
                 style={{ fontSize: '0.875rem', padding: '0.5rem 1rem' }}
               >
-                ⬇️ Baixar .md
+                ⬇️ Transferir .md
               </button>
               <button
                 type="button"
@@ -513,7 +513,7 @@ export const AIContentGenerator: React.FC<AIContentGeneratorProps> = ({ source }
             <div style={{ marginTop: '1.25rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border-color)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
                 <span style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                  Conteúdo do arquivo ({savedRecord.filename})
+                  Conteúdo do ficheiro ({savedRecord.filename})
                 </span>
                 <button
                   type="button"
@@ -561,7 +561,7 @@ export const AIContentGenerator: React.FC<AIContentGeneratorProps> = ({ source }
         >
           <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>🌐</div>
           <h4 style={{ margin: '0 0 0.5rem 0', fontSize: '1.125rem', color: 'var(--text-primary)' }}>
-            Nenhum conteúdo editorial salvo ainda
+            Nenhum conteúdo editorial guardado ainda
           </h4>
           <p
             style={{
@@ -572,8 +572,8 @@ export const AIContentGenerator: React.FC<AIContentGeneratorProps> = ({ source }
               lineHeight: 1.5,
             }}
           >
-            Crie e revise o conteúdo público deste pacote antes de gerar o arquivo Markdown.
-            O Gemini elaborará a proposta comercial baseando-se estritamente nos dados cadastrados
+            Crie e reveja o conteúdo público deste pacote antes de gerar o ficheiro Markdown.
+            O Gemini elaborará a proposta comercial baseando-se estritamente nos dados registados
             neste Pacote Base.
           </p>
           <button
@@ -583,7 +583,7 @@ export const AIContentGenerator: React.FC<AIContentGeneratorProps> = ({ source }
             className="btn btn-primary"
             style={{ padding: '0.65rem 1.5rem', fontSize: '0.9375rem' }}
           >
-            {generating ? '✨ Gerando conteúdo com IA...' : '✨ Gerar conteúdo estruturado'}
+            {generating ? '✨ A gerar conteúdo com IA...' : '✨ Gerar conteúdo estruturado'}
           </button>
         </div>
       )}
@@ -608,12 +608,12 @@ export const AIContentGenerator: React.FC<AIContentGeneratorProps> = ({ source }
               }}
             >
               <span style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
-                Editando versão salva em {formatDateTime(savedRecord.updated_at)}
+                Editando versão guardada em {formatDateTime(savedRecord.updated_at)}
               </span>
               <button
                 type="button"
                 onClick={() => {
-                  if (isDirty && !window.confirm('Existem alterações não salvas. Deseja cancelar e voltar à versão salva?')) {
+                  if (isDirty && !window.confirm('Existem alterações não guardadas. Pretende cancelar e voltar à versão guardada?')) {
                     return;
                   }
                   setContent(savedRecord.content);
@@ -665,7 +665,7 @@ export const AIContentGenerator: React.FC<AIContentGeneratorProps> = ({ source }
               }}
             >
               <div style={{ fontWeight: 600, color: '#ef4444', marginBottom: '0.5rem', fontSize: '0.875rem' }}>
-                Não foi possível salvar e validar o conteúdo:
+                Não foi possível guardar e validar o conteúdo:
               </div>
               <ul style={{ margin: 0, paddingLeft: '1.25rem', color: '#ef4444', fontSize: '0.8125rem' }}>
                 {validationErrors.map((err, i) => (
@@ -729,7 +729,7 @@ export const AIContentGenerator: React.FC<AIContentGeneratorProps> = ({ source }
               Confirmar regeneração com IA?
             </h4>
             <p style={{ margin: '0 0 1.25rem 0', fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-              Este conteúdo possui alterações manuais. Regenerar substituirá o conteúdo atual em edição por uma nova proposta da IA. Deseja continuar?
+              Este conteúdo possui alterações manuais. Regenerar substituirá o conteúdo atual em edição por uma nova proposta da IA. Pretende continuar?
             </p>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
               <button

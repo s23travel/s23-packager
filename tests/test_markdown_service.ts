@@ -43,7 +43,7 @@ function runTests() {
     ctaLabel: 'Quero garantir minha vaga',
     incluso: [
       { icon: 'plane', title: 'Passagem aérea Porto - Palma de Maiorca', desc: 'Voo direto ida e volta' },
-      { icon: 'bed', title: 'Hospedagem 4 estrelas', desc: '7 noites em hotel beira-mar' },
+      { icon: 'bed', title: 'Alojamento 4 estrelas', desc: '7 noites em hotel beira-mar' },
       S23_FIXED_INCLUSO_ITEM,
     ],
     naoIncluso: [
@@ -68,7 +68,7 @@ function runTests() {
     ],
     pagamento: {
       valor: '€ 610 por pessoa em apartamento duplo',
-      formas: ['À vista com desconto', 'Entrada de 30% + saldo parcelado'],
+      formas: ['À vista com desconto', 'Entrada de 30% + saldo em prestações'],
       observacao: S23_OBLIGATORY_PAYMENT_NOTE,
     },
     seoTitle: 'Pacote Maiorca e Menorca Outubro 2026 | S23 Travel',
@@ -95,7 +95,7 @@ function runTests() {
   // 4. Slug correto no nome do arquivo
   console.log('\nCenário 4: Slug correto no nome do arquivo');
   const fileName = getMarkdownFileName(baseContent);
-  assert(fileName === 'elas-viajam-maiorca-2026.md', 'O nome do arquivo deve ser derivado exclusivamente do slug: elas-viajam-maiorca-2026.md');
+  assert(fileName === 'elas-viajam-maiorca-2026.md', 'O nome do ficheiro deve ser derivado exclusivamente do slug: elas-viajam-maiorca-2026.md');
 
   // 5. Preservação exata do preço (numérico e string)
   console.log('\nCenário 5: Preservação exata do preço');
@@ -161,7 +161,7 @@ function runTests() {
       dates: { startDate: '2026-10-10', endDate: '2026-10-17', durationDays: 8, durationNights: 7 },
       outboundTransport: { route: 'Porto (OPO) → Palma (PMI)' },
       inboundTransport: { route: 'Palma (PMI) → Porto (OPO)' },
-      lodging: [{ name: 'Hotel Melia Palma Marina', destination: 'Palma de Maiorca', mealPlan: 'Café da manhã', nights: 7 }],
+      lodging: [{ name: 'Hotel Melia Palma Marina', destination: 'Palma de Maiorca', mealPlan: 'Pequeno-almoço', nights: 7 }],
       financials: { salePrice: 750, costTotal: { amount: 500, currency: 'EUR' }, profitTotal: { amount: 250, currency: 'EUR' } },
     },
   };

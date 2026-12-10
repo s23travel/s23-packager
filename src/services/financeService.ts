@@ -266,7 +266,7 @@ export function calculateFinancialSummary(input: FinancialCalculationInput): Fin
 export const COST_CATEGORY_LABELS: Record<CostCategory, string> = {
   outbound_transport: 'Transporte de ida',
   inbound_transport: 'Transporte de volta',
-  lodging: 'Hospedagem',
+  lodging: 'Alojamento',
   services: 'Serviços adicionais',
   taxes: 'Impostos/taxas',
   other: 'Outros custos',

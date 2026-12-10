@@ -10,7 +10,7 @@ import { FLYER_ITEMS_MAX } from '../supabase/functions/_shared/flyerItemsContrac
 // Rótulos e estrutura comuns às lâminas de pacote e de cotação.
 const controls = renderToStaticMarkup(<FlyerControls
   destination="Açores"
-  hint="Trem Bernina"
+  hint="Comboio Bernina"
   onHintChange={() => undefined}
   onGenerate={() => undefined}
   generating={false}
@@ -44,7 +44,7 @@ const suggested = renderToStaticMarkup(<FlyerControls
   imageFailed
   onImageFailed={() => undefined}
 />);
-assert.match(suggested, /Gerando imagem e subtítulo…/);
+assert.match(suggested, /A gerar imagem e subtítulo…/);
 assert.match(suggested, /disabled=""/);
 assert.match(suggested, /aria-busy="true"/);
 assert.match(suggested, /alt="Imagem gerada para Açores"/);
@@ -83,7 +83,7 @@ assert.match(items, /<legend>Serviços apresentados<\/legend>/);
 assert.match(items, new RegExp(`Até ${FLYER_ITEMS_MAX} itens e 40 caracteres cada`));
 assert.match(items, /<option value="air">Aéreo<\/option>/);
 assert.match(items, /<option value="transport">Transporte<\/option>/);
-assert.match(items, /<option value="accommodation">Hospedagem<\/option>/);
+assert.match(items, /<option value="accommodation">Alojamento<\/option>/);
 assert.match(items, /<option value="transfer">Transfer<\/option>/);
 assert.match(items, /<option value="insurance">Seguro<\/option>/);
 assert.match(items, /<option value="additional">Extra<\/option>/);
@@ -116,7 +116,7 @@ const preview = renderToStaticMarkup(<FlyerServerPreview
   saved={false}
   onSave={() => undefined}
 />);
-assert.match(preview, /aria-label="Salvar lâmina no pacote"/);
+assert.match(preview, /aria-label="Guardar lâmina no pacote"/);
 assert.match(preview, /Gerar lâmina/);
 
 const busy = renderToStaticMarkup(<FlyerServerPreview
@@ -129,7 +129,7 @@ const busy = renderToStaticMarkup(<FlyerServerPreview
   saved={false}
   onSave={() => undefined}
 />);
-assert.match(busy, /Gerando a lâmina…/);
+assert.match(busy, /A gerar a lâmina…/);
 assert.match(busy, /aria-busy="true"/);
 
 const review = renderToStaticMarkup(<FlyerServerPreview
@@ -145,7 +145,7 @@ const review = renderToStaticMarkup(<FlyerServerPreview
 />);
 assert.match(review, /src="blob:preview"/);
 assert.match(review, /Prévia final da lâmina gerada no servidor/);
-assert.match(review, /Salvar lâmina no pacote/);
+assert.match(review, /Guardar lâmina no pacote/);
 
 const replace = renderToStaticMarkup(<FlyerServerPreview
   matches
@@ -158,7 +158,7 @@ const replace = renderToStaticMarkup(<FlyerServerPreview
   saved
   onSave={() => undefined}
 />);
-assert.match(replace, /Substituir a lâmina salva/);
+assert.match(replace, /Substituir a lâmina guardada/);
 
 const saving = renderToStaticMarkup(<FlyerServerPreview
   matches
@@ -171,12 +171,12 @@ const saving = renderToStaticMarkup(<FlyerServerPreview
   saved
   onSave={() => undefined}
 />);
-assert.match(saving, /Salvando no pacote…/);
+assert.match(saving, /A guardar no pacote…/);
 assert.match(saving, /aria-busy="true"/);
 console.log('Prévia do servidor: OK');
 
 const downloads = renderToStaticMarkup(<FlyerSavedDownloads downloading={null} onDownload={() => undefined} />);
-assert.match(downloads, /aria-label="Baixar a última lâmina salva"/);
+assert.match(downloads, /aria-label="Transferir a última lâmina guardada"/);
 assert.match(downloads, />HTML</);
 assert.match(downloads, />IMAGEM</);
 assert.doesNotMatch(downloads, /disabled=""/);

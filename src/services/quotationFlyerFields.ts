@@ -61,7 +61,7 @@ export function depositOverSalePriceWarning(
   if (typeof depositAmount !== 'number' || typeof salePrice !== 'number') return null;
   if (!Number.isFinite(depositAmount) || !Number.isFinite(salePrice)) return null;
   if (depositAmount <= salePrice) return null;
-  return 'O sinal é maior que o preço de venda. Revise os valores antes de enviar a proposta.';
+  return 'O sinal é maior que o preço de venda. Reveja os valores antes de enviar a proposta.';
 }
 
 function extractIsoDate(value: unknown): string | undefined {

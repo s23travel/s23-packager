@@ -33,7 +33,7 @@ function hotel(overrides: Partial<ServiceItem> = {}): ServiceItem {
     currency: 'EUR',
     amount: 0,
     quantity: 1,
-    mealPlan: 'Café da manhã (BB)',
+    mealPlan: 'Pequeno-almoço (BB)',
     ...overrides,
   };
 }
@@ -124,16 +124,16 @@ assert.equal(model.transport.inbound.departureTime, '18:40');
 assert.equal(model.transport.inbound.arrivalTime, '19:45');
 console.log('✅ Transporte (companhia, rotas, datas, horários, tarifa e bagagem)');
 
-assert.ok(model.lodging, 'hospedagem deve ser derivada do serviço');
+assert.ok(model.lodging, 'alojamento deve ser derivada do serviço');
 assert.equal(model.lodging.name, 'Ibis Paris Alésia Montparnasse 14ème');
 assert.equal(model.lodging.dateRange, '02 ABR — 05 ABR 2027');
 assert.equal(model.lodging.nights, '3 noites');
-assert.equal(model.lodging.mealPlan, 'café da manhã');
+assert.equal(model.lodging.mealPlan, 'pequeno-almoço');
 console.log('✅ Hospedagem (hotel, período, noites e regime)');
 
 assert.deepEqual(model.included, [
   { kind: 'air', label: 'Aéreo' },
-  { kind: 'accommodation', label: 'Hospedagem com café da manhã' },
+  { kind: 'accommodation', label: 'Alojamento com pequeno-almoço' },
 ]);
 assert.deepEqual(model.notIncluded, ['Taxa local de 34€ paga no hotel', 'Bagagem despachada']);
 console.log('✅ Incluídos e não incluídos');
@@ -226,7 +226,7 @@ assert.equal(minimal.model?.lodging, null);
 assert.ok(minimal.warnings.some(warning => /sinal/i.test(warning)));
 assert.ok(minimal.warnings.some(warning => /não incluídos/i.test(warning)));
 assert.ok(minimal.warnings.some(warning => /transporte|voos/i.test(warning)));
-assert.ok(minimal.warnings.some(warning => /hospedagem/i.test(warning)));
+assert.ok(minimal.warnings.some(warning => /alojamento/i.test(warning)));
 console.log('✅ Avisos não bloqueantes');
 
 // 6. Serviços adicionais: termos internos e limites do contrato
@@ -238,9 +238,9 @@ const items = createQuotationFlyer({
       ...quote.data.services!,
       { id: 'a1', type: 'additional', description: 'Passeio de barco', currency: 'EUR', amount: 0, quantity: 1 },
       { id: 'a2', type: 'additional', description: 'Tour com fornecedor secreto', currency: 'EUR', amount: 0, quantity: 1 },
-      { id: 'a3', type: 'additional', description: 'Bilhetes de trem Tirano + Bernina Express', currency: 'EUR', amount: 0, quantity: 1 },
+      { id: 'a3', type: 'additional', description: 'Bilhetes de comboio Tirano + Bernina Express', currency: 'EUR', amount: 0, quantity: 1 },
       { id: 'a4', type: 'transfer', description: 'Transfer aeroporto', currency: 'EUR', amount: 0, quantity: 1 },
-      { id: 'a5', type: 'insurance', description: 'Seguro-viagem', currency: 'EUR', amount: 0, quantity: 1 },
+      { id: 'a5', type: 'insurance', description: 'Seguro de viagem', currency: 'EUR', amount: 0, quantity: 1 },
       { id: 'a6', type: 'additional', description: 'Ingresso no museu', currency: 'EUR', amount: 0, quantity: 1 },
     ],
   },
@@ -249,7 +249,7 @@ assert.ok(items.model);
 assert.ok((items.model?.included.length || 0) <= 6, 'o contrato aceita no máximo 6 incluídos');
 assert.ok(items.model!.included.every(item => item.label.length <= 40), 'rótulos têm no máximo 40 caracteres');
 assert.equal(
-  items.model!.included.some(item => item.label.includes('Bilhetes de trem Tirano')),
+  items.model!.included.some(item => item.label.includes('Bilhetes de comboio Tirano')),
   false,
   'rótulo acima de 40 caracteres é omitido'
 );
@@ -318,7 +318,7 @@ const legacy = createQuotationFlyer({
     services: undefined,
     outboundTransport: { type: 'flight', route: 'Voo de ida Porto (OPO) para Paris (ORY)', carrier: 'easyJet', departureTime: '08:10', arrivalTime: '11:05', notes: 'Bagagem de mão incluída' },
     inboundTransport: { type: 'flight', route: 'Voo de volta Paris (ORY) para Porto (OPO)', carrier: 'easyJet', departureTime: '18:40', arrivalTime: '19:45' },
-    lodging: [{ id: 'h', name: 'Ibis Paris', destination: 'Paris', mealPlan: 'Café da manhã (BB)', nights: 3 }],
+    lodging: [{ id: 'h', name: 'Ibis Paris', destination: 'Paris', mealPlan: 'Pequeno-almoço (BB)', nights: 3 }],
   },
 });
 assert.ok(legacy.model, `legado deve gerar modelo: ${legacy.errors.join(' | ')}`);
@@ -343,7 +343,7 @@ const pkg = {
     services: [{
       id: '1', type: 'accommodation' as const, description: 'Hotel interno',
       currency: 'BRL' as const, amount: 500, quantity: 1,
-      mealPlan: 'Café da manhã (BB)', notes: 'fornecedor secreto',
+      mealPlan: 'Pequeno-almoço (BB)', notes: 'fornecedor secreto',
     }],
     supplier: 'fornecedor secreto',
   },
@@ -356,7 +356,7 @@ assert.deepEqual(pkgResult.model, {
   destination: 'Açores',
   period: '12 a 19 de abril de 2027',
   price: { amount: 748, currency: 'BRL', formatted: 'R$ 748,00' },
-  items: [{ kind: 'accommodation', label: 'Hospedagem com café da manhã' }],
+  items: [{ kind: 'accommodation', label: 'Alojamento com pequeno-almoço' }],
   paymentConditions: '30% de entrada e saldo antes da viagem',
 });
 const pkgLegacy = createPackageFlyer({
@@ -367,10 +367,10 @@ const pkgLegacy = createPackageFlyer({
     dates: { startDate: '2027-12-01', endDate: '2027-12-08' },
     passengers: { adults: 2, children: 1, infants: 1 },
     outboundTransport: { type: 'flight', route: 'Lisboa → Paris', carrier: 'Fornecedor oculto' },
-    lodging: [{ id: 'h', name: 'Fornecedor oculto', destination: 'Paris', mealPlan: 'Café da manhã (BB)' }],
+    lodging: [{ id: 'h', name: 'Fornecedor oculto', destination: 'Paris', mealPlan: 'Pequeno-almoço (BB)' }],
     additionalServices: [
       { id: 'a', name: 'Passeio de barco', type: 'passeio', included: true },
-      { id: 'b', name: 'Seguro-viagem', type: 'seguro', included: false },
+      { id: 'b', name: 'Seguro de viagem', type: 'seguro', included: false },
     ],
     financials: { currency: 'EUR', components: [], totalCost: 10, salePrice: 3000, pricePerPerson: 0, profit: 2990, profitPercent: 99, taxesAndFeesTotal: 0 },
   },
@@ -378,7 +378,7 @@ const pkgLegacy = createPackageFlyer({
 assert.ok(pkgLegacy.model);
 assert.deepEqual(pkgLegacy.model?.items, [
   { kind: 'air', label: 'Aéreo' },
-  { kind: 'accommodation', label: 'Hospedagem com café da manhã' },
+  { kind: 'accommodation', label: 'Alojamento com pequeno-almoço' },
   { kind: 'additional', label: 'Passeio de barco' },
 ]);
 assert.equal(pkgLegacy.model?.price.formatted, '€ 1.000,00');
@@ -394,9 +394,9 @@ const withoutMealPlan = createQuotationFlyer({
     ),
   },
 });
-assert.equal(withoutMealPlan.model?.lodging?.mealPlan, 'café da manhã', 'regime em falta usa o default do editor');
+assert.equal(withoutMealPlan.model?.lodging?.mealPlan, 'pequeno-almoço', 'regime em falta usa o default do editor');
 assert.ok(
-  withoutMealPlan.model?.included.some(item => item.label === 'Hospedagem com café da manhã'),
+  withoutMealPlan.model?.included.some(item => item.label === 'Alojamento com pequeno-almoço'),
   'a lista de incluídos acompanha o default do regime'
 );
 console.log('✅ Regime da hospedagem em falta');
@@ -413,10 +413,10 @@ const quoteWithStay = (overrides: Partial<ServiceItem> = {}): Quotation => ({
 
 // O cartão de hospedagem mantém o regime em linha própria, sem o prefixo da lista.
 const established: Array<[string, string, string]> = [
-  ['Café da manhã (BB)', 'Hospedagem com café da manhã', 'café da manhã'],
-  ['Meia-pensão (HB)', 'Hospedagem com meia-pensão', 'meia-pensão'],
-  ['Pensão completa (FB)', 'Hospedagem com pensão completa', 'pensão completa'],
-  ['Tudo incluído (AI)', 'Hospedagem com tudo incluído', 'tudo incluído'],
+  ['Pequeno-almoço (BB)', 'Alojamento com pequeno-almoço', 'pequeno-almoço'],
+  ['Meia-pensão (HB)', 'Alojamento com meia-pensão', 'meia-pensão'],
+  ['Pensão completa (FB)', 'Alojamento com pensão completa', 'pensão completa'],
+  ['Tudo incluído (AI)', 'Alojamento com tudo incluído', 'tudo incluído'],
 ];
 for (const [registered, label, cardMealPlan] of established) {
   const stay = createQuotationFlyer(quoteWithStay({ mealPlan: registered }));
@@ -424,7 +424,7 @@ for (const [registered, label, cardMealPlan] of established) {
     { kind: 'air', label: 'Aéreo' },
     { kind: 'accommodation', label },
   ], `${registered} vira "${label}"`);
-  assert.equal(stay.model?.lodging?.mealPlan, cardMealPlan, 'cartão de hospedagem sem o prefixo "Hospedagem com"');
+  assert.equal(stay.model?.lodging?.mealPlan, cardMealPlan, 'cartão de alojamento sem o prefixo "Alojamento com"');
 }
 console.log('✅ Regimes conhecidos na proposta de viagem e no cartão');
 
@@ -433,7 +433,7 @@ for (const registered of ['Apenas alojamento (RO)', 'Somente alojamento', 'Room 
   const stay = createQuotationFlyer(quoteWithStay({ mealPlan: registered }));
   assert.deepEqual(stay.model?.included, [
     { kind: 'air', label: 'Aéreo' },
-    { kind: 'accommodation', label: 'Hospedagem' },
+    { kind: 'accommodation', label: 'Alojamento' },
   ], `${registered} não tem refeições a anunciar`);
   assert.ok(!stay.warnings.some(warning => /regime/i.test(warning)), `${registered} não deve avisar sobre o regime`);
 }
@@ -443,9 +443,9 @@ console.log('✅ Apenas alojamento na proposta de viagem');
 
 // Refeições vencem a palavra alojamento: o regime composto nomeia a refeição, sem aviso.
 for (const [registered, label] of [
-  ['Alojamento com café da manhã', 'Hospedagem com café da manhã'],
-  ['Alojamento e meia-pensão', 'Hospedagem com meia-pensão'],
-  ['Alojamento com tudo incluído', 'Hospedagem com tudo incluído'],
+  ['Alojamento com pequeno-almoço', 'Alojamento com pequeno-almoço'],
+  ['Alojamento e meia-pensão', 'Alojamento com meia-pensão'],
+  ['Alojamento com tudo incluído', 'Alojamento com tudo incluído'],
 ] as const) {
   const stay = createQuotationFlyer(quoteWithStay({ mealPlan: registered }));
   assert.deepEqual(stay.model?.included, [
@@ -454,11 +454,11 @@ for (const [registered, label] of [
   ], `${registered} nomeia a refeição`);
   assert.ok(!stay.warnings.some(warning => /regime/i.test(warning)), `${registered} não deve avisar sobre o regime`);
 }
-for (const registered of ['Somente hospedagem', 'Só hospedagem']) {
+for (const registered of ['Somente alojamento', 'Só alojamento']) {
   const stay = createQuotationFlyer(quoteWithStay({ mealPlan: registered }));
   assert.deepEqual(stay.model?.included, [
     { kind: 'air', label: 'Aéreo' },
-    { kind: 'accommodation', label: 'Hospedagem' },
+    { kind: 'accommodation', label: 'Alojamento' },
   ], `${registered} não tem refeições a anunciar`);
 }
 console.log('✅ Alojamento com refeições na proposta de viagem');
@@ -467,30 +467,30 @@ console.log('✅ Alojamento com refeições na proposta de viagem');
 const pricedCode = createQuotationFlyer(quoteWithStay({ mealPlan: 'Pensão completa (R$ 300)' }));
 assert.deepEqual(pricedCode.model?.included, [
   { kind: 'air', label: 'Aéreo' },
-  { kind: 'accommodation', label: 'Hospedagem' },
+  { kind: 'accommodation', label: 'Alojamento' },
 ], 'preço entre parênteses não pode ser publicado');
-assert.ok(pricedCode.warnings.some(warning => /regime da hospedagem/i.test(warning)));
+assert.ok(pricedCode.warnings.some(warning => /regime do alojamento/i.test(warning)));
 assert.ok(!JSON.stringify(pricedCode.model).includes('300'), 'o preço do regime não vaza para o modelo');
 assert.equal(pricedCode.model?.lodging?.mealPlan, undefined, 'o cartão não afirma um regime com preço');
 
-const contactMeal = createQuotationFlyer(quoteWithStay({ mealPlan: 'Café da manhã +351 960 153 290' }));
+const contactMeal = createQuotationFlyer(quoteWithStay({ mealPlan: 'Pequeno-almoço +351 960 153 290' }));
 assert.deepEqual(contactMeal.model?.included, [
   { kind: 'air', label: 'Aéreo' },
-  { kind: 'accommodation', label: 'Hospedagem' },
+  { kind: 'accommodation', label: 'Alojamento' },
 ], 'contactos não podem ser publicados');
-assert.ok(contactMeal.warnings.some(warning => /regime da hospedagem/i.test(warning)));
+assert.ok(contactMeal.warnings.some(warning => /regime do alojamento/i.test(warning)));
 
 const negativeMeal = createQuotationFlyer(quoteWithStay({ mealPlan: 'sem café' }));
 assert.deepEqual(negativeMeal.model?.included, [
   { kind: 'air', label: 'Aéreo' },
-  { kind: 'accommodation', label: 'Hospedagem' },
+  { kind: 'accommodation', label: 'Alojamento' },
 ], 'regime negativo não vira afirmação');
-assert.ok(negativeMeal.warnings.some(warning => /regime da hospedagem/i.test(warning)));
+assert.ok(negativeMeal.warnings.some(warning => /regime do alojamento/i.test(warning)));
 
 const shoutedMeal = createQuotationFlyer(quoteWithStay({ mealPlan: 'PEQUENO-ALMOÇO' }));
 assert.deepEqual(shoutedMeal.model?.included, [
   { kind: 'air', label: 'Aéreo' },
-  { kind: 'accommodation', label: 'Hospedagem com pequeno-almoço' },
+  { kind: 'accommodation', label: 'Alojamento com pequeno-almoço' },
 ], 'regime em maiúsculas desce por inteiro');
 console.log('✅ Guardas do regime na proposta de viagem');
 
@@ -498,7 +498,7 @@ console.log('✅ Guardas do regime na proposta de viagem');
 const freeRegime = createQuotationFlyer(quoteWithStay({ mealPlan: 'Pequeno-almoço (BB)' }));
 assert.deepEqual(freeRegime.model?.included, [
   { kind: 'air', label: 'Aéreo' },
-  { kind: 'accommodation', label: 'Hospedagem com pequeno-almoço' },
+  { kind: 'accommodation', label: 'Alojamento com pequeno-almoço' },
 ]);
 console.log('✅ Regime livre registado na proposta de viagem');
 
@@ -507,9 +507,9 @@ for (const registered of ['Regime do fornecedor secreto', 'Pensão completa com 
   const stay = createQuotationFlyer(quoteWithStay({ mealPlan: registered }));
   assert.deepEqual(stay.model?.included, [
     { kind: 'air', label: 'Aéreo' },
-    { kind: 'accommodation', label: 'Hospedagem' },
+    { kind: 'accommodation', label: 'Alojamento' },
   ], `${registered} não pode ser publicado`);
-  assert.ok(stay.warnings.some(warning => /regime da hospedagem/i.test(warning)), `${registered} deve avisar sobre o regime`);
+  assert.ok(stay.warnings.some(warning => /regime do alojamento/i.test(warning)), `${registered} deve avisar sobre o regime`);
 }
 console.log('✅ Regime não publicável na proposta de viagem');
 
@@ -520,15 +520,15 @@ const twoStays = createQuotationFlyer({
     ...quote.data,
     services: [
       ...flights,
-      hotel({ id: 'h1', description: 'Hotel A', mealPlan: 'Café da manhã (BB)' }),
+      hotel({ id: 'h1', description: 'Hotel A', mealPlan: 'Pequeno-almoço (BB)' }),
       hotel({ id: 'h2', description: 'Hotel B', mealPlan: 'Meia-pensão (HB)' }),
     ],
   },
 });
 assert.deepEqual(twoStays.model?.included, [
   { kind: 'air', label: 'Aéreo' },
-  { kind: 'accommodation', label: 'Hospedagem com café da manhã' },
-  { kind: 'accommodation', label: 'Hospedagem com meia-pensão' },
+  { kind: 'accommodation', label: 'Alojamento com pequeno-almoço' },
+  { kind: 'accommodation', label: 'Alojamento com meia-pensão' },
 ], 'duas estadas com regimes diferentes são dois itens');
 console.log('✅ Várias estadas na proposta de viagem');
 
@@ -544,11 +544,11 @@ const legacyWithoutMealPlan = createQuotationFlyer({
   },
 });
 assert.ok(legacyWithoutMealPlan.model, `legado sem regime deve gerar modelo: ${legacyWithoutMealPlan.errors.join(' | ')}`);
-assert.equal(legacyWithoutMealPlan.model?.lodging?.mealPlan, 'café da manhã', 'cartão de hospedagem mantém o default do editor');
+assert.equal(legacyWithoutMealPlan.model?.lodging?.mealPlan, 'pequeno-almoço', 'cartão de alojamento mantém o default do editor');
 assert.deepEqual(legacyWithoutMealPlan.model?.included, [
   { kind: 'air', label: 'Aéreo' },
-  { kind: 'accommodation', label: 'Hospedagem com café da manhã' },
-], 'cotação antiga sem regime continua a anunciar café da manhã');
+  { kind: 'accommodation', label: 'Alojamento com pequeno-almoço' },
+], 'cotação antiga sem regime continua a anunciar pequeno-almoço');
 console.log('✅ Legado da cotação sem regime');
 
 console.log('\n🎉 TODOS OS TESTES DO MODELO DA COTAÇÃO PASSARAM!\n');

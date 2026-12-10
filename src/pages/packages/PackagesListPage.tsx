@@ -85,13 +85,13 @@ export const PackagesListPage: React.FC = () => {
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (!window.confirm(`Tem certeza que deseja excluir o pacote "${name}"?`)) return;
+    if (!window.confirm(`Tem a certeza que pretende eliminar o pacote "${name}"?`)) return;
     try {
       await packagesService.deletePackage(id);
-      setFeedback({ type: 'success', message: `Pacote "${name}" excluído com sucesso.` });
+      setFeedback({ type: 'success', message: `Pacote "${name}" eliminado com sucesso.` });
       setPackages((prev) => prev.filter((p) => p.id !== id));
     } catch (err: any) {
-      setFeedback({ type: 'error', message: `Erro ao excluir pacote: ${err.message}` });
+      setFeedback({ type: 'error', message: `Erro ao eliminar pacote: ${err.message}` });
     }
   };
 
@@ -156,15 +156,15 @@ export const PackagesListPage: React.FC = () => {
       {loading ? (
         <div className="card">
           <div className="loading-state">
-            <p>Carregando catálogo de pacotes...</p>
+            <p>A carregar catálogo de pacotes...</p>
           </div>
         </div>
       ) : packages.length === 0 ? (
         <div className="placeholder-view">
-          <h3>Nenhum pacote cadastrado</h3>
-          <p>Cadastre o primeiro pacote base para começar a emitir cotações personalizadas.</p>
+          <h3>Nenhum pacote registado</h3>
+          <p>Registe o primeiro pacote base para começar a emitir cotações personalizadas.</p>
           <Link to="/pacotes/novo" className="btn btn-primary">
-            Cadastrar primeiro pacote
+            Registar primeiro pacote
           </Link>
         </div>
       ) : (
@@ -268,7 +268,7 @@ export const PackagesListPage: React.FC = () => {
                               disabled={cloningId === pkg.id}
                               title="Emitir nova cotação a partir deste pacote"
                             >
-                              {cloningId === pkg.id ? 'Criando...' : 'Novo'}
+                              {cloningId === pkg.id ? 'A criar...' : 'Novo'}
                             </button>
                             <Link to={`/pacotes/${pkg.id}`} className="btn btn-sm btn-secondary">
                               Ver
@@ -278,7 +278,7 @@ export const PackagesListPage: React.FC = () => {
                               className="btn btn-sm btn-danger-outline"
                               onClick={() => handleDelete(pkg.id, pkg.name)}
                             >
-                              Excluir
+                              Eliminar
                             </button>
                           </div>
                         </td>

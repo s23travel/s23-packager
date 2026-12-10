@@ -39,7 +39,7 @@ runTest('1. Validação de ContentGenerationInput a partir de Quotation', () => 
     updated_at: '',
     data: {
       dates: { startDate: '2026-09-10', endDate: '2026-09-17', durationDays: 8 },
-      lodging: [{ id: 'h1', name: 'Hotel Tivoli', destination: 'Lisboa', mealPlan: 'Café da Manhã', nights: 7 }],
+      lodging: [{ id: 'h1', name: 'Hotel Tivoli', destination: 'Lisboa', mealPlan: 'Pequeno-almoço', nights: 7 }],
       outboundTransport: { type: 'flight', route: 'Porto → Lisboa' },
       financials: { totalCost: 600, salePrice: 950, currency: 'EUR', components: [], pricePerPerson: 950, profit: 350, profitPercent: 36.84, taxesAndFeesTotal: 0 },
     },
@@ -71,7 +71,7 @@ runTest('2. Validação de resposta estruturada completa e conforme', () => {
     ctaLabel: 'Quero garantir minha vaga',
     incluso: [
       { icon: 'gift', title: 'Guia exclusivo S23', desc: 'Nossas dicas práticas.' },
-      { icon: 'bed', title: 'Hospedagem com café da manhã' },
+      { icon: 'bed', title: 'Alojamento com pequeno-almoço' },
     ],
     naoIncluso: ['Taxas turísticas locais'],
     sobre: {

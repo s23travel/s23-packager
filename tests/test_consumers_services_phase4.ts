@@ -53,13 +53,13 @@ runTest('1. Cotação nova estruturada com services[] gera mensagem WhatsApp com
 
   const hotel = createDefaultServiceItem('accommodation', 'EUR', 'Paris');
   hotel.description = 'Hotel Pullman Paris Tour Eiffel';
-  hotel.mealPlan = 'Café da manhã (BB)';
+  hotel.mealPlan = 'Pequeno-almoço (BB)';
 
   const transfer = createDefaultServiceItem('transfer', 'EUR');
   transfer.description = 'Transfer Aeroporto CDG → Hotel (Privativo)';
 
   const insurance = createDefaultServiceItem('insurance', 'EUR');
-  insurance.description = 'Seguro-viagem Internacional Mawdy';
+  insurance.description = 'Seguro de viagem Internacional Mawdy';
 
   const quote: Quotation = {
     id: 'q-new-1',
@@ -102,13 +102,13 @@ runTest('1. Cotação nova estruturada com services[] gera mensagem WhatsApp com
   assert(msg.includes('⏰ Partida: 06:30 → 09:45'));
   assert(msg.includes('🛬 15/10/2026 – Easyjet Paris → Porto'));
   assert(msg.includes('⏰ Partida: 20:15 → 21:30'));
-  assert(msg.includes('🏨 10/10/2026 – 5 noites em Hotel Pullman Paris Tour Eiffel, com Café da manhã (BB).'));
+  assert(msg.includes('🏨 10/10/2026 – 5 noites em Hotel Pullman Paris Tour Eiffel, com Pequeno-almoço (BB).'));
   assert(msg.includes('🚗 Transfer Aeroporto CDG → Hotel (Privativo)'));
-  assert(msg.includes('🛡️ Seguro-viagem Internacional Mawdy'));
+  assert(msg.includes('🛡️ Seguro de viagem Internacional Mawdy'));
   assert(msg.includes('💵 Investimento total: *1.950,00€*'));
   assert(msg.includes('💳 Entrada: 40% entrada + saldo em até 20 dias antes'));
   assert(msg.includes('Quarto com vista Torre Eiffel confirmado.'));
-  assert(msg.includes('Taxa local a pagar diretamente na hospedagem: 5,20€ por pessoa/noite no hotel'));
+  assert(msg.includes('Taxa local a pagar diretamente no alojamento: 5,20€ por pessoa/noite no hotel'));
   assert(msg.includes('Até a data da contratação podem ocorrer alterações sem controle da agência.'));
 });
 
@@ -130,7 +130,7 @@ runTest('2. Cotação legada com estruturas antigas gera WhatsApp idêntico via 
       passengers: { adults: 2, children: 0, infants: 0 },
       outboundTransport: { type: 'flight', carrier: 'TAP', route: 'LIS → MAD', departureTime: '09:00', arrivalTime: '11:15' },
       inboundTransport: { type: 'flight', carrier: 'TAP', route: 'MAD → LIS', departureTime: '19:00', arrivalTime: '19:15' },
-      lodging: [{ id: '1', name: 'Hotel Mayorazgo Madrid', destination: 'Madrid', mealPlan: 'Café da manhã (BB)' }],
+      lodging: [{ id: '1', name: 'Hotel Mayorazgo Madrid', destination: 'Madrid', mealPlan: 'Pequeno-almoço (BB)' }],
       financials: { totalCost: 600, salePrice: 850, currency: 'EUR', components: [], pricePerPerson: 425, profit: 250, profitPercent: 29.41, taxesAndFeesTotal: 0 },
     },
   };
@@ -143,7 +143,7 @@ runTest('2. Cotação legada com estruturas antigas gera WhatsApp idêntico via 
   assert(msg.includes('⏰ Partida: 09:00 → 11:15'));
   assert(msg.includes('🛬 05/11/2026 – TAP MAD → LIS'));
   assert(msg.includes('⏰ Partida: 19:00 → 19:15'));
-  assert(msg.includes('🏨 01/11/2026 – 4 noites em Hotel Mayorazgo Madrid, com Café da manhã (BB).'));
+  assert(msg.includes('🏨 01/11/2026 – 4 noites em Hotel Mayorazgo Madrid, com Pequeno-almoço (BB).'));
   assert(msg.includes('💵 Investimento total: *850,00€*'));
 });
 
@@ -253,14 +253,14 @@ runTest('6. Título nunca usa aeroporto ou cia aérea como fallback', () => {
 });
 
 // 7. Múltiplas hospedagens
-runTest('7. Múltiplas hospedagens aparecem sequencialmente no WhatsApp', () => {
+runTest('7. Múltiplos alojamentos aparecem sequencialmente no WhatsApp', () => {
   const h1 = createDefaultServiceItem('accommodation', 'EUR', 'Atenas');
   h1.description = 'Hotel Royal Olympic Atenas';
-  h1.mealPlan = 'Café da manhã (BB)';
+  h1.mealPlan = 'Pequeno-almoço (BB)';
 
   const h2 = createDefaultServiceItem('accommodation', 'EUR', 'Santorini');
   h2.description = 'Santorini Secret Suites';
-  h2.mealPlan = 'Café da manhã (BB)';
+  h2.mealPlan = 'Pequeno-almoço (BB)';
 
   const quote: Quotation = {
     id: 'q-multi-hotel',

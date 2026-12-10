@@ -33,7 +33,7 @@ export async function generateContentForWebsite(
       console.error('Erro ao invocar Edge Function generate-content:', error);
 
       // Tratamento específico de chave ausente ou erro HTTP
-      let errorMsg = error.message || 'Erro ao conectar com o backend de IA.';
+      let errorMsg = error.message || 'Erro ao ligar com o backend de IA.';
       let details = '';
 
       if (errorMsg.includes('GEMINI_API_KEY_MISSING') || (data && data.error === 'GEMINI_API_KEY_MISSING')) {
@@ -97,7 +97,7 @@ export async function generateContentForWebsite(
     return {
       success: false,
       error: err.message || 'Erro inesperado ao gerar conteúdo com IA.',
-      details: 'Verifique sua conexão e a configuração do Supabase Edge Functions.',
+      details: 'Verifique a sua ligação e a configuração do Supabase Edge Functions.',
     };
   }
 }

@@ -52,7 +52,7 @@ export const QuotesListPage: React.FC = () => {
 
     if (
       !window.confirm(
-        `Deseja arquivar a cotação ${quote.reference}? Ela deixará de ser exibida nas listas normais e operacionais, mantendo intactos todos os dados e o histórico financeiro.`
+        `Pretende arquivar a cotação ${quote.reference}? Ela deixará de ser exibida nas listas normais e operacionais, mantendo intactos todos os dados e o histórico financeiro.`
       )
     ) {
       return;
@@ -94,25 +94,25 @@ export const QuotesListPage: React.FC = () => {
       if (quote.financial_operation_status === 'cancelled') {
         setFeedback({
           type: 'info',
-          message: `A cotação ${quote.reference} possui operação financeira vinculada ao histórico contábil e não pode ser excluída fisicamente. Utilize a opção de arquivamento.`,
+          message: `A cotação ${quote.reference} possui operação financeira vinculada ao histórico contábil e não pode ser eliminada fisicamente. Utilize a opção de arquivamento.`,
         });
       } else {
         setFeedback({
           type: 'info',
-          message: `A cotação ${quote.reference} possui operação financeira ativa vinculada e não pode ser excluída para preservar o histórico financeiro.`,
+          message: `A cotação ${quote.reference} possui operação financeira ativa vinculada e não pode ser eliminada para preservar o histórico financeiro.`,
         });
       }
       return;
     }
 
-    if (!window.confirm(`Deseja realmente excluir fisicamente a cotação ${quote.reference}?`)) return;
+    if (!window.confirm(`Pretende realmente eliminar fisicamente a cotação ${quote.reference}?`)) return;
     try {
       setActionInProgress(quote.id);
       await quotationsService.deleteQuotation(quote.id);
-      setFeedback({ type: 'success', message: `Cotação ${quote.reference} excluída com sucesso.` });
+      setFeedback({ type: 'success', message: `Cotação ${quote.reference} eliminada com sucesso.` });
       setQuotes((prev) => prev.filter((q) => q.id !== quote.id));
     } catch (err: any) {
-      setFeedback({ type: 'error', message: `Erro ao excluir cotação: ${err.message}` });
+      setFeedback({ type: 'error', message: `Erro ao eliminar cotação: ${err.message}` });
     } finally {
       setActionInProgress(null);
     }
@@ -214,7 +214,7 @@ export const QuotesListPage: React.FC = () => {
 
       {loading ? (
         <div className="card">
-          <p className="loading-text">Carregando cotações...</p>
+          <p className="loading-text">A carregar cotações...</p>
         </div>
       ) : quotes.length === 0 ? (
         <div className="placeholder-view">
@@ -222,7 +222,7 @@ export const QuotesListPage: React.FC = () => {
           <p>
             {filterMode === 'archived'
               ? 'Cotações arquivadas com operações financeiras canceladas ou descontinuadas aparecerão aqui.'
-              : 'Você pode emitir uma cotação avulsa ou clonar diretamente a partir de um pacote base do catálogo.'}
+              : 'Pode emitir uma cotação avulsa ou clonar diretamente a partir de um pacote base do catálogo.'}
           </p>
           {filterMode === 'active' && (
             <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem' }}>
@@ -356,9 +356,9 @@ export const QuotesListPage: React.FC = () => {
                                     className="btn btn-sm btn-danger-outline"
                                     onClick={() => handleDelete(q)}
                                     disabled={actionInProgress === q.id}
-                                    title="Excluir cotação sem operação financeira"
+                                    title="Eliminar cotação sem operação financeira"
                                   >
-                                    Excluir
+                                    Eliminar
                                   </button>
                                 )}
                               </>
@@ -381,10 +381,10 @@ export const QuotesListPage: React.FC = () => {
                                       type="button"
                                       className="btn btn-sm btn-danger-outline"
                                       onClick={() => handleDelete(q)}
-                                      title="Esta cotação possui operação financeira vinculada e precisa permanecer cadastrada para preservar o histórico financeiro."
+                                      title="Esta cotação possui operação financeira vinculada e precisa permanecer registada para preservar o histórico financeiro."
                                       style={{ opacity: 0.6, cursor: 'not-allowed' }}
                                     >
-                                      Excluir
+                                      Eliminar
                                     </button>
                                   )
                                 ) : (
@@ -403,9 +403,9 @@ export const QuotesListPage: React.FC = () => {
                                       className="btn btn-sm btn-danger-outline"
                                       onClick={() => handleDelete(q)}
                                       disabled={actionInProgress === q.id}
-                                      title="Excluir cotação"
+                                      title="Eliminar cotação"
                                     >
-                                      Excluir
+                                      Eliminar
                                     </button>
                                   </>
                                 )}

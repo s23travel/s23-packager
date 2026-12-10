@@ -17,7 +17,7 @@ export async function getCurrentQuotationFlyer(quotationId: string): Promise<Quo
   const { data, error } = await supabase.functions.invoke('quotation-flyer', {
     body: { action: 'current', quotationId },
   }) as FunctionResult<{ attachment?: QuotationFlyerAttachmentMetadata | null; message?: string }>;
-  if (error || !data) throw new Error(await flyerFunctionMessage(data, error, 'Não foi possível consultar a lâmina salva.'));
+  if (error || !data) throw new Error(await flyerFunctionMessage(data, error, 'Não foi possível consultar a lâmina guardada.'));
   return data.attachment || null;
 }
 
@@ -53,7 +53,7 @@ export async function publishQuotationFlyer(input: {
     body: { action: 'publish', ...input },
   }) as FunctionResult<{ saved?: boolean; revision?: number; savedAt?: string; message?: string }>;
   if (error || !data || data.saved !== true || !Number.isInteger(data.revision)) {
-    throw new Error(await flyerFunctionMessage(data, error, 'Não foi possível salvar a lâmina. A versão anterior continua disponível.'));
+    throw new Error(await flyerFunctionMessage(data, error, 'Não foi possível guardar a lâmina. A versão anterior continua disponível.'));
   }
   return { revision: data.revision!, savedAt: data.savedAt || new Date().toISOString() };
 }
@@ -64,11 +64,11 @@ export async function downloadSavedQuotationFlyer(quotationId: string, format: F
     body: { action: 'download', quotationId, format },
   }) as FunctionResult<{ data?: string; message?: string }>;
   if (error || !data || typeof data.data !== 'string') {
-    throw new Error(await flyerFunctionMessage(data, error, 'Não foi possível baixar a lâmina salva.'));
+    throw new Error(await flyerFunctionMessage(data, error, 'Não foi possível transferir a lâmina guardada.'));
   }
   try {
     const binary = atob(data.data);
     const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
     return new Blob([bytes], { type: format === 'html' ? 'text/html;charset=utf-8' : 'image/png' });
-  } catch { throw new Error('O arquivo salvo não passou pela verificação de integridade.'); }
+  } catch { throw new Error('O ficheiro guardado não passou pela verificação de integridade.'); }
 }

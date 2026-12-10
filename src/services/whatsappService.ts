@@ -390,9 +390,9 @@ export function generateWhatsAppMessage(quotation: Quotation): string {
       } else if (nights) {
         hotelLine += `${nights} noites em ${h.description.trim()}.`;
       } else if (mealPlan) {
-        hotelLine += `Hospedagem em ${h.description.trim()}, com ${mealPlan}.`;
+        hotelLine += `Alojamento em ${h.description.trim()}, com ${mealPlan}.`;
       } else {
-        hotelLine += `Hospedagem em ${h.description.trim()}.`;
+        hotelLine += `Alojamento em ${h.description.trim()}.`;
       }
       inclusions.push(hotelLine);
     }
@@ -474,7 +474,7 @@ export function generateWhatsAppMessage(quotation: Quotation): string {
 
   // 7. Taxa Local (se aplicável)
   if (localTaxNotes?.trim()) {
-    sections.push(`Taxa local a pagar diretamente na hospedagem: ${localTaxNotes.trim()}`);
+    sections.push(`Taxa local a pagar diretamente no alojamento: ${localTaxNotes.trim()}`);
   }
 
   // 8. Serviços Extras / Opcionais (se aplicável)

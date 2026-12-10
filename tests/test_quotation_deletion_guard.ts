@@ -125,8 +125,8 @@ async function runQuotationDeletionGuardTests() {
     'QuoteDetailPage deve exibir banner informativo de Cotação Arquivada'
   );
   assert(
-    detailPageContent.includes('quote.archived_at ? (') && !detailPageContent.includes('Excluir</button>\n          ) : ('),
-    'QuoteDetailPage não deve oferecer exclusão física quando a cotação estiver arquivada'
+    detailPageContent.includes('quote.archived_at ? (') && !detailPageContent.includes('Eliminar</button>\n          ) : ('),
+    'QuoteDetailPage não deve oferecer eliminação física quando a cotação estiver arquivada'
   );
   assert(
     detailPageContent.includes('handleArchive'),
@@ -186,11 +186,11 @@ async function runQuotationDeletionGuardTests() {
       if (hasOp) {
         if (opStatus === 'cancelled') {
           throw new Error(
-            'Esta cotação possui uma operação financeira vinculada ao histórico contábil e não pode ser excluída fisicamente. Utilize a opção de arquivamento para ocultá-la das listagens normais.'
+            'Esta cotação possui uma operação financeira vinculada ao histórico contábil e não pode ser eliminada fisicamente. Utilize a opção de arquivamento para ocultá-la das listagens normais.'
           );
         }
         throw new Error(
-          'Esta cotação possui uma operação financeira vinculada e não pode ser excluída para preservar o histórico financeiro.'
+          'Esta cotação possui uma operação financeira vinculada e não pode ser eliminada para preservar o histórico financeiro.'
         );
       }
       return true;
@@ -228,12 +228,12 @@ async function runQuotationDeletionGuardTests() {
     physicalDeleteBlockedWithAdvice = true;
     assert(
       err.message.includes('Utilize a opção de arquivamento'),
-      'Exclusão de cotação cancelada deve orientar o usuário a utilizar a opção de arquivamento'
+      'Eliminação de cotação cancelada deve orientar o utilizador a utilizar a opção de arquivamento'
     );
   }
   assert(
     physicalDeleteBlockedWithAdvice,
-    'Exclusão física de cotação com histórico cancelado foi bloqueada orientando arquivamento'
+    'Eliminação física de cotação com histórico cancelado foi bloqueada orientando arquivamento'
   );
 
   // Cenário 5: Interceptação defensiva de erro de Foreign Key (código 23503)
@@ -246,7 +246,7 @@ async function runQuotationDeletionGuardTests() {
       error.code = '23503';
       if (error.code === '23503') {
         throw new Error(
-          'Esta cotação possui uma operação financeira vinculada e não pode ser excluída fisicamente. Utilize a opção de arquivamento para ocultá-la das listagens normais.'
+          'Esta cotação possui uma operação financeira vinculada e não pode ser eliminada fisicamente. Utilize a opção de arquivamento para ocultá-la das listagens normais.'
         );
       }
     };

@@ -283,7 +283,7 @@ export const QuotationFinancialPage: React.FC = () => {
       });
       setFeedback({ type: 'success', message: 'Recebimento atualizado com sucesso.' });
     } catch (err: any) {
-      setFeedback({ type: 'error', message: `Erro ao salvar recebimento: ${err.message}` });
+      setFeedback({ type: 'error', message: `Erro ao guardar recebimento: ${err.message}` });
     } finally {
       setSaving(false);
     }
@@ -301,13 +301,13 @@ export const QuotationFinancialPage: React.FC = () => {
         amount: 0,
         currency: quote?.currency || 'EUR',
         status: 'planned',
-        description: `Parcela de recebimento ${receivables.length + 1}`,
+        description: `Prestação de recebimento ${receivables.length + 1}`,
       });
 
       setCommitments((prev) => [...prev, newCommitment]);
-      setFeedback({ type: 'success', message: 'Nova parcela de recebimento adicionada.' });
+      setFeedback({ type: 'success', message: 'Nova prestação de recebimento adicionada.' });
     } catch (err: any) {
-      setFeedback({ type: 'error', message: `Erro ao adicionar parcela: ${err.message}` });
+      setFeedback({ type: 'error', message: `Erro ao adicionar prestação: ${err.message}` });
     } finally {
       setSaving(false);
     }
@@ -320,7 +320,7 @@ export const QuotationFinancialPage: React.FC = () => {
     if (receivableEdits[item.id] && Object.keys(receivableEdits[item.id]).length > 0) {
       setFeedback({
         type: 'error',
-        message: 'Existem alterações não salvas nesta parcela. Salve as alterações antes de dividir.',
+        message: 'Existem alterações não guardadas nesta prestação. Guarde as alterações antes de dividir.',
       });
       return;
     }
@@ -339,7 +339,7 @@ export const QuotationFinancialPage: React.FC = () => {
         delete next[item.id];
         return next;
       });
-      setFeedback({ type: 'success', message: 'Recebimento dividido em 2 parcelas com sucesso.' });
+      setFeedback({ type: 'success', message: 'Recebimento dividido em 2 prestações com sucesso.' });
     } catch (err: any) {
       setFeedback({ type: 'error', message: `Erro ao dividir recebimento: ${err.message}` });
     } finally {
@@ -348,14 +348,14 @@ export const QuotationFinancialPage: React.FC = () => {
   };
 
   const handleCancelCommitment = async (commitmentId: string, desc: string) => {
-    if (!window.confirm(`Deseja cancelar esta parcela (${desc})? O histórico será preservado.`)) return;
+    if (!window.confirm(`Pretende cancelar esta prestação (${desc})? O histórico será preservado.`)) return;
     try {
       setSaving(true);
       const updated = await financialService.cancelCommitment(commitmentId);
       setCommitments((prev) => prev.map((c) => (c.id === commitmentId ? updated : c)));
-      setFeedback({ type: 'success', message: 'Parcela cancelada com sucesso. Histórico financeiro preservado.' });
+      setFeedback({ type: 'success', message: 'Prestação cancelada com sucesso. Histórico financeiro preservado.' });
     } catch (err: any) {
-      setFeedback({ type: 'error', message: `Erro ao cancelar parcela: ${err.message}` });
+      setFeedback({ type: 'error', message: `Erro ao cancelar prestação: ${err.message}` });
     } finally {
       setSaving(false);
     }
@@ -457,7 +457,7 @@ export const QuotationFinancialPage: React.FC = () => {
   };
 
   const handleCancelService = async (serviceId: string, desc: string) => {
-    if (!window.confirm(`Deseja cancelar o serviço "${desc}" e todos os seus pagamentos previstos abertos? O histórico será preservado.`)) return;
+    if (!window.confirm(`Pretende cancelar o serviço "${desc}" e todos os seus pagamentos previstos abertos? O histórico será preservado.`)) return;
     try {
       setSaving(true);
       const res = await financialService.cancelOperationService(serviceId);
@@ -503,7 +503,7 @@ export const QuotationFinancialPage: React.FC = () => {
       setCancelOperationReason('');
       setFeedback({
         type: 'success',
-        message: `Operação cancelada com sucesso. ${res.cancelled_services_count} serviço(s) e ${res.cancelled_commitments_count} parcela(s) prevista(s) foram canceladas. Histórico e pagamentos realizados preservados.`,
+        message: `Operação cancelada com sucesso. ${res.cancelled_services_count} serviço(s) e ${res.cancelled_commitments_count} prestação(s) prevista(s) foram canceladas. Histórico e pagamentos realizados preservados.`,
       });
     } catch (err: any) {
       setFeedback({ type: 'error', message: `Erro ao cancelar operação: ${err.message}` });
@@ -563,7 +563,7 @@ export const QuotationFinancialPage: React.FC = () => {
       setCancelServiceTarget(null);
       setFeedback({
         type: 'success',
-        message: `Serviço "${cancelServiceTarget.description}" cancelado com sucesso. Histórico preservado e ajustes registrados.`,
+        message: `Serviço "${cancelServiceTarget.description}" cancelado com sucesso. Histórico preservado e ajustes registados.`,
       });
     } catch (err: any) {
       setFeedback({ type: 'error', message: `Erro ao cancelar serviço com ajustes: ${err.message}` });
@@ -618,10 +618,10 @@ export const QuotationFinancialPage: React.FC = () => {
       setIsAddAdjustmentModalOpen(false);
       setFeedback({
         type: 'success',
-        message: `Ajuste de cancelamento (${ADJUSTMENT_TYPE_LABELS[adjType]}) registrado com sucesso.`,
+        message: `Ajuste de cancelamento (${ADJUSTMENT_TYPE_LABELS[adjType]}) registado com sucesso.`,
       });
     } catch (err: any) {
-      setFeedback({ type: 'error', message: `Erro ao registrar ajuste: ${err.message}` });
+      setFeedback({ type: 'error', message: `Erro ao registar ajuste: ${err.message}` });
     } finally {
       setSaving(false);
     }
@@ -662,9 +662,9 @@ export const QuotationFinancialPage: React.FC = () => {
         delete next[item.id];
         return next;
       });
-      setFeedback({ type: 'success', message: 'Parcela de pagamento atualizada.' });
+      setFeedback({ type: 'success', message: 'Prestação de pagamento atualizada.' });
     } catch (err: any) {
-      setFeedback({ type: 'error', message: `Erro ao salvar pagamento: ${err.message}` });
+      setFeedback({ type: 'error', message: `Erro ao guardar pagamento: ${err.message}` });
     } finally {
       setSaving(false);
     }
@@ -683,13 +683,13 @@ export const QuotationFinancialPage: React.FC = () => {
         amount: 0,
         currency: service.cost_currency,
         status: 'planned',
-        description: `Parcela de pagamento - ${service.description}`,
+        description: `Prestação de pagamento - ${service.description}`,
       });
 
       setCommitments((prev) => [...prev, newCommitment]);
-      setFeedback({ type: 'success', message: `Nova parcela de pagamento adicionada para "${service.description}".` });
+      setFeedback({ type: 'success', message: `Nova prestação de pagamento adicionada para "${service.description}".` });
     } catch (err: any) {
-      setFeedback({ type: 'error', message: `Erro ao adicionar parcela: ${err.message}` });
+      setFeedback({ type: 'error', message: `Erro ao adicionar prestação: ${err.message}` });
     } finally {
       setSaving(false);
     }
@@ -735,7 +735,7 @@ export const QuotationFinancialPage: React.FC = () => {
     }
 
     if (!settlementAccountId) {
-      setFeedback({ type: 'error', message: 'Selecione a conta financeira para registrar a movimentação.' });
+      setFeedback({ type: 'error', message: 'Selecione a conta financeira para registar a movimentação.' });
       return;
     }
 
@@ -751,7 +751,7 @@ export const QuotationFinancialPage: React.FC = () => {
     if (settlementTarget.type === 'receivable' && selectedAcc.type === 'credit_card') {
       setFeedback({
         type: 'error',
-        message: 'Não é permitido utilizar conta do tipo cartão de crédito para registrar recebimentos de clientes.',
+        message: 'Não é permitido utilizar conta do tipo cartão de crédito para registar recebimentos de clientes.',
       });
       return;
     }
@@ -790,14 +790,14 @@ export const QuotationFinancialPage: React.FC = () => {
       const actionName = settlementTarget.type === 'receivable' ? 'Recebimento' : 'Pagamento';
       const statusLabel = COMMITMENT_STATUS_LABELS[res.commitment_status] || res.commitment_status;
       const invoiceNotice = res.invoice_commitment_id
-        ? ' Uma nova parcela prevista da fatura do cartão foi criada automaticamente.'
+        ? ' Uma nova prestação prevista da fatura do cartão foi criada automaticamente.'
         : '';
       setFeedback({
         type: 'success',
-        message: `${actionName} de ${formatMoney(res.amount, res.currency)} registrado com sucesso. Situação: ${statusLabel}.${invoiceNotice}`,
+        message: `${actionName} de ${formatMoney(res.amount, res.currency)} registado com sucesso. Situação: ${statusLabel}.${invoiceNotice}`,
       });
     } catch (err: any) {
-      setFeedback({ type: 'error', message: `Erro ao registrar movimentação: ${err.message}` });
+      setFeedback({ type: 'error', message: `Erro ao registar movimentação: ${err.message}` });
     } finally {
       setSaving(false);
     }
@@ -906,10 +906,10 @@ export const QuotationFinancialPage: React.FC = () => {
       setIsTransferModalOpen(false);
       setFeedback({
         type: 'success',
-        message: `Transferência de ${formatMoney(res.source_amount, res.source_currency)} de "${res.source_account_name}" para "${res.destination_account_name}" (${formatMoney(res.destination_amount, res.destination_currency)}) registrada com sucesso.`,
+        message: `Transferência de ${formatMoney(res.source_amount, res.source_currency)} de "${res.source_account_name}" para "${res.destination_account_name}" (${formatMoney(res.destination_amount, res.destination_currency)}) registada com sucesso.`,
       });
     } catch (err: any) {
-      setFeedback({ type: 'error', message: `Erro ao registrar transferência: ${err.message}` });
+      setFeedback({ type: 'error', message: `Erro ao registar transferência: ${err.message}` });
     } finally {
       setSaving(false);
     }
@@ -979,7 +979,7 @@ export const QuotationFinancialPage: React.FC = () => {
           description: accDesc.trim() || null,
           active: accActive,
         });
-        setFeedback({ type: 'success', message: `Nova conta "${accName.trim()}" cadastrada com sucesso.` });
+        setFeedback({ type: 'success', message: `Nova conta "${accName.trim()}" registada com sucesso.` });
       }
 
       const [activeAccs, allAccs] = await Promise.all([
@@ -991,7 +991,7 @@ export const QuotationFinancialPage: React.FC = () => {
       setIsAddingNewAccount(false);
       setEditingAccountId(null);
     } catch (err: any) {
-      setFeedback({ type: 'error', message: `Erro ao salvar conta: ${err.message}` });
+      setFeedback({ type: 'error', message: `Erro ao guardar conta: ${err.message}` });
     } finally {
       setSaving(false);
     }
@@ -1056,7 +1056,7 @@ export const QuotationFinancialPage: React.FC = () => {
   const handleDeleteAccount = async (acc: FinancialAccount) => {
     if (
       !window.confirm(
-        `Deseja realmente excluir fisicamente a conta "${acc.name}" (${acc.currency})?\n\nEsta ação apagará permanentemente a conta do cadastro. Contas com histórico contábil vinculado não poderão ser excluídas.`
+        `Pretende realmente eliminar fisicamente a conta "${acc.name}" (${acc.currency})?\n\nEsta ação apagará permanentemente a conta do registo. Contas com histórico contábil vinculado não poderão ser eliminadas.`
       )
     ) {
       return;
@@ -1072,11 +1072,11 @@ export const QuotationFinancialPage: React.FC = () => {
       setAllAccounts(allAccs);
       setFeedback({
         type: 'success',
-        message: `Conta "${acc.name}" excluída com sucesso.`,
+        message: `Conta "${acc.name}" eliminada com sucesso.`,
       });
       await loadData();
     } catch (err: any) {
-      setFeedback({ type: 'error', message: `Erro ao excluir conta: ${err.message}` });
+      setFeedback({ type: 'error', message: `Erro ao eliminar conta: ${err.message}` });
     } finally {
       setSaving(false);
     }
@@ -1128,10 +1128,10 @@ export const QuotationFinancialPage: React.FC = () => {
       setAdjustTargetAccount(null);
       setFeedback({
         type: 'success',
-        message: `Ajuste de ${adjBalanceDirection === 'positive' ? '+' : '-'}${amount.toFixed(2)} ${adjustTargetAccount.currency} registrado com sucesso.`,
+        message: `Ajuste de ${adjBalanceDirection === 'positive' ? '+' : '-'}${amount.toFixed(2)} ${adjustTargetAccount.currency} registado com sucesso.`,
       });
     } catch (err: any) {
-      setFeedback({ type: 'error', message: `Erro ao registrar ajuste: ${err.message}` });
+      setFeedback({ type: 'error', message: `Erro ao registar ajuste: ${err.message}` });
     } finally {
       setSaving(false);
     }
@@ -1140,7 +1140,7 @@ export const QuotationFinancialPage: React.FC = () => {
   if (loading) {
     return (
       <div className="card" style={{ textAlign: 'center', padding: '3rem' }}>
-        <p style={{ color: 'var(--text-muted)' }}>Carregando dados financeiros...</p>
+        <p style={{ color: 'var(--text-muted)' }}>A carregar dados financeiros...</p>
       </div>
     );
   }
@@ -1191,7 +1191,7 @@ export const QuotationFinancialPage: React.FC = () => {
             className="btn btn-secondary"
             onClick={handleOpenAccountModal}
           >
-            Gerenciar Contas ({accounts.length})
+            Gerir Contas ({accounts.length})
           </button>
           {operation.status !== 'cancelled' ? (
             <button
@@ -1250,11 +1250,11 @@ export const QuotationFinancialPage: React.FC = () => {
           </div>
           {operation.cancellation_reason && (
             <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-              <strong>Motivo registrado:</strong> <em>"{operation.cancellation_reason}"</em>
+              <strong>Motivo registado:</strong> <em>"{operation.cancellation_reason}"</em>
             </div>
           )}
           <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-            Serviços não concluídos e parcelas não pagas foram cancelados. Todos os recebimentos e pagamentos já realizados continuam preservados no histórico.
+            Serviços não concluídos e prestações não pagas foram cancelados. Todos os recebimentos e pagamentos já realizados continuam preservados no histórico.
           </div>
         </div>
       )}
@@ -1306,7 +1306,7 @@ export const QuotationFinancialPage: React.FC = () => {
           <div>
             <h2 style={{ fontSize: '1.2rem', fontWeight: 700, margin: 0 }}>Recebimentos</h2>
             <p style={{ margin: '0.25rem 0 0 0', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
-              Parcelas previstas do cliente {quote.client_name ? `(${quote.client_name})` : ''}
+              Prestações previstas do cliente {quote.client_name ? `(${quote.client_name})` : ''}
             </p>
           </div>
           <button
@@ -1315,13 +1315,13 @@ export const QuotationFinancialPage: React.FC = () => {
             onClick={handleAddReceivableInstallment}
             disabled={saving}
           >
-            + Adicionar Parcela de Recebimento
+            + Adicionar Prestação de Recebimento
           </button>
         </div>
 
         {receivables.length === 0 ? (
           <p style={{ color: 'var(--text-muted)', fontStyle: 'italic', padding: '1rem 0' }}>
-            Nenhum recebimento previsto registrado para esta cotação.
+            Nenhum recebimento previsto registado para esta cotação.
           </p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -1355,7 +1355,7 @@ export const QuotationFinancialPage: React.FC = () => {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.5rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                       <span className="badge badge-neutral" style={{ fontWeight: 600 }}>
-                        Parcela {idx + 1}
+                        Prestação {idx + 1}
                       </span>
                       {isCancelled && (
                         <span className="badge badge-danger">Cancelada</span>
@@ -1395,7 +1395,7 @@ export const QuotationFinancialPage: React.FC = () => {
                           disabled={saving}
                           style={{ fontWeight: 600 }}
                         >
-                          ✓ Registrar recebimento
+                          ✓ Registar recebimento
                         </button>
                       )}
 
@@ -1405,9 +1405,9 @@ export const QuotationFinancialPage: React.FC = () => {
                           className="btn btn-sm btn-secondary"
                           onClick={() => handleSplitReceivable(rec)}
                           disabled={saving}
-                          title="Dividir esta parcela em duas de valores iguais"
+                          title="Dividir esta prestação em duas de valores iguais"
                         >
-                          Dividir em 2 parcelas
+                          Dividir em 2 prestações
                         </button>
                       )}
 
@@ -1418,7 +1418,7 @@ export const QuotationFinancialPage: React.FC = () => {
                           onClick={() => handleSaveReceivable(rec)}
                           disabled={saving}
                         >
-                          Salvar Alterações
+                          Guardar Alterações
                         </button>
                       )}
 
@@ -1426,10 +1426,10 @@ export const QuotationFinancialPage: React.FC = () => {
                         <button
                           type="button"
                           className="btn btn-sm btn-danger-outline"
-                          onClick={() => handleCancelCommitment(rec.id, rec.description || `Parcela ${idx + 1}`)}
+                          onClick={() => handleCancelCommitment(rec.id, rec.description || `Prestação ${idx + 1}`)}
                           disabled={saving}
                         >
-                          Cancelar Parcela
+                          Cancelar Prestação
                         </button>
                       )}
                     </div>
@@ -1685,7 +1685,7 @@ export const QuotationFinancialPage: React.FC = () => {
                   value={newServiceType}
                   onChange={(e) => setNewServiceType(e.target.value)}
                 >
-                  <option value="lodging">Hospedagem</option>
+                  <option value="lodging">Alojamento</option>
                   <option value="flight">Voo / Transporte</option>
                   <option value="transfer">Transfer</option>
                   <option value="tour">Passeio / Atividade</option>
@@ -1748,7 +1748,7 @@ export const QuotationFinancialPage: React.FC = () => {
 
         {services.length === 0 ? (
           <p style={{ color: 'var(--text-muted)', fontStyle: 'italic', padding: '1rem 0' }}>
-            Nenhum serviço registrado nesta operação.
+            Nenhum serviço registado nesta operação.
           </p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
@@ -1868,7 +1868,7 @@ export const QuotationFinancialPage: React.FC = () => {
                           onClick={() => handleSaveService(srv)}
                           disabled={saving}
                         >
-                          Salvar Serviço
+                          Guardar Serviço
                         </button>
                       )}
 
@@ -1906,7 +1906,7 @@ export const QuotationFinancialPage: React.FC = () => {
                           onClick={() => handleAddPayableInstallment(srv)}
                           disabled={saving}
                         >
-                          + Adicionar Parcela de Pagamento
+                          + Adicionar Prestação de Pagamento
                         </button>
                       )}
                     </div>
@@ -1914,8 +1914,8 @@ export const QuotationFinancialPage: React.FC = () => {
                     {servicePayables.length === 0 ? (
                       <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', fontStyle: 'italic', margin: 0 }}>
                         {isServiceCancelled
-                          ? 'Nenhum pagamento registrado.'
-                          : 'Nenhum pagamento previsto registrado para este serviço. Clique em "+ Adicionar Parcela de Pagamento".'}
+                          ? 'Nenhum pagamento registado.'
+                          : 'Nenhum pagamento previsto registado para este serviço. Clique em "+ Adicionar Prestação de Pagamento".'}
                       </p>
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
@@ -1951,7 +1951,7 @@ export const QuotationFinancialPage: React.FC = () => {
                             >
                               <div className="form-group" style={{ margin: 0 }}>
                                 <label className="form-label" style={{ fontSize: '0.7rem' }}>
-                                  Parcela {pIdx + 1} (Valor)
+                                  Prestação {pIdx + 1} (Valor)
                                   {isPayCancelled ? (
                                     <span className="badge badge-danger" style={{ fontSize: '0.65rem', marginLeft: '0.35rem' }}>
                                       Cancelada
@@ -2058,18 +2058,18 @@ export const QuotationFinancialPage: React.FC = () => {
                                     onClick={() => handleSavePayable(pay)}
                                     disabled={saving}
                                   >
-                                    Salvar
+                                    Guardar
                                   </button>
                                 )}
                                 {!isPayCancelled && !isServiceCancelled && !isPaySettled && (
                                   <button
                                     type="button"
                                     className="btn btn-sm btn-danger-outline"
-                                    onClick={() => handleCancelCommitment(pay.id, `Parcela ${pIdx + 1}`)}
+                                    onClick={() => handleCancelCommitment(pay.id, `Prestação ${pIdx + 1}`)}
                                     disabled={saving}
-                                    title="Cancelar parcela de pagamento"
+                                    title="Cancelar prestação de pagamento"
                                   >
-                                    Cancelar Parcela
+                                    Cancelar Prestação
                                   </button>
                                 )}
                               </div>
@@ -2112,9 +2112,9 @@ export const QuotationFinancialPage: React.FC = () => {
                                     style={{ fontSize: '0.75rem', padding: '0.25rem 0.65rem', fontWeight: 600 }}
                                     onClick={() => handleOpenSettlement(pay)}
                                     disabled={saving}
-                                    title="Registrar pagamento real para esta parcela"
+                                    title="Registar pagamento real para esta prestação"
                                   >
-                                    ✓ Registrar pagamento
+                                    ✓ Registar pagamento
                                   </button>
                                 )}
                               </div>
@@ -2273,7 +2273,7 @@ export const QuotationFinancialPage: React.FC = () => {
                                       onClick={() => handleOpenSettlement(adj)}
                                       disabled={saving}
                                     >
-                                      {isSupplierRefund ? '✓ Registrar Recebimento' : '✓ Registrar Pagamento'}
+                                      {isSupplierRefund ? '✓ Registar Recebimento' : '✓ Registar Pagamento'}
                                     </button>
                                   )}
                                 </div>
@@ -2387,7 +2387,7 @@ export const QuotationFinancialPage: React.FC = () => {
                         onClick={() => handleOpenSettlement(inv)}
                         disabled={saving}
                       >
-                        ✓ Registrar Pagamento da Fatura
+                        ✓ Registar Pagamento da Fatura
                       </button>
                     )}
                   </div>
@@ -2504,7 +2504,7 @@ export const QuotationFinancialPage: React.FC = () => {
         {/* Lista de Ajustes */}
         {cancellationAdjustments.length === 0 ? (
           <p style={{ color: 'var(--text-muted)', fontStyle: 'italic', margin: 0, padding: '0.5rem 0' }}>
-            Nenhum ajuste de cancelamento registrado para esta operação.
+            Nenhum ajuste de cancelamento registado para esta operação.
           </p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -2570,7 +2570,7 @@ export const QuotationFinancialPage: React.FC = () => {
                           onClick={() => handleOpenSettlement(adj)}
                           disabled={saving}
                         >
-                          {isSupplierRefund ? '✓ Registrar Recebimento' : '✓ Registrar Pagamento'}
+                          {isSupplierRefund ? '✓ Registar Recebimento' : '✓ Registar Pagamento'}
                         </button>
                         <button
                           type="button"
@@ -2682,10 +2682,10 @@ export const QuotationFinancialPage: React.FC = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
               <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700 }}>
                 {settlementTarget.type === 'receivable'
-                  ? 'Registrar Recebimento'
+                  ? 'Registar Recebimento'
                   : settlementTarget.is_credit_card_invoice
-                  ? 'Registrar Pagamento de Fatura do Cartão'
-                  : 'Registrar Pagamento'}
+                  ? 'Registar Pagamento de Fatura do Cartão'
+                  : 'Registar Pagamento'}
               </h3>
               <button
                 type="button"
@@ -2722,7 +2722,7 @@ export const QuotationFinancialPage: React.FC = () => {
                     }}
                   >
                     <div>
-                      <strong>Parcela:</strong> {settlementTarget.description || (settlementTarget.type === 'receivable' ? 'Recebimento' : 'Pagamento')}
+                      <strong>Prestação:</strong> {settlementTarget.description || (settlementTarget.type === 'receivable' ? 'Recebimento' : 'Pagamento')}
                     </div>
                     <div>
                       <strong>Valor Total Previsto:</strong> {formatMoney(settlementTarget.amount, settlementTarget.currency)}
@@ -2738,7 +2738,7 @@ export const QuotationFinancialPage: React.FC = () => {
                   {matchingAccounts.length === 0 ? (
                     <div className="card" style={{ background: 'var(--accent-soft)', borderColor: 'var(--accent-primary)', marginBottom: '1rem' }}>
                       <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-primary)' }}>
-                        ⚠️ Não há contas ativas elegíveis cadastradas na moeda <strong>{settlementTarget.currency}</strong>.
+                        ⚠️ Não há contas ativas elegíveis registadas na moeda <strong>{settlementTarget.currency}</strong>.
                       </p>
                       <button
                         type="button"
@@ -2751,7 +2751,7 @@ export const QuotationFinancialPage: React.FC = () => {
                           setAccCurrency(settlementTarget.currency);
                         }}
                       >
-                        + Cadastrar Conta em {settlementTarget.currency}
+                        + Registar Conta em {settlementTarget.currency}
                       </button>
                     </div>
                   ) : (
@@ -2798,7 +2798,7 @@ export const QuotationFinancialPage: React.FC = () => {
                             onChange={(e) => setSettlementInvoiceDueDate(e.target.value)}
                           />
                           <small style={{ color: 'var(--text-secondary)', fontSize: '0.75rem', marginTop: '0.35rem', display: 'block' }}>
-                            💳 Este pagamento liquidará o fornecedor no cartão e gerará automaticamente uma nova parcela prevista da fatura do cartão para vencimento nesta data.
+                            💳 Este pagamento liquidará o fornecedor no cartão e gerará automaticamente uma nova prestação prevista da fatura do cartão para vencimento nesta data.
                           </small>
                         </div>
                       )}
@@ -2885,10 +2885,10 @@ export const QuotationFinancialPage: React.FC = () => {
                           {saving
                             ? 'Gravando...'
                             : settlementTarget.type === 'receivable'
-                            ? 'Registrar Recebimento'
+                            ? 'Registar Recebimento'
                             : isCardAccountSelected
                             ? 'Pagar com Cartão & Gerar Fatura'
-                            : 'Registrar Pagamento'}
+                            : 'Registar Pagamento'}
                         </button>
                       </div>
                     </>
@@ -2935,7 +2935,7 @@ export const QuotationFinancialPage: React.FC = () => {
                   Gestão de Contas Financeiras
                 </h3>
                 <p style={{ margin: '0.2rem 0 0 0', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-                  Cadastre e gerencie as contas bancárias, caixas e cartões da agência
+                  Registe e gere as contas bancárias, caixas e cartões da agência
                 </p>
               </div>
               <button
@@ -3083,7 +3083,7 @@ export const QuotationFinancialPage: React.FC = () => {
                     className="btn btn-sm btn-primary"
                     disabled={saving || !accName.trim()}
                   >
-                    {saving ? 'Salvando...' : editingAccountId ? 'Salvar Alterações' : 'Cadastrar Conta'}
+                    {saving ? 'A guardar...' : editingAccountId ? 'Guardar Alterações' : 'Registar Conta'}
                   </button>
                 </div>
               </form>
@@ -3118,7 +3118,7 @@ export const QuotationFinancialPage: React.FC = () => {
                   {allAccounts.length === 0 ? (
                     <tr>
                       <td colSpan={7} style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                        Nenhuma conta cadastrada. Clique em &quot;+ Nova Conta&quot; para começar.
+                        Nenhuma conta registada. Clique em &quot;+ Nova Conta&quot; para começar.
                       </td>
                     </tr>
                   ) : (
@@ -3190,7 +3190,7 @@ export const QuotationFinancialPage: React.FC = () => {
                                 style={{ fontSize: '0.72rem', padding: '0.2rem 0.45rem' }}
                                 onClick={() => handleOpenBalanceAdjustment(acc)}
                                 disabled={saving}
-                                title="Registrar ajuste de saldo manual"
+                                title="Registar ajuste de saldo manual"
                               >
                                 ± Ajustar
                               </button>
@@ -3220,9 +3220,9 @@ export const QuotationFinancialPage: React.FC = () => {
                               style={{ fontSize: '0.72rem', padding: '0.2rem 0.45rem' }}
                               onClick={() => handleDeleteAccount(acc)}
                               disabled={saving}
-                              title="Excluir permanentemente do cadastro"
+                              title="Eliminar permanentemente do registo"
                             >
-                              Excluir
+                              Eliminar
                             </button>
                           </div>
                         </td>
@@ -3332,7 +3332,7 @@ export const QuotationFinancialPage: React.FC = () => {
                       className="btn btn-sm btn-primary"
                       disabled={saving || !adjBalanceAmount || !adjBalanceReason.trim()}
                     >
-                      {saving ? 'Registrando...' : `Registrar Ajuste ${adjBalanceDirection === 'positive' ? '(+)' : '(-)'}`}
+                      {saving ? 'A registar...' : `Registar Ajuste ${adjBalanceDirection === 'positive' ? '(+)' : '(-)'}`}
                     </button>
                   </div>
                 </form>
@@ -3411,7 +3411,7 @@ export const QuotationFinancialPage: React.FC = () => {
                 if (eligibleAccounts.length < 2) {
                   return (
                     <div style={{ padding: '1rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                      É necessário ter pelo menos 2 contas bancárias ou de caixa ativas cadastradas para realizar transferências.
+                      É necessário ter pelo menos 2 contas bancárias ou de caixa ativas registadas para realizar transferências.
                       <div style={{ marginTop: '1rem' }}>
                         <button
                           type="button"
@@ -3699,7 +3699,7 @@ export const QuotationFinancialPage: React.FC = () => {
               <ul style={{ margin: '0.4rem 0 0 1.2rem', padding: 0 }}>
                 <li>A operação será alterada para <strong>Cancelada</strong>;</li>
                 <li>Serviços ainda não concluídos serão cancelados;</li>
-                <li>Parcelas previstas abertas serão canceladas;</li>
+                <li>Prestações previstas abertas serão canceladas;</li>
                 <li><strong>Todos os pagamentos e recebimentos já efetuados serão preservados no histórico.</strong></li>
               </ul>
             </div>
@@ -3734,7 +3734,7 @@ export const QuotationFinancialPage: React.FC = () => {
                   style={{ background: 'var(--color-danger, #ef4444)', borderColor: 'var(--color-danger, #ef4444)' }}
                   disabled={saving || !cancelOperationReason.trim()}
                 >
-                  {saving ? 'Cancelando...' : 'Confirmar Cancelamento da Operação'}
+                  {saving ? 'A cancelar...' : 'Confirmar Cancelamento da Operação'}
                 </button>
               </div>
             </form>
@@ -3777,7 +3777,7 @@ export const QuotationFinancialPage: React.FC = () => {
                   Cancelar Serviço: {cancelServiceTarget.description}
                 </h3>
                 <p style={{ margin: '0.2rem 0 0 0', color: 'var(--text-muted)', fontSize: '0.8rem' }}>
-                  Este serviço possui pagamentos reais registrados. O histórico será preservado.
+                  Este serviço possui pagamentos reais registados. O histórico será preservado.
                 </p>
               </div>
               <button
@@ -3914,7 +3914,7 @@ export const QuotationFinancialPage: React.FC = () => {
                   style={{ background: 'var(--color-danger, #ef4444)', borderColor: 'var(--color-danger, #ef4444)' }}
                   disabled={saving || !cancelServiceReason.trim()}
                 >
-                  {saving ? 'Cancelando...' : 'Confirmar Cancelamento com Ajustes'}
+                  {saving ? 'A cancelar...' : 'Confirmar Cancelamento com Ajustes'}
                 </button>
               </div>
             </form>
@@ -4112,7 +4112,7 @@ export const QuotationFinancialPage: React.FC = () => {
                     className="btn btn-primary"
                     disabled={saving || !adjCounterparty.trim() || Number(adjAmount) <= 0}
                   >
-                    {saving ? 'Salvando...' : 'Salvar Ajuste'}
+                    {saving ? 'A guardar...' : 'Guardar Ajuste'}
                   </button>
                 </div>
               </div>

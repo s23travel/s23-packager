@@ -20,12 +20,12 @@ interface FlyerServerPreviewProps {
 /** Prévia final vinda do servidor e ação de salvar; copy do pacote por omissão. */
 export function FlyerServerPreview({
   matches, previewUrl, previewing, canPreview, onPreview, canSave, saving, saved, onSave,
-  sectionLabel = 'Salvar lâmina no pacote',
+  sectionLabel = 'Guardar lâmina no pacote',
   generateLabel = 'Gerar lâmina',
-  generateBusyLabel = 'Gerando a lâmina…',
-  saveLabel = 'Salvar lâmina no pacote',
-  replaceLabel = 'Substituir a lâmina salva',
-  saveBusyLabel = 'Salvando no pacote…',
+  generateBusyLabel = 'A gerar a lâmina…',
+  saveLabel = 'Guardar lâmina no pacote',
+  replaceLabel = 'Substituir a lâmina guardada',
+  saveBusyLabel = 'A guardar no pacote…',
   previewAlt = 'Prévia final da lâmina gerada no servidor',
 }: FlyerServerPreviewProps) {
   return <div className="package-flyer-downloads" aria-label={sectionLabel}>

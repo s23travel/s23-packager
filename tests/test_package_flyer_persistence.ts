@@ -23,7 +23,7 @@ const packageRecord = {
     depositAmount: 200,
     services: [
       { type: 'outbound_transport', description: 'Voo internacional' },
-      { type: 'accommodation', description: 'Hospedagem', mealPlan: 'BB' },
+      { type: 'accommodation', description: 'Alojamento', mealPlan: 'BB' },
     ],
   },
 };
@@ -115,7 +115,7 @@ async function run() {
 
   const html = renderPackageFlyerMarkup({ ...modelResult.model!, origin: '<img src=x onerror=alert(1)>', imageUrl: 'javascript:alert(1)' }, 'data:image/png;base64,AA==');
   assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt;'));
-  assert.ok(html.includes('09/11/2026'), 'lâmina usa a data do último salvamento do pacote');
+  assert.ok(html.includes('09/11/2026'), 'lâmina usa a data da última gravação do pacote');
   assert.ok(!html.includes('javascript:alert(1)'));
   assert.ok(!html.includes('package-flyer__photo'), 'URL inválida não deve virar foto de fundo');
 
@@ -149,7 +149,7 @@ async function run() {
 
   const reviewedItems = [
     { kind: 'air' as const, label: 'Aéreo' },
-    { kind: 'additional' as const, label: 'Bilhetes de trem' },
+    { kind: 'additional' as const, label: 'Bilhetes de comboio' },
   ];
   const reviewedModel = createPackageFlyerServerModel(packageRecord, 'Uma viagem entre mar e montanha', reviewedItems);
   assert.equal(reviewedModel.errors.length, 0);

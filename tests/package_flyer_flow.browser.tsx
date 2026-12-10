@@ -100,16 +100,16 @@ async function run() {
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
     assert(window.flyerFlowTest.generations.length === 0, 'A IA foi chamada sem ação explícita');
     assert(container.textContent?.includes('Gerar imagem e subtítulo'), 'A ação de IA não está identificada');
-    assert(container.textContent?.includes('Ainda não há uma lâmina salva neste pacote'), 'A tela não apresenta o estado vazio do anexo');
-    assert(container.textContent?.includes('pode gerar cobrança'), 'A tela não informa que a IA pode ter custo');
+    assert(container.textContent?.includes('Ainda não há uma lâmina guardada neste pacote'), 'O ecrã não apresenta o estado vazio do anexo');
+    assert(container.textContent?.includes('pode gerar cobrança'), 'O ecrã não informa que a IA pode ter custo');
 
     const previewBeforeReview = () => Array.from(container.querySelectorAll('button')).find(item => item.textContent?.includes('Gerar lâmina')) as HTMLButtonElement | undefined;
     assert(previewBeforeReview() === undefined, 'Prévia final não deveria existir antes de gerar a sugestão');
 
-    await fillHint('Trem Bernina-Express entre paisagens de gelo');
+    await fillHint('Comboio Bernina-Express entre paisagens de gelo');
     await click('Gerar imagem e subtítulo');
     assert(window.flyerFlowTest.generations.length === 1 && window.flyerFlowTest.generations[0].destination === 'Açores', 'A IA recebeu destino incorreto');
-    assert(window.flyerFlowTest.generations[0].hint === 'Trem Bernina-Express entre paisagens de gelo', 'A indicação da imagem não chegou à IA');
+    assert(window.flyerFlowTest.generations[0].hint === 'Comboio Bernina-Express entre paisagens de gelo', 'A indicação da imagem não chegou à IA');
     assert(container.querySelector('img[alt="Imagem gerada para Açores"]'), 'A imagem sugerida não foi apresentada');
     assert(!previewBeforeReview()?.disabled, 'A prévia final não ficou disponível após gerar a sugestão');
 
@@ -124,7 +124,7 @@ async function run() {
     const pageText = container.textContent || '';
     assert(pageText.includes('R$ 748,00'), 'O preço comercial sumiu da prévia');
     assert(pageText.includes('12 a 19 de abril de 2027'), 'O período comercial sumiu da prévia');
-    assert(pageText.includes('30% de entrada e saldo antes da viagem'), 'Condições comerciais cadastradas foram omitidas');
+    assert(pageText.includes('30% de entrada e saldo antes da viagem'), 'Condições comerciais registadas foram omitidas');
     assert(pageText.includes('Descubra lagoas e paisagens vulcânicas'), 'O subtítulo editado não aparece na prévia');
 
     const saveButton = previewBeforeReview();
@@ -135,21 +135,21 @@ async function run() {
     assert((window.flyerFlowTest.previews[0] as { items?: Array<{ label: string }> }).items?.[0]?.label === 'Aéreo com bagagem', 'Os serviços editados não chegaram ao servidor');
     await fillItem(1, 'Aéreo com bagagem e assento');
     assert(previewBeforeReview() !== undefined && !previewBeforeReview()!.disabled, 'Editar os serviços não devolveu a prévia final ao utilizador');
-    assert(!container.textContent?.includes('Salvar lâmina no pacote'), 'Editar os serviços manteve a prévia final anterior');
+    assert(!container.textContent?.includes('Guardar lâmina no pacote'), 'Editar os serviços manteve a prévia final anterior');
     await click('Gerar lâmina');
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
     assert(window.flyerFlowTest.previews.length === 2, 'A prévia final não foi regenerada após editar os serviços');
     const publishButton = Array.from(container.querySelectorAll('button')).find(item => item.textContent?.includes('Salvar lâmina no pacote')) as HTMLButtonElement | undefined;
-    assert(publishButton && !publishButton.disabled, 'O salvamento não ficou disponível após gerar a prévia final');
-    await click('Salvar lâmina no pacote');
+    assert(publishButton && !publishButton.disabled, 'A gravação não ficou disponível após gerar a prévia final');
+    await click('Guardar lâmina no pacote');
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
-    assert(window.flyerFlowTest.publications.length === 1, 'O salvamento não publicou o anexo staged');
-    assert(container.textContent?.includes('Lâmina salva neste pacote.'), 'A interface não confirmou que a lâmina foi salva');
+    assert(window.flyerFlowTest.publications.length === 1, 'A gravação não publicou o anexo staged');
+    assert(container.textContent?.includes('Lâmina guardada neste pacote.'), 'A interface não confirmou que a lâmina foi guardada');
     await click('IMAGEM');
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
-    assert(window.flyerFlowTest.savedDownloads.join(',') === 'fixture:png', 'O PNG salvo não pôde ser baixado novamente');
-    assert(downloadedBlobType === 'image/png', 'O arquivo baixado não manteve o PNG do servidor');
-    assert(downloadedFileName === 'lamina-acores.png', 'O nome do arquivo baixado não indica PNG');
+    assert(window.flyerFlowTest.savedDownloads.join(',') === 'fixture:png', 'O PNG guardado não pôde ser baixado novamente');
+    assert(downloadedBlobType === 'image/png', 'O ficheiro baixado não manteve o PNG do servidor');
+    assert(downloadedFileName === 'lamina-acores.png', 'O nome do ficheiro baixado não indica PNG');
 
     const changedPricePackage = { ...pkg, data: {
       ...pkg.data,
@@ -158,12 +158,12 @@ async function run() {
     await act(async () => { root.render(<PackageFlyerCreator package={changedPricePackage} />); });
     assert(!container.querySelector('img[alt="Imagem gerada para Açores"]'), 'Alterar dados comerciais manteve a revisão de uma lâmina antiga');
     assert(!container.textContent?.includes('Gerar lâmina'), 'Alterar preço manteve uma prévia aprovada anteriormente');
-    assert(hintField()?.value === 'Trem Bernina-Express entre paisagens de gelo', 'Alterar dados comerciais apagou a indicação da imagem');
+    assert(hintField()?.value === 'Comboio Bernina-Express entre paisagens de gelo', 'Alterar dados comerciais apagou a indicação da imagem');
 
     await act(async () => { root.render(<PackageFlyerCreator package={{ ...pkg, id: 'other', data: { ...pkg.data, destination: 'Madeira' } }} />); });
     assert(!container.textContent?.includes('Descubra lagoas'), 'Estado da sugestão vazou entre pacotes');
     assert(hintField()?.value === '', 'A indicação de um pacote vazou para outro pacote');
-    assert(generate.isConnected, 'A tela não manteve o botão de criação no pacote atual');
+    assert(generate.isConnected, 'O ecrã não manteve o botão de criação no pacote atual');
 
     window.flyerFlowTest.deferGeneration = true;
     await click('Gerar imagem e subtítulo');
@@ -181,7 +181,7 @@ async function run() {
     });
     assert(!container.querySelector('img[alt="Imagem gerada para Lisboa"]'), 'Resposta atrasada de outro pacote contaminou a nova prévia');
     assert(!container.textContent?.includes('Gerar lâmina'), 'Resposta atrasada liberou a prévia final de outro pacote');
-    return 'Fluxo público: geração e revisão, prévia final do servidor, publicação do anexo e download do salvo';
+    return 'Fluxo público: geração e revisão, prévia final do servidor, publicação do anexo e download do guardado';
   } finally {
     await act(async () => { root.unmount(); });
     URL.createObjectURL = originalCreateObjectURL;

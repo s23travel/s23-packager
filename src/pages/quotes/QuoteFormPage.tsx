@@ -226,7 +226,7 @@ export const QuoteFormPage: React.FC = () => {
           amount: 0,
           quantity: 1,
           destination: created.type === 'hotel' ? hotelDest : undefined,
-          mealPlan: created.type === 'hotel' ? 'Café da manhã (BB)' : undefined,
+          mealPlan: created.type === 'hotel' ? 'Pequeno-almoço (BB)' : undefined,
           notes: created.notes || undefined,
         };
 
@@ -543,7 +543,7 @@ export const QuoteFormPage: React.FC = () => {
 
     setFeedback({
       type: 'success',
-      message: 'Dados importados com sucesso para a lista de serviços da cotação! Revise os valores antes de salvar.',
+      message: 'Dados importados com sucesso para a lista de serviços da cotação! Reveja os valores antes de guardar.',
     });
   };
 
@@ -721,7 +721,7 @@ export const QuoteFormPage: React.FC = () => {
             navigate(`/cotacoes/${created.id}`, {
               state: {
                 type: 'error',
-                message: `Cotação salva como rascunho, mas houve erro na aprovação financeira: ${err.message}`,
+                message: `Cotação guardada como rascunho, mas houve erro na aprovação financeira: ${err.message}`,
               },
             });
           }
@@ -743,7 +743,7 @@ export const QuoteFormPage: React.FC = () => {
         }
       }
     } catch (err: any) {
-      setFeedback({ type: 'error', message: `Erro ao salvar cotação: ${err.message}` });
+      setFeedback({ type: 'error', message: `Erro ao guardar cotação: ${err.message}` });
       setSaving(false);
     }
   };
@@ -756,7 +756,7 @@ export const QuoteFormPage: React.FC = () => {
   if (loading) {
     return (
       <div className="card" style={{ textAlign: 'center', padding: '3rem' }}>
-        <p style={{ color: 'var(--text-muted)' }}>Carregando dados da cotação...</p>
+        <p style={{ color: 'var(--text-muted)' }}>A carregar dados da cotação...</p>
       </div>
     );
   }
@@ -784,7 +784,7 @@ export const QuoteFormPage: React.FC = () => {
             title="Importar dados de imagem de orçamento/cotação"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
           >
-            <span>📷</span> Importar arquivo
+            <span>📷</span> Importar ficheiro
           </button>
           <button type="button" onClick={handleCancel} className="btn btn-secondary">
             Cancelar
@@ -967,7 +967,7 @@ export const QuoteFormPage: React.FC = () => {
                 required
               />
               <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px', display: 'block' }}>
-                Destino comercial da cotação. Cada hospedagem pode ter seu destino específico na lista de serviços.
+                Destino comercial da cotação. Cada alojamento pode ter o seu destino específico na lista de serviços.
               </span>
             </div>
           </div>
@@ -1270,7 +1270,7 @@ export const QuoteFormPage: React.FC = () => {
                   placeholder={
                     index === 0
                       ? 'Ex: Taxa turística local paga no hotel'
-                      : 'Ex: Bagagem despachada / seguro-viagem'
+                      : 'Ex: Bagagem despachada / seguro de viagem'
                   }
                   aria-label={`Não incluído, linha ${index + 1}`}
                 />
@@ -1352,7 +1352,7 @@ export const QuoteFormPage: React.FC = () => {
             Cancelar
           </button>
           <button type="submit" className="btn btn-primary" disabled={saving}>
-            {saving ? 'Salvando...' : isEditing ? 'Salvar Cotação' : 'Criar Cotação'}
+            {saving ? 'A guardar...' : isEditing ? 'Guardar Cotação' : 'Criar Cotação'}
           </button>
         </div>
       </form>

@@ -191,7 +191,7 @@ export function buildContentGenerationInput(source: {
 
     const notIncludedServices: string[] = [];
     if (d.localTaxNotes) {
-      notIncludedServices.push(`Taxa local na hospedagem: ${d.localTaxNotes}`);
+      notIncludedServices.push(`Taxa local no alojamento: ${d.localTaxNotes}`);
     }
     d.additionalServices
       ?.filter((s) => !s.included)
@@ -280,7 +280,7 @@ export function buildContentGenerationInput(source: {
       if (s.type === 'transfer') {
         includedServices.push(`Transfer: ${s.description}`);
       } else if (s.type === 'insurance') {
-        includedServices.push(`Seguro-viagem: ${s.description}`);
+        includedServices.push(`Seguro de viagem: ${s.description}`);
       } else if (s.type === 'additional') {
         includedServices.push(s.description);
       } else if (s.type === 'other') {
@@ -302,7 +302,7 @@ export function buildContentGenerationInput(source: {
       notIncludedServices.push(t.description);
     }
     if (d.localTaxNotes) {
-      notIncludedServices.push(`Taxa local na hospedagem: ${d.localTaxNotes}`);
+      notIncludedServices.push(`Taxa local no alojamento: ${d.localTaxNotes}`);
     }
 
     const dest = payload.destination || primaryLodging?.destination || p.name;

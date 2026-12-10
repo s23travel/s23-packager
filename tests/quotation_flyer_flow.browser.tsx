@@ -73,7 +73,7 @@ const quote: Quotation = {
       },
       {
         id: 'hotel', type: 'accommodation', description: 'Ibis Paris Alésia Montparnasse 14ème',
-        currency: 'EUR', amount: 0, quantity: 1, mealPlan: 'Café da manhã (BB)',
+        currency: 'EUR', amount: 0, quantity: 1, mealPlan: 'Pequeno-almoço (BB)',
       },
     ],
   },
@@ -162,10 +162,10 @@ async function run() {
     await tick();
 
     // 1. Abrir a lâmina na cotação e consultar a versão salva.
-    assert(window.flyerFlowTest.currentReads.includes('cot-fixture'), 'A lâmina salva da cotação não foi consultada');
-    assert(container.textContent?.includes('Ainda não há uma lâmina salva nesta cotação.'), 'Estado vazio da lâmina salva ausente');
+    assert(window.flyerFlowTest.currentReads.includes('cot-fixture'), 'A lâmina guardada da cotação não foi consultada');
+    assert(container.textContent?.includes('Ainda não há uma lâmina guardada nesta cotação.'), 'Estado vazio da lâmina guardada ausente');
     assert(container.textContent?.includes('Gerar imagem e subtítulo'), 'A ação de IA não está identificada');
-    assert(container.textContent?.includes('pode gerar cobrança'), 'A tela não informa que a IA pode ter custo');
+    assert(container.textContent?.includes('pode gerar cobrança'), 'O ecrã não informa que a IA pode ter custo');
     assert(button('Gerar lâmina') === undefined, 'A prévia final apareceu antes da sugestão de IA');
 
     // 2. Resumo textual público: cliente, data, transporte, hotel, total e pagamento.
@@ -173,7 +173,7 @@ async function run() {
     assert(summary.includes('Sandra Colognesi'), 'O cliente sumiu do resumo');
     assert(summary.includes('11/11/2026'), 'A data da cotação sumiu do resumo');
     assert(summary.includes('easyJet') && summary.includes('OPO — ORY'), 'O transporte sumiu do resumo');
-    assert(summary.includes('Ibis Paris Alésia Montparnasse 14ème') && summary.includes('3 noites'), 'A hospedagem sumiu do resumo');
+    assert(summary.includes('Ibis Paris Alésia Montparnasse 14ème') && summary.includes('3 noites'), 'O alojamento sumiu do resumo');
     assert(summary.includes('Não incluído') && summary.includes('Taxa local de 34€ paga no hotel'), 'Os não incluídos sumiram do resumo');
     assert(summary.includes('€ 700,00'), 'O total sumiu do resumo');
     assert(summary.includes('€ 250,00') && summary.includes('20/03'), 'O sinal/restante sumiu do resumo');
@@ -206,25 +206,25 @@ async function run() {
 
     // 5. Editar os serviços invalida a prévia final anterior.
     await fillItem(1, 'Aéreo com bagagem e assento');
-    assert(!button('Salvar lâmina na cotação'), 'Editar os serviços manteve a prévia final anterior');
+    assert(!button('Guardar lâmina na cotação'), 'Editar os serviços manteve a prévia final anterior');
     assert(!button('Gerar lâmina')?.disabled, 'A prévia final não voltou após editar os serviços');
     await click('Gerar lâmina');
     await tick();
     assert(window.flyerFlowTest.previews.length === 2, 'A prévia final não foi regenerada');
 
     // 6. Salvar substituindo a anterior.
-    await click('Salvar lâmina na cotação');
+    await click('Guardar lâmina na cotação');
     await tick();
-    assert(window.flyerFlowTest.publications.length === 1, 'O salvamento não publicou o anexo staged');
-    assert(window.flyerFlowTest.publications[0].quotationId === 'cot-fixture', 'O salvamento não usou a cotação atual');
-    assert(container.textContent?.includes('Lâmina salva nesta cotação.'), 'A interface não confirmou a lâmina salva');
+    assert(window.flyerFlowTest.publications.length === 1, 'A gravação não publicou o anexo staged');
+    assert(window.flyerFlowTest.publications[0].quotationId === 'cot-fixture', 'A gravação não usou a cotação atual');
+    assert(container.textContent?.includes('Lâmina guardada nesta cotação.'), 'A interface não confirmou a lâmina guardada');
 
     // 7. Download HTML e IMAGEM (PNG do servidor, sem recompressão).
     downloadedBlobType = '';
     downloadedFileName = '';
     await click('HTML');
     await tick();
-    assert(window.flyerFlowTest.savedDownloads.join(',') === 'cot-fixture:html', 'O HTML salvo não foi pedido');
+    assert(window.flyerFlowTest.savedDownloads.join(',') === 'cot-fixture:html', 'O HTML guardado não foi pedido');
     assert(downloadedBlobType.startsWith('text/html'), 'O download não entregou HTML');
     assert(downloadedFileName === 'lamina-cotacao-cot-2026-059-paris.html', `Nome do HTML inesperado: ${downloadedFileName}`);
 
@@ -232,7 +232,7 @@ async function run() {
     downloadedFileName = '';
     await click('IMAGEM');
     await tick();
-    assert(window.flyerFlowTest.savedDownloads.join(',') === 'cot-fixture:html,cot-fixture:png', 'O PNG salvo não foi pedido');
+    assert(window.flyerFlowTest.savedDownloads.join(',') === 'cot-fixture:html,cot-fixture:png', 'O PNG guardado não foi pedido');
     assert(downloadedBlobType === 'image/png', 'O botão IMAGEM não entregou PNG');
     assert(downloadedFileName === 'lamina-cotacao-cot-2026-059-paris.png', `Nome do PNG inesperado: ${downloadedFileName}`);
 
@@ -240,12 +240,12 @@ async function run() {
     const archivedQuote: Quotation = { ...quote, archived_at: '2026-11-11T12:00:00Z' };
     await act(async () => { root.render(<QuotationFlyerCreator quotation={archivedQuote} />); });
     await tick();
-    assert(container.textContent?.includes('Lâmina salva nesta cotação.'), 'Arquivar removeu o estado da lâmina salva');
-    assert(button('HTML') && button('IMAGEM'), 'Arquivar removeu os downloads da lâmina salva');
+    assert(container.textContent?.includes('Lâmina guardada nesta cotação.'), 'Arquivar removeu o estado da lâmina guardada');
+    assert(button('HTML') && button('IMAGEM'), 'Arquivar removeu os downloads da lâmina guardada');
     downloadedBlobType = '';
     await click('HTML');
     await tick();
-    assert(downloadedBlobType.startsWith('text/html'), 'A cotação arquivada não permitiu baixar a versão salva');
+    assert(downloadedBlobType.startsWith('text/html'), 'A cotação arquivada não permitiu transferir a versão guardada');
 
     // 9. Dados obrigatórios em falta bloqueiam a prévia, mas não a versão salva.
     window.flyerFlowTest.currents['cot-incompleta'] = { revision: 2, savedAt: '2026-11-11T13:00:00.000Z' };
@@ -257,13 +257,13 @@ async function run() {
     assert(alerts.includes('Informe datas de ida e retorno válidas na cotação.'), 'Falta o erro de datas obrigatórias');
     assert(button('Gerar imagem e subtítulo') === undefined, 'A IA ficou disponível sem os dados obrigatórios');
     assert(button('Gerar lâmina') === undefined, 'A prévia final ficou disponível sem os dados obrigatórios');
-    assert(container.textContent?.includes('Lâmina salva nesta cotação.'), 'O erro de dados escondeu a lâmina salva');
+    assert(container.textContent?.includes('Lâmina guardada nesta cotação.'), 'O erro de dados escondeu a lâmina guardada');
     downloadedBlobType = '';
     downloadedFileName = '';
     await click('IMAGEM');
     await tick();
-    assert(window.flyerFlowTest.savedDownloads.at(-1) === 'cot-incompleta:png', 'A lâmina salva não ficou baixável com dados em falta');
-    assert(downloadedBlobType === 'image/png', 'A lâmina salva com dados em falta não entregou PNG');
+    assert(window.flyerFlowTest.savedDownloads.at(-1) === 'cot-incompleta:png', 'A lâmina guardada não ficou baixável com dados em falta');
+    assert(downloadedBlobType === 'image/png', 'A lâmina guardada com dados em falta não entregou PNG');
     assert(
       downloadedFileName === 'lamina-cotacao-cot-2026-060-lisboa.png',
       `O nome do ficheiro deve vir da cotação, mesmo sem modelo local: ${downloadedFileName}`
@@ -271,9 +271,9 @@ async function run() {
 
     // 10. Sem caixas de confirmação em nenhum passo.
     assert(window.flyerFlowTest.confirmations.length === 0, `Houve confirmação: ${window.flyerFlowTest.confirmations.join(' | ')}`);
-    assert(!container.textContent?.includes('Revisei'), 'A tela voltou a exigir aceites');
+    assert(!container.textContent?.includes('Revisei'), 'O ecrã voltou a exigir aceites');
 
-    return 'Fluxo da cotação: lâmina salva independente do modelo, IA, revisão, prévia, publicação e downloads HTML/PNG';
+    return 'Fluxo da cotação: lâmina guardada independente do modelo, IA, revisão, prévia, publicação e downloads HTML/PNG';
   } finally {
     await act(async () => { root.unmount(); });
     URL.createObjectURL = originalCreateObjectURL;

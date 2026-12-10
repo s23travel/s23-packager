@@ -178,7 +178,7 @@ export const ServiceAutocomplete: React.FC<ServiceAutocompleteProps> = ({
                     onAddNewService(debouncedValue);
                   }}
                 >
-                  + Cadastrar novo serviço
+                  + Registar novo serviço
                 </button>
               ) : (
                 <Link
@@ -191,7 +191,7 @@ export const ServiceAutocomplete: React.FC<ServiceAutocompleteProps> = ({
                   className="autocomplete-add-link"
                   onMouseDown={(e) => e.preventDefault()}
                 >
-                  + Cadastrar novo serviço
+                  + Registar novo serviço
                 </Link>
               )}
             </div>

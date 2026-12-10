@@ -59,11 +59,11 @@ export function PackageFlyerCreator({ package: pkg, open: openProp, showToggle =
       <h2 id="package-flyer-title" className="card-title">Prévia da lâmina</h2>
       <p className={`package-flyer-status${creator.attachment ? ' is-saved' : ''}`} role="status" aria-live="polite">
         {creator.attachmentLoaded
-          ? creator.attachment ? 'Lâmina salva neste pacote.' : 'Ainda não há uma lâmina salva neste pacote.'
-          : 'Consultando a lâmina salva…'}
+          ? creator.attachment ? 'Lâmina guardada neste pacote.' : 'Ainda não há uma lâmina guardada neste pacote.'
+          : 'Consultando a lâmina guardada…'}
       </p>
       {creator.attachmentError && <div className="package-flyer-notice package-flyer-notice--error" role="alert">
-        <strong>Não foi possível consultar a lâmina salva</strong>
+        <strong>Não foi possível consultar a lâmina guardada</strong>
         <p>{creator.attachmentError}</p>
         <button type="button" className="btn btn-secondary" onClick={creator.retryAttachment}>Tentar novamente</button>
       </div>}

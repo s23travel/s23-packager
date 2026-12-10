@@ -1,4 +1,5 @@
 import type { Currency, Quotation, ServiceItem } from '../types/index.ts';
+import { toPtPT } from '../lib/ptPT.ts';
 import { calculatePricePerPerson, formatMoney, roundMoney } from './financeService.ts';
 import { normalizeLegacyToNewStructure } from './legacyAdapterService.ts';
 import {
@@ -101,7 +102,7 @@ const PRICE_MAX = 20;
 const MONTHS = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'] as const;
 
 /** O editor mostra «Café da manhã (BB)» quando o serviço não traz regime; a peça segue o mesmo default. */
-const DEFAULT_MEAL_PLAN = 'Café da manhã (BB)';
+const DEFAULT_MEAL_PLAN = 'Pequeno-almoço (BB)';
 
 interface DateParts {
   day: string;
@@ -175,11 +176,11 @@ function safeTime(value: unknown): string | undefined {
 
 /** Nota do transporte (bagagem/tarifa) só entra se for texto público curto. */
 function safeBaggage(notes: unknown, warnings: string[]): string | undefined {
-  const label = normalizeItemLabel(notes);
+  const label = normalizeItemLabel(typeof notes === 'string' ? toPtPT(notes) : notes);
   if (!label) return undefined;
   const problem = itemContentProblem(label);
   if (problem || label.length > BAGGAGE_MAX) {
-    warnings.push('Bagagem do transporte omitida: revise a nota do serviço antes de divulgar.');
+    warnings.push('Bagagem do transporte omitida: reveja a nota do serviço antes de divulgar.');
     return undefined;
   }
   return label;
@@ -243,8 +244,8 @@ function deriveTransport(
     warnings.push('Transporte não informado na cotação: o cartão de voos não será exibido.');
     return null;
   }
-  if (!outbound) warnings.push('Serviço de ida não informado: confira o transporte da cotação.');
-  if (!inbound) warnings.push('Serviço de regresso não informado: confira o transporte da cotação.');
+  if (!outbound) warnings.push('Serviço de ida não informado: verifique o transporte da cotação.');
+  if (!inbound) warnings.push('Serviço de regresso não informado: verifique o transporte da cotação.');
   const context: TransportContext = { origin, destination, start, end, fare: fareLabel(adults, children) };
   return {
     outbound: buildLeg(outbound, 'outbound_transport', context, warnings),
@@ -263,14 +264,14 @@ function deriveLodging(
     item?.type === 'accommodation' && typeof item.description === 'string' && item.description.trim().length > 0
   );
   if (!service) {
-    warnings.push('Hospedagem não informada na cotação: o cartão de hospedagem não será exibido.');
+    warnings.push('Alojamento não informado na cotação: o cartão de alojamento não será exibido.');
     return null;
   }
 
   // O nome do hotel sai sem os códigos entre parênteses do cadastro.
-  const rawName = normalizeItemLabel(service.description.replace(/\([^)]*\)/g, ' ')) || 'Hospedagem';
+  const rawName = normalizeItemLabel(service.description.replace(/\([^)]*\)/g, ' ')) || 'Alojamento';
   const name = rawName.slice(0, LODGING_NAME_MAX);
-  if (name !== rawName) warnings.push('Nome da hospedagem reduzido para caber na lâmina.');
+  if (name !== rawName) warnings.push('Nome do alojamento reduzido para caber na lâmina.');
 
   const nightsFromHeader = typeof durationNights === 'number' && Number.isInteger(durationNights) && durationNights >= 0
     ? durationNights
@@ -356,7 +357,7 @@ export function createQuotationFlyer(quote: Quotation): QuotationFlyerResult {
     (!!financials?.currency && financials.currency !== currency) ||
     (!!financials?.priceTotal && financials.priceTotal.currency !== currency) ||
     (!!financials?.pricePerPersonAmount && financials.pricePerPersonAmount.currency !== currency);
-  if (currencyMismatch) errors.push('A moeda do financeiro diverge da moeda da cotação. Revise e salve a cotação.');
+  if (currencyMismatch) errors.push('A moeda do financeiro diverge da moeda da cotação. Reveja e guarde a cotação.');
   if (!validTotal) errors.push('Informe um preço total válido na moeda da cotação.');
   if (validTotal && formatMoney(total, currency).length > PRICE_MAX) errors.push('Preço longo demais para a lâmina.');
 

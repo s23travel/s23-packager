@@ -126,10 +126,10 @@ const DeleteModal: React.FC<DeleteModalProps> = ({ service, onConfirm, onCancel,
           color: 'var(--text-primary)',
         }}
       >
-        Excluir serviço?
+        Eliminar serviço?
       </h3>
       <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '0 0 0.75rem 0' }}>
-        Você está prestes a excluir permanentemente &apos;{service.name}&apos; do catálogo de Serviços.
+        Está prestes a eliminar permanentemente &apos;{service.name}&apos; do catálogo de Serviços.
       </p>
       <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '0 0 1.25rem 0' }}>
         Esta ação não altera Pacotes ou Cotações que já utilizam este serviço.
@@ -144,7 +144,7 @@ const DeleteModal: React.FC<DeleteModalProps> = ({ service, onConfirm, onCancel,
           onClick={onConfirm}
           disabled={processing}
         >
-          {processing ? 'Excluindo...' : 'Excluir serviço'}
+          {processing ? 'A eliminar...' : 'Eliminar serviço'}
         </button>
       </div>
     </div>
@@ -229,13 +229,13 @@ export const ServicesListPage: React.FC = () => {
       setServices((prev) => prev.filter((s) => s.id !== service.id));
       setFeedback({
         type: 'success',
-        message: 'Serviço excluído com sucesso.',
+        message: 'Serviço eliminado com sucesso.',
       });
       setDeletingService(null);
     } catch {
       setFeedback({
         type: 'error',
-        message: 'Não foi possível excluir o serviço. Tente novamente.',
+        message: 'Não foi possível eliminar o serviço. Tente novamente.',
       });
     } finally {
       setProcessing(false);
@@ -274,7 +274,7 @@ export const ServicesListPage: React.FC = () => {
         <div>
           <h1 className="page-title">Serviços</h1>
           <p className="page-subtitle">
-            Gerencie os serviços utilizados com frequência nos seus pacotes.
+            Gere os serviços utilizados com frequência nos seus pacotes.
           </p>
         </div>
         <Link to="/servicos/novo" className="btn btn-primary">
@@ -293,15 +293,15 @@ export const ServicesListPage: React.FC = () => {
       {loading ? (
         <div className="card" style={{ textAlign: 'center', padding: '2.5rem' }}>
           <p style={{ color: 'var(--text-muted)', fontSize: '13px' }}>
-            Carregando catálogo de serviços...
+            A carregar catálogo de serviços...
           </p>
         </div>
       ) : isEmpty ? (
         <div className="placeholder-view">
-          <h3>Nenhum serviço cadastrado</h3>
-          <p>Cadastre serviços utilizados com frequência para acelerar o preenchimento de novos pacotes.</p>
+          <h3>Nenhum serviço registado</h3>
+          <p>Registe serviços utilizados com frequência para acelerar o preenchimento de novos pacotes.</p>
           <Link to="/servicos/novo" className="btn btn-primary">
-            Cadastrar primeiro serviço
+            Registar primeiro serviço
           </Link>
         </div>
       ) : (
@@ -443,9 +443,9 @@ export const ServicesListPage: React.FC = () => {
                             className="btn btn-sm btn-danger-outline"
                             onClick={() => setDeletingService(service)}
                             disabled={processing}
-                            title="Excluir serviço"
+                            title="Eliminar serviço"
                           >
-                            Excluir
+                            Eliminar
                           </button>
                         </div>
                       </td>

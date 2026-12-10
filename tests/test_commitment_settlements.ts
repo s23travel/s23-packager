@@ -81,8 +81,8 @@ class FinancialEngineSimulator {
   }) {
     const comm = this.commitments.find((c) => c.id === input.commitment_id);
     if (!comm) throw new Error('Compromisso financeiro informado não foi encontrado.');
-    if (comm.status === 'cancelled') throw new Error('Não é possível registrar movimentações em compromissos cancelados.');
-    if (comm.status === 'settled') throw new Error('Não é possível registrar movimentações em compromissos já liquidados.');
+    if (comm.status === 'cancelled') throw new Error('Não é possível registar movimentações em compromissos cancelados.');
+    if (comm.status === 'settled') throw new Error('Não é possível registar movimentações em compromissos já liquidados.');
 
     const acc = this.accounts.find((a) => a.id === input.account_id);
     if (!acc) throw new Error('Conta financeira informada não foi encontrada.');
@@ -90,7 +90,7 @@ class FinancialEngineSimulator {
 
     // Regra de Cartão de Crédito para Recebimentos
     if (comm.type === 'receivable' && acc.type === 'credit_card') {
-      throw new Error('Não é permitido utilizar conta do tipo cartão de crédito para registrar recebimentos de clientes.');
+      throw new Error('Não é permitido utilizar conta do tipo cartão de crédito para registar recebimentos de clientes.');
     }
 
     // Regra para faturas de cartão
@@ -350,7 +350,7 @@ async function runCommitmentSettlementTests() {
   });
 
   assert(resCard.commitment_status === 'settled', 'Compromisso com o fornecedor TAP Air Portugal é liquidado (settled)');
-  assert(Boolean(resCard.invoice_commitment_id), 'Parcela prevista de fatura do cartão foi criada automaticamente');
+  assert(Boolean(resCard.invoice_commitment_id), 'Prestação prevista de fatura do cartão foi criada automaticamente');
 
   // Verificar a nova fatura do cartão criada
   const invoiceComm = sim.commitments.find((c) => c.id === resCard.invoice_commitment_id);
@@ -481,7 +481,7 @@ async function runCommitmentSettlementTests() {
     });
   } catch (err: any) {
     recCardBlocked = true;
-    assert(err.message.includes('Não é permitido utilizar conta do tipo cartão de crédito para registrar recebimentos'), 'Recebimento em cartão de crédito proibido');
+    assert(err.message.includes('Não é permitido utilizar conta do tipo cartão de crédito para registar recebimentos'), 'Recebimento em cartão de crédito proibido');
   }
   assert(recCardBlocked, 'Recebimento de cliente em cartão de crédito bloqueado');
 

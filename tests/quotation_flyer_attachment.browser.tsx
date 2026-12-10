@@ -53,8 +53,8 @@ async function run() {
   // 1. current devolve os metadados da última versão salva.
   handler = () => ({ data: { attachment: { revision: 3, savedAt: '2026-11-11T10:00:00.000Z' } }, error: null });
   const current = await getCurrentQuotationFlyer('cot-quote-1');
-  assert(current?.revision === 3, 'current devolve a revisão salva');
-  assert(current?.savedAt === '2026-11-11T10:00:00.000Z', 'current devolve a data de salvamento');
+  assert(current?.revision === 3, 'current devolve a revisão guardada');
+  assert(current?.savedAt === '2026-11-11T10:00:00.000Z', 'current devolve a data de gravação');
   assert(calls[0].name === 'quotation-flyer', 'a função invocada é quotation-flyer');
   assert(
     JSON.stringify(calls[0].body) === JSON.stringify({ action: 'current', quotationId: 'cot-quote-1' }),
@@ -69,7 +69,7 @@ async function run() {
   handler = () => ({ data: { message: 'A cotação não foi encontrada.' }, error: { message: 'http 404' } });
   await rejects(() => getCurrentQuotationFlyer('cot-quote-3'), /A cotação não foi encontrada/, 'current com mensagem do servidor');
   handler = () => ({ data: null, error: null });
-  await rejects(() => getCurrentQuotationFlyer('cot-quote-4'), /Não foi possível consultar a lâmina salva/, 'current sem mensagem');
+  await rejects(() => getCurrentQuotationFlyer('cot-quote-4'), /Não foi possível consultar a lâmina guardada/, 'current sem mensagem');
 
   // 4. preview envia o pedido de revisão e devolve o PNG como Blob.
   calls.length = 0;
@@ -131,7 +131,7 @@ async function run() {
   handler = () => ({ data: { saved: false, revision: 4 }, error: null });
   await rejects(
     () => publishQuotationFlyer({ quotationId: 'cot-quote-1', expectedRevision: 3, requestId: 'req-1' }),
-    /Não foi possível salvar a lâmina\. A versão anterior continua disponível/,
+    /Não foi possível guardar a lâmina\. A versão anterior continua disponível/,
     'publish sem confirmação'
   );
 
@@ -140,9 +140,9 @@ async function run() {
   handler = (_name, body) => ({ data: { data: btoa(`saved ${body.format}`) }, error: null });
   const html = await downloadSavedQuotationFlyer('cot-quote-1', 'html');
   assert(html.type.startsWith('text/html'), 'HTML é devolvido como text/html');
-  assert((await html.text()) === 'saved html', 'o HTML salvo é decodificado');
+  assert((await html.text()) === 'saved html', 'o HTML guardado é decodificado');
   const png = await downloadSavedQuotationFlyer('cot-quote-1', 'png');
-  assert(png.type === 'image/png', 'a imagem salva é devolvida como PNG');
+  assert(png.type === 'image/png', 'a imagem guardada é devolvida como PNG');
   assert(
     JSON.stringify(calls.map(call => call.body)) === JSON.stringify([
       { action: 'download', quotationId: 'cot-quote-1', format: 'html' },
@@ -151,11 +151,11 @@ async function run() {
     'download envia apenas ação, cotação e formato'
   );
   handler = () => ({ data: { data: null }, error: null });
-  await rejects(() => downloadSavedQuotationFlyer('cot-quote-1', 'html'), /Não foi possível baixar a lâmina salva/, 'download sem dados');
+  await rejects(() => downloadSavedQuotationFlyer('cot-quote-1', 'html'), /Não foi possível transferir a lâmina guardada/, 'download sem dados');
   handler = () => ({ data: { data: '***' }, error: null });
   await rejects(
     () => downloadSavedQuotationFlyer('cot-quote-1', 'png'),
-    /O arquivo salvo não passou pela verificação de integridade/,
+    /O ficheiro guardado não passou pela verificação de integridade/,
     'download com Base64 inválido'
   );
 

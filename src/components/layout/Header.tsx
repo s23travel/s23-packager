@@ -85,7 +85,7 @@ export const Header: React.FC<{ email?: string }> = ({ email }) => {
           )}
         </button>
 
-        <Link to="/pacotes/novo" className="btn btn-sm btn-secondary" title="Cadastrar novo pacote base">
+        <Link to="/pacotes/novo" className="btn btn-sm btn-secondary" title="Registar novo pacote base">
           + Novo Pacote
         </Link>
         <Link to="/cotacoes/novo" className="btn btn-sm btn-action-primary" title="Emitir nova cotação">

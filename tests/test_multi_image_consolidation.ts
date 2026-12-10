@@ -213,7 +213,7 @@ console.log('================================================================\n'
   const res = consolidateImportedPackageData([img1, img2]);
   assert(
     res.conflicts !== undefined && res.conflicts.length > 0,
-    '11. Divergência de datas entre imagens é registrada como conflito para revisão humana'
+    '11. Divergência de datas entre imagens é registada como conflito para revisão humana'
   );
 }
 
@@ -232,7 +232,7 @@ console.log('================================================================\n'
   assert(
     res.conflicts !== undefined &&
       res.conflicts.some((c: any) => c.field === 'destination'),
-    '12. Divergência de destino é devidamente registrada em conflicts'
+    '12. Divergência de destino é devidamente registada em conflicts'
   );
 }
 
@@ -269,7 +269,7 @@ console.log('================================================================\n'
     lodging: { name: 'Hotel Imperial', city: 'Viena', mealPlan: 'APA' },
   });
   const legacyImgCarro = normalizeImportedPackageData({
-    additionalServices: [{ name: 'Aluguel de Carro', amount: 86, currency: 'EUR' }],
+    additionalServices: [{ name: 'Aluguer de Carro', amount: 86, currency: 'EUR' }],
   });
 
   const res = consolidateImportedPackageData([legacyImgVoo, legacyImgCarro, legacyImgHotel]);
@@ -293,7 +293,7 @@ console.log('\n--- BATERIA DE TESTES DE TRATAMENTO DE FALHA PARCIAL (TESTES A, B
     services: [{ type: 'outbound_transport', description: 'Voo OPO -> VIE', amount: 278 }],
   });
   const img2 = normalizeImportedPackageData({
-    services: [{ type: 'additional', description: 'Aluguel Carro Sixt', amount: 86 }],
+    services: [{ type: 'additional', description: 'Aluguer Carro Sixt', amount: 86 }],
   });
   const img3 = normalizeImportedPackageData({
     services: [{ type: 'accommodation', description: 'Hotel Viena Central', amount: 320 }],
@@ -303,7 +303,7 @@ console.log('\n--- BATERIA DE TESTES DE TRATAMENTO DE FALHA PARCIAL (TESTES A, B
   assert(
     res.services.length === 3 &&
       res.services[0].description === 'Voo OPO -> VIE' &&
-      res.services[1].description === 'Aluguel Carro Sixt' &&
+      res.services[1].description === 'Aluguer Carro Sixt' &&
       res.services[2].description === 'Hotel Viena Central',
     'TESTE A: 3 imagens -> 3 análises com sucesso -> todos os serviços preservados'
   );
@@ -328,7 +328,7 @@ console.log('\n--- BATERIA DE TESTES DE TRATAMENTO DE FALHA PARCIAL (TESTES A, B
   // Se simulamos o registro de falha parcial da imagem 2
   res.conflicts = res.conflicts || [];
   res.conflicts.push({
-    field: 'arquivos',
+    field: 'ficheiros',
     values: ['comprovante_carro.jpg'],
     description: 'Não foi possível extrair dados de 1 imagem(ns): comprovante_carro.jpg. Os dados das demais imagens foram preservados para revisão.',
   });
@@ -340,8 +340,8 @@ console.log('\n--- BATERIA DE TESTES DE TRATAMENTO DE FALHA PARCIAL (TESTES A, B
     'TESTE B.1: Sucesso + Falha + Sucesso preserva integralmente os serviços das 2 imagens válidas'
   );
   assert(
-    res.conflicts.some((c: any) => c.field === 'arquivos' && c.values.includes('comprovante_carro.jpg')),
-    'TESTE B.2: Imagem que falhou é devidamente registrada em conflicts para notificação do usuário'
+    res.conflicts.some((c: any) => c.field === 'ficheiros' && c.values.includes('comprovante_carro.jpg')),
+    'TESTE B.2: Imagem que falhou é devidamente registada em conflicts para notificação do utilizador'
   );
 }
 

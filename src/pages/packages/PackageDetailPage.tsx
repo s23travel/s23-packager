@@ -76,22 +76,22 @@ export const PackageDetailPage: React.FC = () => {
 
   const handleDelete = async () => {
     if (!pkg) return;
-    if (!window.confirm(`Deseja realmente excluir o pacote "${pkg.name}"?`)) return;
+    if (!window.confirm(`Pretende realmente eliminar o pacote "${pkg.name}"?`)) return;
 
     try {
       await packagesService.deletePackage(pkg.id);
       navigate('/pacotes', {
-        state: { message: `Pacote "${pkg.name}" excluído.` },
+        state: { message: `Pacote "${pkg.name}" eliminado.` },
       });
     } catch (err: any) {
-      setFeedback({ type: 'error', message: `Erro ao excluir pacote: ${err.message}` });
+      setFeedback({ type: 'error', message: `Erro ao eliminar pacote: ${err.message}` });
     }
   };
 
   if (loading) {
     return (
       <div className="card" style={{ textAlign: 'center', padding: '3rem' }}>
-        <p style={{ color: 'var(--text-muted)' }}>Carregando detalhes do pacote...</p>
+        <p style={{ color: 'var(--text-muted)' }}>A carregar detalhes do pacote...</p>
       </div>
     );
   }
@@ -100,7 +100,7 @@ export const PackageDetailPage: React.FC = () => {
     return (
       <div className="placeholder-view">
         <h3>Pacote não encontrado</h3>
-        <p>O pacote solicitado não existe ou foi excluído.</p>
+        <p>O pacote solicitado não existe ou foi eliminado.</p>
         <Link to="/pacotes" className="btn btn-primary">
           Voltar para Pacotes
         </Link>
@@ -153,7 +153,7 @@ export const PackageDetailPage: React.FC = () => {
             onClick={handleCloneToQuotation}
             disabled={cloning}
           >
-            {cloning ? 'Criando cotação...' : 'Nova cotação a partir do pacote'}
+            {cloning ? 'A criar cotação...' : 'Nova cotação a partir do pacote'}
           </button>
           <button
             type="button"
@@ -168,7 +168,7 @@ export const PackageDetailPage: React.FC = () => {
             Editar
           </Link>
           <button type="button" className="btn btn-danger-outline" onClick={handleDelete}>
-            Excluir
+            Eliminar
           </button>
         </div>
       </div>
@@ -252,7 +252,7 @@ export const PackageDetailPage: React.FC = () => {
           title="Serviços e Itinerário do Pacote"
           services={services}
           currency={pkg.base_currency}
-          emptyMessage="Nenhum serviço cadastrado neste pacote."
+          emptyMessage="Nenhum serviço registado neste pacote."
         />
       </div>
 

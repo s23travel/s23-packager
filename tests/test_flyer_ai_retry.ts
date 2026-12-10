@@ -28,7 +28,7 @@ function createHarness(replies: Reply[]) {
 
 const request = () => new Request('https://edge.example/generate-flyer-ai', {
   method: 'POST', headers: { Authorization: 'Bearer user', 'Content-Type': 'application/json' },
-  body: JSON.stringify({ destination: 'Maiorca', hint: 'Trem Bernina entre paisagens de gelo' }),
+  body: JSON.stringify({ destination: 'Maiorca', hint: 'Comboio Bernina entre paisagens de gelo' }),
 });
 
 async function run() {
@@ -47,8 +47,8 @@ async function run() {
   assert.deepEqual(retry.calls[0].imageConfig, { aspectRatio: '9:16', imageSize: '1K' });
   assert.deepEqual(retry.calls[0].modalities, ['TEXT', 'IMAGE']);
   assert.deepEqual(retry.calls[1].modalities, ['IMAGE']);
-  assert.match(retry.calls[0].prompt, /Maiorca.*Trem Bernina entre paisagens de gelo/s);
-  assert.match(retry.calls[1].prompt, /Maiorca.*Trem Bernina entre paisagens de gelo/s);
+  assert.match(retry.calls[0].prompt, /Maiorca.*Comboio Bernina entre paisagens de gelo/s);
+  assert.match(retry.calls[1].prompt, /Maiorca.*Comboio Bernina entre paisagens de gelo/s);
 
   const firstTry = createHarness([modelReply([{ text: 'Uma frase qualquer.' }, { inlineData: { mimeType: 'image/png', data: PNG } }])]);
   const firstResponse = await firstTry.handler(request());
@@ -79,7 +79,7 @@ async function run() {
   assert.equal(rateLimited.calls.length, 1);
 
   const invalidSubtitle = createHarness([
-    modelReply([{ text: 'Texto com preço e hospedagem inclusa.' }, { inlineData: { mimeType: 'image/png', data: PNG } }]),
+    modelReply([{ text: 'Texto com preço e alojamento inclusa.' }, { inlineData: { mimeType: 'image/png', data: PNG } }]),
     modelReply([{ text: 'Oferta com voos inclusos.' }]),
   ]);
   const invalid = await invalidSubtitle.handler(request());
@@ -88,7 +88,7 @@ async function run() {
     'Descubra novas paisagens e culturas.');
 
   const recoveredSubtitle = createHarness([
-    modelReply([{ text: 'Descubra opções com hospedagem inclusa.' }, { inlineData: { mimeType: 'image/png', data: PNG } }]),
+    modelReply([{ text: 'Descubra opções com alojamento inclusa.' }, { inlineData: { mimeType: 'image/png', data: PNG } }]),
     modelReply([{ text: 'Entre montanhas, o destino revela paisagens inesquecíveis.' }]),
   ]);
   const recovered = await recoveredSubtitle.handler(request());
@@ -103,7 +103,7 @@ async function run() {
 
   // Frase acima de 100 caracteres é aparada para caber no contrato, sem perder a imagem.
   const longSubtitle = createHarness([
-    modelReply([{ text: 'Descubra opções com hospedagem inclusa.' }, { inlineData: { mimeType: 'image/png', data: PNG } }]),
+    modelReply([{ text: 'Descubra opções com alojamento inclusa.' }, { inlineData: { mimeType: 'image/png', data: PNG } }]),
     modelReply([{ text: 'Banhada por uma luz dourada inconfundível, Lisboa revela sua alma poética entre colinas históricas e a brisa suave do Tejo.' }]),
   ]);
   const longResponse = await longSubtitle.handler(request());
@@ -116,7 +116,7 @@ async function run() {
 
   // Mesmo que a resposta de texto venha grande, ela ainda é lida e aproveitada.
   const paddedSubtitle = createHarness([
-    modelReply([{ text: 'Descubra opções com hospedagem inclusa.' }, { inlineData: { mimeType: 'image/png', data: PNG } }]),
+    modelReply([{ text: 'Descubra opções com alojamento inclusa.' }, { inlineData: { mimeType: 'image/png', data: PNG } }]),
     { body: { candidates: [{ finishReason: 'STOP', content: { parts: [
       { thought: true, text: 'x'.repeat(40000) },
       { text: 'Entre montanhas, o destino revela paisagens inesquecíveis.' },
@@ -128,7 +128,7 @@ async function run() {
     'Entre montanhas, o destino revela paisagens inesquecíveis.');
 
   const subtitleUnreadable = createHarness([
-    modelReply([{ text: 'Descubra opções com hospedagem inclusa.' }, { inlineData: { mimeType: 'image/png', data: PNG } }]),
+    modelReply([{ text: 'Descubra opções com alojamento inclusa.' }, { inlineData: { mimeType: 'image/png', data: PNG } }]),
     { status: 502, body: { error: 'invalid' } },
     { status: 502, body: { error: 'invalid' } },
   ]);
@@ -139,7 +139,7 @@ async function run() {
 
   // Se o modelo de texto estiver indisponível, usa a frase neutra sem nova chamada visual.
   const textModelDown = createHarness([
-    modelReply([{ text: 'Descubra opções com hospedagem inclusa.' }, { inlineData: { mimeType: 'image/png', data: PNG } }]),
+    modelReply([{ text: 'Descubra opções com alojamento inclusa.' }, { inlineData: { mimeType: 'image/png', data: PNG } }]),
     { status: 404, body: { error: 'model not found' } },
   ]);
   const fallback = await textModelDown.handler(request());

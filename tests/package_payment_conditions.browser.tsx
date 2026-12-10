@@ -38,7 +38,7 @@ async function render(path: string) {
       <Routes>
         <Route path="/pacotes/novo" element={<PackageFormPage />} />
         <Route path="/pacotes/:id/editar" element={<PackageFormPage />} />
-        <Route path="/pacotes/:id" element={<p>Pacote salvo</p>} />
+        <Route path="/pacotes/:id" element={<p>Pacote guardado</p>} />
         <Route path="/servicos/novo" element={<ServiceReturn />} />
       </Routes>
     </MemoryRouter>);
@@ -72,8 +72,8 @@ async function run() {
   await fill('destination', 'Destino fictício');
   await fill('paymentConditions', 'Entrada de 30%\nSaldo antes da viagem');
   await submit();
-  assert(window.packageTest.saved.length === 1, 'Pacote novo não foi salvo');
-  assert(window.packageTest.saved[0].data.paymentConditions === 'Entrada de 30%\nSaldo antes da viagem', 'Condições não foram salvas');
+  assert(window.packageTest.saved.length === 1, 'Pacote novo não foi guardado');
+  assert(window.packageTest.saved[0].data.paymentConditions === 'Entrada de 30%\nSaldo antes da viagem', 'Condições não foram guardadas');
 
   window.packageTest.saved = [];
   window.packageTest.calls = [];
@@ -114,7 +114,7 @@ async function run() {
   assert((document.getElementById('paymentConditions') as HTMLTextAreaElement)?.value === 'Condição no rascunho novo', 'Retorno ao novo pacote perdeu as condições');
   assert((document.getElementById('name') as HTMLInputElement)?.value === 'Rascunho novo', 'Retorno ao novo pacote perdeu o nome');
   await submit();
-  assert(window.packageTest.saved[0]?.data.paymentConditions === 'Condição no rascunho novo', 'Condição restaurada não foi salva');
+  assert(window.packageTest.saved[0]?.data.paymentConditions === 'Condição no rascunho novo', 'Condição restaurada não foi guardada');
   assert(window.packageTest.saved[0]?.data.services[0]?.description === 'Hotel fictício', 'Serviço criado não retornou ao novo pacote');
 
   sessionStorage.clear();
@@ -130,7 +130,7 @@ async function run() {
   assert((document.getElementById('name') as HTMLInputElement)?.value === 'Nome editado em rascunho', 'Retorno à edição perdeu outros campos');
   await submit();
   const restoredEdit = window.packageTest.saved[0];
-  assert(restoredEdit?.data.paymentConditions === 'Condição em edição', 'Condição da edição restaurada não foi salva');
+  assert(restoredEdit?.data.paymentConditions === 'Condição em edição', 'Condição da edição restaurada não foi guardada');
   assert(restoredEdit.data.services.some((service: any) => service.description === 'Hotel fictício'), 'Serviço criado não retornou à edição');
   assert(restoredEdit.data.financials.exchangeRateUsed === 6.2, 'Câmbio da edição foi perdido');
   assert(restoredEdit.data.extraMetadata?.key === 'valor', 'Metadados da edição restaurada foram perdidos');
@@ -177,7 +177,7 @@ async function run() {
   await fill('paymentConditions', 'Condição adicionada ao rascunho antigo');
   await submit();
   assert(window.packageTest.saved[0]?.data.paymentConditions === 'Condição adicionada ao rascunho antigo', 'Rascunho antigo não salvou condições');
-  assert(window.packageTest.saved[0]?.data.services[0]?.description === 'Hotel antigo', 'Rascunho legado perdeu hospedagem');
+  assert(window.packageTest.saved[0]?.data.services[0]?.description === 'Hotel antigo', 'Rascunho legado perdeu alojamento');
 
   sessionStorage.setItem('packager_novo_pacote_draft_v1', JSON.stringify({
     packageId: 'outro', reference: 'PK-2026-999', name: 'Outro pacote', status: 'draft', baseCurrency: 'EUR',

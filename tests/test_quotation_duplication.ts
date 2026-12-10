@@ -105,7 +105,7 @@ async function runQuotationDuplicationTests() {
       currency: 'EUR',
       quantity: 1,
       destination: 'Roma, Itália',
-      mealPlan: 'Café da manhã',
+      mealPlan: 'Pequeno-almoço',
     },
     {
       id: generateServiceId(),

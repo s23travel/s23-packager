@@ -13,7 +13,7 @@ const fixture: Package = {
     paymentConditions: '10x sem juros',
     services: [
       { id: '1', type: 'outbound_transport', description: 'Voo', currency: 'BRL', amount: 0, quantity: 1 },
-      { id: '2', type: 'accommodation', description: 'Hospedagem', mealPlan: 'Café da manhã (BB)', currency: 'BRL', amount: 0, quantity: 1 },
+      { id: '2', type: 'accommodation', description: 'Alojamento', mealPlan: 'Pequeno-almoço (BB)', currency: 'BRL', amount: 0, quantity: 1 },
       { id: '3', type: 'insurance', description: 'Seguro', currency: 'BRL', amount: 0, quantity: 1 },
       { id: '4', type: 'transfer', description: 'Transfer', currency: 'BRL', amount: 0, quantity: 1 },
     ],

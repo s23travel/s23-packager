@@ -18,15 +18,15 @@ Deno.test('contrato aceita descrição turística e rejeita afirmações comerci
 
   for (const subtitle of [
     'Hotel e voo incluídos.',
-    'Hospedagem garantida para todos.',
+    'Alojamento garantida para todos.',
     'Viagem grátis com tudo incluído.',
     'Fique em resort all inclusive.',
-    'Pague em parcelas sem juros.',
+    'Pague em prestações sem juros.',
     'Preços baixos para sua viagem.',
   ]) assert(!validSubtitle(subtitle), `afirmação comercial aceita: ${subtitle}`);
 });
 
-Deno.test('handler recusa usuário não autorizado antes de chamar IA', async () => {
+Deno.test('handler recusa utilizador não autorizado antes de chamar IA', async () => {
   let calls = 0;
   const handler = createFlyerAiHandler({
     requireUser: async () => new Response('{"error":"UNAUTHORIZED"}', { status: 401 }),
@@ -98,7 +98,7 @@ Deno.test('subtítulo comercial inválido usa fallback neutro sem descartar imag
   const image = { inlineData: { mimeType: 'image/png', data: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aXcAAAAASUVORK5CYII=' } };
   const handler = createFlyerAiHandler({ requireUser: async () => null, getApiKey: () => 'teste',
     fetch: async () => Response.json({ candidates: [{ finishReason: 'STOP', content: { parts: [
-      { text: 'Oferta com hospedagem inclusa.' }, image,
+      { text: 'Oferta com alojamento inclusa.' }, image,
     ] } }] }) });
   const response = await handler(new Request('https://example.test', { method: 'POST', body: '{"destination":"Lisboa"}' }));
   const body = await response.json();
@@ -113,9 +113,9 @@ Deno.test('falha de rede na recuperação usa fallback sem descartar imagem', as
   const handler = createFlyerAiHandler({ requireUser: async () => null, getApiKey: () => 'teste',
     fetch: async () => {
       calls += 1;
-      if (calls > 1) throw new Error('erro de rede com detalhe não registrado');
+      if (calls > 1) throw new Error('erro de rede com detalhe não registado');
       return Response.json({ candidates: [{ finishReason: 'STOP', content: { parts: [
-        { text: 'Oferta com hospedagem inclusa.' },
+        { text: 'Oferta com alojamento inclusa.' },
         { inlineData: { mimeType: 'image/png', data: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aXcAAAAASUVORK5CYII=' } },
       ] } }] });
     } });
@@ -151,9 +151,9 @@ Deno.test('indicação opcional orienta só a imagem e é validada no servidor',
       ] } }] });
     } });
   const response = await handler(new Request('https://example.test', { method: 'POST', body: JSON.stringify({
-    destination: 'Milão', hint: 'Trem Bernina-Express entre paisagens de gelo' }) }));
+    destination: 'Milão', hint: 'Comboio Bernina-Express entre paisagens de gelo' }) }));
   assert(response.status === 200, 'indicação válida deve ser aceita');
-  assert(prompts.length === 1 && prompts[0].includes('Trem Bernina-Express') && prompts[0].includes('Milão'),
+  assert(prompts.length === 1 && prompts[0].includes('Comboio Bernina-Express') && prompts[0].includes('Milão'),
     'indicação e destino chegam ao modelo');
   for (const hint of ['<script>alert(1)</script>', 'linha\nquebrada', 'x'.repeat(201), 'ai']) {
     let calls = 0;
@@ -177,9 +177,9 @@ Deno.test('cliente envia indicação opcional e a valida antes da chamada', asyn
   });
   const rejected = await generate({ destination: 'Milão', hint: 'gelo <script>' });
   assert(!rejected.success && rejected.code === 'INVALID_HINT' && calls === 0, 'indicação inválida não sai do cliente');
-  const response = await generate({ destination: 'Milão', hint: '  Trem Bernina-Express  ' });
+  const response = await generate({ destination: 'Milão', hint: '  Comboio Bernina-Express  ' });
   assert(response.success, 'indicação válida segue para o servidor');
-  assert(JSON.stringify(transmitted) === '{"destination":"Milão","hint":"Trem Bernina-Express"}', 'indicação enviada aparada');
+  assert(JSON.stringify(transmitted) === '{"destination":"Milão","hint":"Comboio Bernina-Express"}', 'indicação enviada aparada');
 });
 
 Deno.test('não propaga campos adicionais da resposta não confiável', async () => {
@@ -194,7 +194,7 @@ Deno.test('não propaga campos adicionais da resposta não confiável', async ()
   assert(Object.keys(body.data.image).sort().join(',') === 'data,mimeType', 'não retornar campos extras');
 });
 
-Deno.test('validação real do Auth simulado bloqueia usuários anônimos e tokens inválidos', async () => {
+Deno.test('validação real do Auth simulado bloqueia utilizadores anónimos e tokens inválidos', async () => {
   for (const auth of [
     { status: 401, body: {} },
     { status: 200, body: { id: 'usuario', role: 'authenticated', is_anonymous: true } },
@@ -212,7 +212,7 @@ Deno.test('validação real do Auth simulado bloqueia usuários anônimos e toke
     const response = await handler(new Request('https://example.test', {
       method: 'POST', headers: { Authorization: 'Bearer token-ficticio' }, body: '{"destination":"Lisboa"}',
     }));
-    assert(response.status === 401 && calls === 0, 'usuário não autorizado não pode gerar');
+    assert(response.status === 401 && calls === 0, 'utilizador não autorizado não pode gerar');
   }
 });
 

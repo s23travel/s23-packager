@@ -55,8 +55,8 @@ function runOfflineDeterministicTests() {
     updated_at: '2026-09-01T10:00:00Z',
   };
   assert(Boolean(accountEUR.id), '1. Conta financeira EUR criada com sucesso');
-  assert(Number(accountEUR.initial_balance) === 5000, '2. Saldo de abertura registrado corretamente');
-  assert(accountEUR.initial_balance_date === '2026-09-01', '3. Data de referência do saldo registrada corretamente');
+  assert(Number(accountEUR.initial_balance) === 5000, '2. Saldo de abertura registado corretamente');
+  assert(accountEUR.initial_balance_date === '2026-09-01', '3. Data de referência do saldo registada corretamente');
 
   const accountBRL: FinancialAccount = {
     id: 'acc-offline-brl',
@@ -358,10 +358,10 @@ function runOfflineDeterministicTests() {
     description: 'Remessa de câmbio EUR -> BRL',
   });
 
-  assert(transferResult.success === true, '30. Transferência cambial registrada');
-  assert(Number(transferResult.destination_amount) === 6200, '31. Valor de destino na moeda destino registrado');
-  assert(Number(transferResult.exchange_rate) === 6.2, '32. Taxa de câmbio registrada com precisão');
-  assert(Number(transferResult.transfer_fee) === 10, '33. Taxa de remessa registrada');
+  assert(transferResult.success === true, '30. Transferência cambial registada');
+  assert(Number(transferResult.destination_amount) === 6200, '31. Valor de destino na moeda destino registado');
+  assert(Number(transferResult.exchange_rate) === 6.2, '32. Taxa de câmbio registada com precisão');
+  assert(Number(transferResult.transfer_fee) === 10, '33. Taxa de remessa registada');
 
   console.log('\n====================================================');
   console.log(' RESULTADO DETERMINÍSTICO OFFLINE (OPÇÃO C): 33 PASSOU / 0 FALHOU');

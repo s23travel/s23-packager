@@ -176,7 +176,7 @@ export const financialService = {
 
     if (count && count > 0) {
       throw new Error(
-        `Esta conta possui ${count} movimentação(ões) vinculada(s) ao histórico contábil e não pode ser excluída fisicamente. Utilize a opção "Desativar" para ocultá-la mantendo a integridade financeira.`
+        `Esta conta possui ${count} movimentação(ões) vinculada(s) ao histórico contábil e não pode ser eliminada fisicamente. Utilize a opção "Desativar" para ocultá-la mantendo a integridade financeira.`
       );
     }
 
@@ -199,7 +199,7 @@ export const financialService = {
 
     if (deleteError) {
       console.error('Erro ao excluir conta financeira:', deleteError);
-      throw new Error(`Falha ao excluir conta: ${deleteError.message}`);
+      throw new Error(`Falha ao eliminar conta: ${deleteError.message}`);
     }
   },
 
@@ -785,7 +785,7 @@ export const financialService = {
     // 2. Validação preventiva contra cancelamento indevido de itens com pagamento real
     if (commitment.status === 'settled' || commitment.status === 'partially_settled') {
       throw new Error(
-        'Não é possível cancelar uma parcela ou compromisso com pagamento já realizado ou parcialmente liquidado sem tratar reembolso ou multa.'
+        'Não é possível cancelar uma prestação ou compromisso com pagamento já realizado ou parcialmente liquidado sem tratar reembolso ou multa.'
       );
     }
 
@@ -799,7 +799,7 @@ export const financialService = {
     if (txErr) throw new Error(txErr.message);
     if (txs && txs.length > 0) {
       throw new Error(
-        'Não é possível cancelar um compromisso com movimentações financeiras já registradas sem tratar reembolso ou multa.'
+        'Não é possível cancelar um compromisso com movimentações financeiras já registadas sem tratar reembolso ou multa.'
       );
     }
 

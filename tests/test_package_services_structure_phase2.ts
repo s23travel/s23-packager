@@ -101,12 +101,12 @@ runTest('3. Novo pacote com transporte de volta registra ServiceItem inbound_tra
 });
 
 // 4. Novo pacote com hospedagem
-runTest('4. Novo pacote com hospedagem registra ServiceItem accommodation', () => {
+runTest('4. Novo pacote com alojamento registra ServiceItem accommodation', () => {
   const item = createDefaultServiceItem('accommodation', 'EUR', 'Paris');
   item.description = 'Hotel Louvre Paris';
   item.amount = 450;
   item.quantity = 1;
-  item.mealPlan = 'Café da manhã (BB)';
+  item.mealPlan = 'Pequeno-almoço (BB)';
 
   const summary = calculateFinancialSummaryFromServices({
     services: [item],
@@ -116,7 +116,7 @@ runTest('4. Novo pacote com hospedagem registra ServiceItem accommodation', () =
 
   assert.strictEqual(item.type, 'accommodation');
   assert.strictEqual(item.destination, 'Paris');
-  assert.strictEqual(item.mealPlan, 'Café da manhã (BB)');
+  assert.strictEqual(item.mealPlan, 'Pequeno-almoço (BB)');
   assert.strictEqual(summary.totalCost, 450);
 });
 
@@ -140,7 +140,7 @@ runTest('5. Novo pacote com transfer registra ServiceItem transfer', () => {
 // 6. Novo pacote com seguro
 runTest('6. Novo pacote com seguro registra ServiceItem insurance', () => {
   const item = createDefaultServiceItem('insurance', 'EUR');
-  item.description = 'Seguro-viagem Internacional Mawdy';
+  item.description = 'Seguro de viagem Internacional Mawdy';
   item.amount = 25;
   item.quantity = 2;
 
@@ -228,7 +228,7 @@ runTest('10. Múltiplos serviços do mesmo tipo são permitidos sem consolidaç�
 });
 
 // 11. Múltiplas hospedagens
-runTest('11. Múltiplas hospedagens coexistem com seus próprios custos e destinos', () => {
+runTest('11. Múltiplos alojamentos coexistem com seus próprios custos e destinos', () => {
   const h1 = createDefaultServiceItem('accommodation', 'EUR', 'Paris');
   h1.description = 'Hotel Paris Centro';
   h1.destination = 'Paris';
@@ -265,7 +265,7 @@ runTest('13. Horário de chegada em transporte é preservado no ServiceItem', ()
 });
 
 // 14. Regime de hospedagem
-runTest('14. Regime de hospedagem é configurável por hotel', () => {
+runTest('14. Regime de alojamento é configurável por hotel', () => {
   const h = createDefaultServiceItem('accommodation', 'EUR');
   h.mealPlan = 'Tudo incluído (AI)';
   assert.strictEqual(h.mealPlan, 'Tudo incluído (AI)');
@@ -373,7 +373,7 @@ runTest('21. Destination é atributo de nível superior em PackageData', () => {
 });
 
 // 22. Destination específico da hospedagem
-runTest('22. Destination específico da hospedagem coexiste com o destino principal do pacote', () => {
+runTest('22. Destination específico do alojamento coexiste com o destino principal do pacote', () => {
   const hotel = createDefaultServiceItem('accommodation', 'EUR');
   hotel.destination = 'Bruxelas';
 
@@ -538,20 +538,20 @@ runTest('28. Pacote legado sem services[] é detectado e normalizado pelo adapte
 // 29. Pacote legado mantém dados não mapeáveis
 runTest('29. Pacote legado preserva additionalInfo e outros dados sem descartar', () => {
   const legacyData: PackageData = {
-    additionalInfo: 'Tx.local: 60€\nTraslado Ida/Volta: 145€',
+    additionalInfo: 'Tx.local: 60€\nTraslado Ida e volta: 145€',
     localTaxNotes: '60€',
     paymentConditions: 'Entrada 30%',
     lodging: [{ id: '1', name: 'Hotel A', destination: 'Roma' }],
   };
 
   const normalized = normalizeLegacyToNewStructure(legacyData);
-  assert.strictEqual(normalized.additionalInfo, 'Tx.local: 60€\nTraslado Ida/Volta: 145€');
+  assert.strictEqual(normalized.additionalInfo, 'Tx.local: 60€\nTraslado Ida e volta: 145€');
   assert.strictEqual(normalized.localTaxNotes, '60€');
   assert.strictEqual(normalized.paymentConditions, 'Entrada 30%');
 });
 
 // 30. Pacote legado pode ser salvo na nova estrutura
-runTest('30. Pacote legado normalizado é estruturado com destination e services[] para salvamento', () => {
+runTest('30. Pacote legado normalizado é estruturado com destination e services[] para gravação', () => {
   const legacyData: PackageData = {
     lodging: [{ id: '1', name: 'Hotel Paris', destination: 'Paris' }],
     financials: {
@@ -632,7 +632,7 @@ runTest('33. normalizeLegacyToNewStructure não muta o objeto legado original', 
 // 34. Dados ambíguos não são inventados
 runTest('34. additionalInfo em texto não vira custo financeiro estruturado falso', () => {
   const legacy: PackageData = {
-    additionalInfo: 'Tx.local: 60€\nTraslado Ida/Volta: 145€',
+    additionalInfo: 'Tx.local: 60€\nTraslado Ida e volta: 145€',
     financials: {
       currency: 'EUR',
       salePrice: 200,
@@ -647,18 +647,18 @@ runTest('34. additionalInfo em texto não vira custo financeiro estruturado fals
 
   const normalized = normalizeLegacyToNewStructure(legacy);
   assert.strictEqual(normalized.services.length, 0);
-  assert.strictEqual(normalized.additionalInfo, 'Tx.local: 60€\nTraslado Ida/Volta: 145€');
+  assert.strictEqual(normalized.additionalInfo, 'Tx.local: 60€\nTraslado Ida e volta: 145€');
 });
 
 // 35. O regime que o editor apresenta para a hospedagem fica gravado no pacote
-runTest('35. withDefaultMealPlan grava café da manhã na hospedagem sem regime e não inventa regime fora do default', () => {
+runTest('35. withDefaultMealPlan grava pequeno-almoço no alojamento sem regime e não inventa regime fora do default', () => {
   const withoutPlan: ServiceItem = { ...createDefaultServiceItem('accommodation', 'EUR'), mealPlan: undefined };
   const roomOnly: ServiceItem = { ...createDefaultServiceItem('accommodation', 'EUR'), mealPlan: 'Apenas alojamento (RO)' };
   const transport: ServiceItem = { ...createDefaultServiceItem('outbound_transport', 'EUR'), mealPlan: undefined };
 
   const [stay, room, flight] = withDefaultMealPlan([withoutPlan, roomOnly, transport]);
 
-  assert.strictEqual(stay.mealPlan, 'Café da manhã (BB)');
+  assert.strictEqual(stay.mealPlan, 'Pequeno-almoço (BB)');
   assert.strictEqual(room.mealPlan, 'Apenas alojamento (RO)');
   assert.strictEqual(flight.mealPlan, undefined);
   assert.strictEqual(withoutPlan.mealPlan, undefined, 'o serviço original não é alterado');

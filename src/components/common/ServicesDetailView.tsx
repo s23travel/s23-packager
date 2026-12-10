@@ -44,7 +44,7 @@ function getServiceRowData(item: ServiceItem) {
   if (isTransport) {
     serviceTitle = item.carrier?.trim() || item.description?.trim() || SERVICE_TYPE_LABELS[item.type];
   } else if (item.type === 'accommodation') {
-    serviceTitle = item.description?.trim() || 'Hospedagem';
+    serviceTitle = item.description?.trim() || 'Alojamento';
   } else {
     serviceTitle = item.description?.trim() || SERVICE_TYPE_LABELS[item.type] || 'Serviço';
   }
@@ -95,7 +95,7 @@ function getServiceRowData(item: ServiceItem) {
 export const ServicesDetailView: React.FC<ServicesDetailViewProps> = ({
   services = [],
   currency = 'EUR',
-  emptyMessage = 'Nenhum serviço cadastrado.',
+  emptyMessage = 'Nenhum serviço registado.',
   title = 'Serviços e Itinerário do Pacote',
 }) => {
   if (!services || services.length === 0) {

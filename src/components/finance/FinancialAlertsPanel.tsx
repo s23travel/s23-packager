@@ -180,7 +180,7 @@ export const FinancialAlertsPanel: React.FC<FinancialAlertsPanelProps> = ({
       {/* Conteúdo: Agrupado por Moeda */}
       {loading ? (
         <div style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
-          Analisando prazos, saldos e projeções financeiras...
+          A analisar prazos, saldos e projeções financeiras...
         </div>
       ) : totalCount === 0 ? (
         <div

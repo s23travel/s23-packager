@@ -286,7 +286,7 @@ async function runSettledCommitmentsHistoryTests() {
     status: 'planned',
     expected_date: '2026-10-28',
     is_credit_card_invoice: false,
-    description: 'Diárias de hospedagem avulsa',
+    description: 'Diárias de alojamento avulsa',
     notes: 'Transferência Bancária',
   });
 
@@ -321,7 +321,7 @@ async function runSettledCommitmentsHistoryTests() {
   assert(c1Pending !== undefined, 'Compromisso parcialmente liquidado PERMANECE na lista de Pendentes');
   assert(c1Pending?.status === 'partially_settled', 'Status é "partially_settled"');
   assert(c1Pending?.pending_amount === 600.0, 'Saldo residual correto em Pendentes: €600,00');
-  assert(c1Pending?.already_paid === 400.0, 'Valor já pago registrado: €400,00');
+  assert(c1Pending?.already_paid === 400.0, 'Valor já pago registado: €400,00');
 
   // VERIFICAÇÃO CRÍTICA DO HISTÓRICO:
   const c1InSettled = settled.find((c) => c.id === 'comm-rec-eur-1');
@@ -359,7 +359,7 @@ async function runSettledCommitmentsHistoryTests() {
   assert(c1Settled?.quotation_reference === 'COT-2026-101', 'Referência da cotação preservada: COT-2026-101');
   assert(c1Settled?.quotation_client_name === 'Dra. Maria Santos', 'Nome do cliente preservado');
   assert(c1Settled?.settled_account_name === 'Millennium BCP EUR', 'Conta utilizada na liquidação exibida');
-  assert(c1Settled?.last_settled_at === '2026-10-12T14:30:00Z', 'Data da última liquidação reflete a parcela final');
+  assert(c1Settled?.last_settled_at === '2026-10-12T14:30:00Z', 'Data da última liquidação reflete a prestação final');
   assert(c1Settled?.transactions_count === 2, 'Histórico computa as 2 movimentações contábeis que quitaram o item');
 
   // -------------------------------------------------------------
@@ -398,7 +398,7 @@ async function runSettledCommitmentsHistoryTests() {
     amount: 1500.0,
     transacted_at: '2026-10-20T11:00:00Z',
     reference: 'TED-COLINA',
-    description: 'Liquidação hospedagem avulsa',
+    description: 'Liquidação alojamento avulsa',
   });
 
   // Compromisso 3 (R$ 3.000,00) recebe apenas liquidação parcial de R$ 1.000,00
@@ -408,7 +408,7 @@ async function runSettledCommitmentsHistoryTests() {
     amount: 1000.0,
     transacted_at: '2026-10-21T16:00:00Z',
     reference: 'PIX-SINAL',
-    description: 'Primeira parcela PIX Gramado',
+    description: 'Primeira prestação PIX Gramado',
   });
 
   pending = sim.getPendingCommitments();

@@ -111,18 +111,18 @@ export const ServiceFormPage: React.FC = () => {
           navigate(returnTo, {
             state: {
               createdService: created,
-              message: `Serviço "${created.name}" cadastrado com sucesso.`,
+              message: `Serviço "${created.name}" registado com sucesso.`,
             },
           });
         } else {
           navigate('/servicos', {
-            state: { message: `Serviço "${created.name}" cadastrado com sucesso.` },
+            state: { message: `Serviço "${created.name}" registado com sucesso.` },
           });
         }
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Erro desconhecido.';
-      setFeedback({ type: 'error', message: `Erro ao salvar: ${msg}` });
+      setFeedback({ type: 'error', message: `Erro ao guardar: ${msg}` });
       setSaving(false);
     }
   };
@@ -138,7 +138,7 @@ export const ServiceFormPage: React.FC = () => {
   if (loading) {
     return (
       <div className="card" style={{ textAlign: 'center', padding: '3rem' }}>
-        <p style={{ color: 'var(--text-muted)' }}>Carregando dados do serviço...</p>
+        <p style={{ color: 'var(--text-muted)' }}>A carregar dados do serviço...</p>
       </div>
     );
   }
@@ -289,10 +289,10 @@ export const ServiceFormPage: React.FC = () => {
           </button>
           <button type="submit" className="btn btn-primary" disabled={saving}>
             {saving
-              ? 'Salvando...'
+              ? 'A guardar...'
               : isEditing
-              ? 'Salvar alterações'
-              : 'Salvar serviço'}
+              ? 'Guardar alterações'
+              : 'Guardar serviço'}
           </button>
         </div>
       </form>

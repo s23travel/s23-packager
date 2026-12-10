@@ -35,9 +35,9 @@ export function createPackageFlyerServerModel(
 ): PackageFlyerServerResult {
   const flyer = createPackageFlyer(packageRecord as Package);
   const errors = [...flyer.errors];
-  if (!validSubtitle(subtitle)) errors.push('Revise o subtítulo antes de salvar a lâmina.');
+  if (!validSubtitle(subtitle)) errors.push('Reveja o subtítulo antes de guardar a lâmina.');
   const reviewedItems = items === undefined ? undefined : (validFlyerItems(items) ? items : null);
-  if (reviewedItems === null) errors.push('Revise os serviços apresentados antes de gerar a lâmina.');
+  if (reviewedItems === null) errors.push('Reveja os serviços apresentados antes de gerar a lâmina.');
   if (!flyer.model || errors.length > 0 || typeof subtitle !== 'string') {
     return { model: null, errors, warnings: flyer.warnings };
   }

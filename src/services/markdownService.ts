@@ -132,7 +132,7 @@ export function sanitizePublicMarkdownContent(
     for (const hotel of hotelNamesToSanitize) {
       if (!hotel) continue;
       const hotelRegex = new RegExp(escapeRegex(hotel), 'gi');
-      result = result.replace(hotelRegex, 'hospedagem selecionada');
+      result = result.replace(hotelRegex, 'alojamento selecionado');
     }
 
     // Limpa pontuações órfãs como parênteses vazios ou espaços duplos
@@ -155,11 +155,11 @@ export function sanitizePublicMarkdownContent(
     if (item.icon === 'bed' || cleanTitle.toLowerCase().includes('hotel')) {
       for (const hotel of hotelNamesToSanitize) {
         if (cleanTitle.toLowerCase().includes(hotel)) {
-          cleanTitle = 'Hospedagem em hotel';
+          cleanTitle = 'Alojamento em hotel';
         }
       }
       if (/^hotel\s+/i.test(cleanTitle)) {
-        cleanTitle = 'Hospedagem em hotel';
+        cleanTitle = 'Alojamento em hotel';
       }
     }
 

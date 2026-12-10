@@ -59,7 +59,7 @@ function createMockPackages(count: number): Package[] {
   const result = paginate(pkgs, 1);
   assert(
     result.shouldShowPagination === false && result.displayedItems.length === 8,
-    '1. Até 8 pacotes → sem paginação (mostra todos os 8 registros normalmente)'
+    '1. Até 8 pacotes → sem paginação (mostra todos os 8 registos normalmente)'
   );
 }
 
@@ -99,7 +99,7 @@ function createMockPackages(count: number): Package[] {
   const result = paginate(pkgs, 1);
   assert(
     result.displayedItems.length === 8 && result.displayedItems[0].id === 'pkg-1',
-    '5. Primeira página mostra no máximo 8 registros'
+    '5. Primeira página mostra no máximo 8 registos'
   );
 }
 
@@ -109,7 +109,7 @@ function createMockPackages(count: number): Package[] {
   const result = paginate(pkgs, 2);
   assert(
     result.displayedItems.length === 4 && result.displayedItems[0].id === 'pkg-9',
-    '6. Segunda página mostra os 4 registros restantes (de 9 a 12)'
+    '6. Segunda página mostra os 4 registos restantes (de 9 a 12)'
   );
 }
 
@@ -146,7 +146,7 @@ function createMockPackages(count: number): Package[] {
   const totalKpi = pkgs.length;
   assert(
     totalKpi === 25 && result.displayedItems.length === 8,
-    '8. KPI continua representando o total real de registros (25), e não apenas os 8 da página atual'
+    '8. KPI continua representando o total real de registos (25), e não apenas os 8 da página atual'
   );
 }
 
@@ -267,7 +267,7 @@ console.log('\n--- Bloco 2: Referências Sequenciais e Regras de Unicidade ---')
   const next = getNextSequentialReference('PK', existing, 2027);
   assert(
     next === 'PK-2027-006',
-    '20. Se já existirem registros no novo ano, continua a sequência daquele ano (005 -> 006)'
+    '20. Se já existirem registos no novo ano, continua a sequência daquele ano (005 -> 006)'
   );
 }
 
@@ -277,7 +277,7 @@ console.log('\n--- Bloco 2: Referências Sequenciais e Regras de Unicidade ---')
   reference = 'PK-2026-010'; // Edição manual do operador
   assert(
     reference === 'PK-2026-010',
-    '21. O usuário pode editar livremente a referência sugerida no campo do formulário'
+    '21. O utilizador pode editar livremente a referência sugerida no campo do formulário'
   );
 }
 
@@ -287,7 +287,7 @@ console.log('\n--- Bloco 2: Referências Sequenciais e Regras de Unicidade ---')
   const payloadReference = manualInput.trim();
   assert(
     payloadReference === 'PK-2026-CUSTOM-01',
-    '22. Referência manual informada pelo usuário não é substituída ao salvar'
+    '22. Referência manual informada pelo utilizador não é substituída ao guardar'
   );
 }
 
@@ -324,7 +324,7 @@ console.log('\n--- Bloco 2: Referências Sequenciais e Regras de Unicidade ---')
   const nextSuggestion = getNextSequentialReference('PK', [originalPackage.reference], 2026);
   assert(
     originalPackage.reference === 'PK-2026-006' && nextSuggestion === 'PK-2026-007',
-    '24. Registros existentes mantêm suas referências originais inalteradas'
+    '24. Registos existentes mantêm suas referências originais inalteradas'
   );
 }
 
@@ -349,7 +349,7 @@ console.log('\n--- Bloco 2: Referências Sequenciais e Regras de Unicidade ---')
   assert(
     userBError === 'Esta referência já está em uso. Informe outra referência.' &&
       recalculatedForB === 'PK-2026-008',
-    '25. Concorrência no salvamento é tratada impedindo duplicidade e permitindo recalcular para 008'
+    '25. Concorrência na gravação é tratada impedindo duplicidade e permitindo recalcular para 008'
   );
 }
 

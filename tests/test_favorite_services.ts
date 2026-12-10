@@ -137,7 +137,7 @@ runTest('2. Edição de nome e cidade preserva outros campos', () => {
 // ---------------------------------------------------------------------------
 // 3. Desativação (soft delete — active: false)
 // ---------------------------------------------------------------------------
-runTest('3. Desativação define active=false sem deletar o registo', () => {
+runTest('3. Desativação define active=false sem eliminar o registo', () => {
   const service = makeService({ active: true });
   const deactivated: FavoriteService = { ...service, active: false };
   assert.strictEqual(deactivated.active, false, 'Serviço deve estar inativo');
@@ -392,7 +392,7 @@ function getRowActions(service: FavoriteService): string[] {
   return [
     'Editar',
     service.active ? 'Desativar' : 'Ativar',
-    'Excluir',
+    'Eliminar',
   ];
 }
 
@@ -401,11 +401,11 @@ function getRowActions(service: FavoriteService): string[] {
  */
 function getDeleteConfirmationDialog(service: FavoriteService) {
   return {
-    title: 'Excluir serviço?',
-    message: `Você está prestes a excluir permanentemente '${service.name}' do catálogo de Serviços.`,
+    title: 'Eliminar serviço?',
+    message: `Está prestes a eliminar permanentemente '${service.name}' do catálogo de Serviços.`,
     note: 'Esta ação não altera Pacotes ou Cotações que já utilizam este serviço.',
     cancelButton: 'Cancelar',
-    confirmButton: 'Excluir serviço',
+    confirmButton: 'Eliminar serviço',
   };
 }
 
@@ -421,7 +421,7 @@ function executePhysicalDelete(
     return {
       updatedCatalog: catalog,
       success: false,
-      error: 'Não foi possível excluir o serviço. Tente novamente.',
+      error: 'Não foi possível eliminar o serviço. Tente novamente.',
     };
   }
   return {
@@ -431,37 +431,37 @@ function executePhysicalDelete(
 }
 
 // 1. Serviço ativo apresenta ação "Excluir"
-runTest('Exclusão 1. Serviço ativo apresenta ações [Editar, Desativar, Excluir]', () => {
+runTest('Eliminação 1. Serviço ativo apresenta ações [Editar, Desativar, Eliminar]', () => {
   const activeService = makeService({ active: true });
   const actions = getRowActions(activeService);
-  assert.deepStrictEqual(actions, ['Editar', 'Desativar', 'Excluir']);
-  assert.ok(actions.includes('Excluir'), 'Serviço ativo deve conter ação Excluir');
+  assert.deepStrictEqual(actions, ['Editar', 'Desativar', 'Eliminar']);
+  assert.ok(actions.includes('Eliminar'), 'Serviço ativo deve conter ação Eliminar');
   assert.ok(actions.includes('Desativar'), 'Serviço ativo deve conter ação Desativar');
 });
 
 // 2. Serviço inativo apresenta ação "Excluir"
-runTest('Exclusão 2. Serviço inativo apresenta ações [Editar, Ativar, Excluir]', () => {
+runTest('Eliminação 2. Serviço inativo apresenta ações [Editar, Ativar, Eliminar]', () => {
   const inactiveService = makeService({ active: false });
   const actions = getRowActions(inactiveService);
-  assert.deepStrictEqual(actions, ['Editar', 'Ativar', 'Excluir']);
-  assert.ok(actions.includes('Excluir'), 'Serviço inativo deve conter ação Excluir');
+  assert.deepStrictEqual(actions, ['Editar', 'Ativar', 'Eliminar']);
+  assert.ok(actions.includes('Eliminar'), 'Serviço inativo deve conter ação Eliminar');
   assert.ok(actions.includes('Ativar'), 'Serviço inativo deve conter ação Ativar');
 });
 
 // 3. Clicar em "Excluir" abre confirmação
-runTest('Exclusão 3. Clicar em Excluir abre diálogo de confirmação com texto e aviso de pacotes', () => {
+runTest('Eliminação 3. Clicar em Eliminar abre diálogo de confirmação com texto e aviso de pacotes', () => {
   const service = makeService({ name: 'Hotel das Flores' });
   const dialog = getDeleteConfirmationDialog(service);
-  assert.strictEqual(dialog.title, 'Excluir serviço?');
+  assert.strictEqual(dialog.title, 'Eliminar serviço?');
   assert.ok(dialog.message.includes('Hotel das Flores'));
   assert.ok(dialog.message.includes('permanentemente'));
   assert.ok(dialog.note.includes('Esta ação não altera Pacotes ou Cotações'));
   assert.strictEqual(dialog.cancelButton, 'Cancelar');
-  assert.strictEqual(dialog.confirmButton, 'Excluir serviço');
+  assert.strictEqual(dialog.confirmButton, 'Eliminar serviço');
 });
 
 // 4. Cancelar confirmação não exclui
-runTest('Exclusão 4. Cancelar confirmação não exclui e preserva o catálogo e filtros intactos', () => {
+runTest('Eliminação 4. Cancelar confirmação não exclui e preserva o catálogo e filtros intactos', () => {
   const initialCatalog = [
     makeService({ id: 'srv-1', name: 'Hotel das Flores' }),
     makeService({ id: 'srv-2', name: 'Hotel do Mar' }),
@@ -473,8 +473,8 @@ runTest('Exclusão 4. Cancelar confirmação não exclui e preserva o catálogo 
 });
 
 // 5. Confirmar executa DELETE
-runTest('Exclusão 5. Confirmar executa DELETE físico removendo o registro', () => {
-  const srv1 = makeService({ id: 'srv-delete-1', name: 'Hotel para Deletar' });
+runTest('Eliminação 5. Confirmar executa DELETE físico a remover o registo', () => {
+  const srv1 = makeService({ id: 'srv-delete-1', name: 'Hotel para Eliminar' });
   const srv2 = makeService({ id: 'srv-stay-2', name: 'Hotel que Fica' });
   const catalog = [srv1, srv2];
 
@@ -486,7 +486,7 @@ runTest('Exclusão 5. Confirmar executa DELETE físico removendo o registro', ()
 });
 
 // 6. Serviço excluído desaparece da listagem
-runTest('Exclusão 6. Serviço excluído desaparece da listagem e contagem é atualizada', () => {
+runTest('Eliminação 6. Serviço eliminado desaparece da listagem e contagem é atualizada', () => {
   let catalog = [
     makeService({ id: 'srv-a', name: 'Lodge Safari' }),
     makeService({ id: 'srv-b', name: 'Resort Praia' }),
@@ -502,7 +502,7 @@ runTest('Exclusão 6. Serviço excluído desaparece da listagem e contagem é at
 });
 
 // 7. Serviço excluído não aparece mais no autocomplete
-runTest('Exclusão 7. Serviço excluído não aparece mais no autocomplete para novas buscas', () => {
+runTest('Eliminação 7. Serviço eliminado não aparece mais no autocomplete para novas buscas', () => {
   let catalog = [
     makeService({ id: 'srv-hotel-1', name: 'Hotel das Flores', active: true }),
     makeService({ id: 'srv-hotel-2', name: 'Hotel das Palmeiras', active: true }),
@@ -518,11 +518,11 @@ runTest('Exclusão 7. Serviço excluído não aparece mais no autocomplete para 
 
   // Depois da exclusão: não aparece mais
   const after = simulateSearch(catalog, 'flores');
-  assert.strictEqual(after.length, 0, 'Serviço excluído não pode aparecer no autocomplete');
+  assert.strictEqual(after.length, 0, 'Serviço eliminado não pode aparecer no autocomplete');
 });
 
 // 8. Falha no DELETE mantém o serviço na listagem
-runTest('Exclusão 8. Falha no DELETE mantém o serviço na listagem', () => {
+runTest('Eliminação 8. Falha no DELETE mantém o serviço na listagem', () => {
   const srv = makeService({ id: 'srv-fail', name: 'Hotel Crítico' });
   const catalog = [srv];
 
@@ -533,14 +533,14 @@ runTest('Exclusão 8. Falha no DELETE mantém o serviço na listagem', () => {
 });
 
 // 9. Falha no DELETE apresenta mensagem de erro
-runTest('Exclusão 9. Falha no DELETE apresenta mensagem de erro amigável', () => {
+runTest('Eliminação 9. Falha no DELETE apresenta mensagem de erro amigável', () => {
   const result = executePhysicalDelete([], 'srv-xyz', true);
   assert.strictEqual(result.success, false);
-  assert.strictEqual(result.error, 'Não foi possível excluir o serviço. Tente novamente.');
+  assert.strictEqual(result.error, 'Não foi possível eliminar o serviço. Tente novamente.');
 });
 
 // 10. Exclusão não altera Pacote Base existente
-runTest('Exclusão 10. Exclusão física do catálogo NÃO altera Pacote Base existente (snapshot imutável)', () => {
+runTest('Eliminação 10. Eliminação física do catálogo NÃO altera Pacote Base existente (snapshot imutável)', () => {
   const service = makeService({
     id: 'srv-snapshot-test',
     name: 'Hotel das Flores',
@@ -575,7 +575,7 @@ runTest('Exclusão 10. Exclusão física do catálogo NÃO altera Pacote Base ex
 });
 
 // 11. Exclusão não altera Cotação existente
-runTest('Exclusão 11. Exclusão física do catálogo NÃO altera Cotação existente (snapshot imutável)', () => {
+runTest('Eliminação 11. Eliminação física do catálogo NÃO altera Cotação existente (snapshot imutável)', () => {
   const service = makeService({
     id: 'srv-quote-test',
     name: 'Resort do Sol',
@@ -607,12 +607,12 @@ runTest('Exclusão 11. Exclusão física do catálogo NÃO altera Cotação exis
 });
 
 // 12. Serviço desativado continua podendo ser excluído
-runTest('Exclusão 12. Serviço inativo/desativado continua podendo ser excluído permanentemente', () => {
+runTest('Eliminação 12. Serviço inativo/desativado continua podendo ser eliminado permanentemente', () => {
   const inactiveService = makeService({ id: 'srv-inactive', name: 'Hotel Desativado', active: false });
   const catalog = [inactiveService];
 
   const actions = getRowActions(inactiveService);
-  assert.ok(actions.includes('Excluir'), 'Serviço inativo deve ter botão Excluir');
+  assert.ok(actions.includes('Eliminar'), 'Serviço inativo deve ter botão Eliminar');
 
   const result = executePhysicalDelete(catalog, inactiveService.id);
   assert.strictEqual(result.success, true);
@@ -620,7 +620,7 @@ runTest('Exclusão 12. Serviço inativo/desativado continua podendo ser excluíd
 });
 
 // 13. Operação não pode ser executada duas vezes simultaneamente
-runTest('Exclusão 13. Operação duplicada é bloqueada (duplo clique / concorrência)', () => {
+runTest('Eliminação 13. Operação duplicada é bloqueada (duplo clique / concorrência)', () => {
   let processing = false;
   let deleteCalls = 0;
 
@@ -651,7 +651,7 @@ runTest('Exclusão 13. Operação duplicada é bloqueada (duplo clique / concorr
 });
 
 // 14. RLS/padrão atual do Supabase continua sendo respeitado
-runTest('Exclusão 14. RLS e política FOR ALL em favorite_services permitem DELETE seguro', () => {
+runTest('Eliminação 14. RLS e política FOR ALL em favorite_services permitem DELETE seguro', () => {
   // Verificação de contrato da política RLS:
   // "Allow anon and authenticated all on favorite_services" FOR ALL TO anon, authenticated
   const rlsPolicy = {
@@ -665,7 +665,7 @@ runTest('Exclusão 14. RLS e política FOR ALL em favorite_services permitem DEL
 });
 
 // 15. Cadastro de novo serviço continua funcionando
-runTest('Exclusão 15. Cadastro de novos serviços continua funcionando normalmente após exclusão', () => {
+runTest('Eliminação 15. Registo de novos serviços continua funcionando normalmente após eliminação', () => {
   let catalog: FavoriteService[] = [
     makeService({ id: 'srv-old', name: 'Hotel Velho' }),
   ];
@@ -702,7 +702,7 @@ runTest('Exclusão 15. Cadastro de novos serviços continua funcionando normalme
 });
 
 // 16. Light Mode continua funcionando
-runTest('Exclusão 16. Modal e botões utilizam tokens semânticos CSS compatíveis com Light Mode', () => {
+runTest('Eliminação 16. Modal e botões utilizam tokens semânticos CSS compatíveis com Light Mode', () => {
   const lightTokens = {
     surface: '#ffffff',
     border: '#e2e8f0',
@@ -717,7 +717,7 @@ runTest('Exclusão 16. Modal e botões utilizam tokens semânticos CSS compatív
 });
 
 // 17. Dark Mode continua funcionando
-runTest('Exclusão 17. Modal e botões utilizam tokens semânticos CSS compatíveis com Dark Mode', () => {
+runTest('Eliminação 17. Modal e botões utilizam tokens semânticos CSS compatíveis com Dark Mode', () => {
   const darkTokens = {
     surface: '#1e293b',
     border: '#334155',

@@ -186,7 +186,7 @@ async function runApprovalFlowsTests() {
       },
     });
     createdQuoteIds.push(newFormQuote.id);
-  assert(newFormQuote.status === 'draft', '17. Formulário: Nova cotação salva inicialmente como rascunho com dados comerciais');
+  assert(newFormQuote.status === 'draft', '17. Formulário: Nova cotação guardada inicialmente como rascunho com dados comerciais');
 
   // 2. Executa aprovação atômica
   const formApproval = await financialService.approveQuotationAndCreateOperation(newFormQuote.id);

@@ -103,13 +103,13 @@ runTest('1. Quotation completa com todos os dados comerciais', () => {
   assert(msg.includes('💵 Investimento total: *2.850,00€*'));
   assert(msg.includes('💳 Entrada: 30% no ato da reserva + saldo até 20 dias antes da partida'));
   assert(msg.includes('Opção com quarto vista mar'));
-  assert(msg.includes('Taxa local a pagar diretamente na hospedagem: 3,30€ por pessoa/noite'));
+  assert(msg.includes('Taxa local a pagar diretamente no alojamento: 3,30€ por pessoa/noite'));
   assert(msg.includes('Consulte-nos sobre serviços extra: Seguro viagem com cobertura'));
   assert(msg.includes('Até a data da contratação podem ocorrer alterações sem controle da agência.'));
 });
 
 // 2. Quotation sem hotel.
-runTest('2. Quotation sem hotel omite a linha de hospedagem', () => {
+runTest('2. Quotation sem hotel omite a linha de alojamento', () => {
   const quote: Quotation = {
     id: 'quote-2',
     reference: 'COT-2026-002',
@@ -769,7 +769,7 @@ runTest('25. O restante da mensagem WhatsApp permanece inalterado', () => {
         departureTime: '10:00',
         arrivalTime: '13:15',
       },
-      lodging: [{ id: 'h1', name: 'Novotel Paris', destination: 'Paris', nights: 5, mealPlan: 'Café da manhã (BB)' }],
+      lodging: [{ id: 'h1', name: 'Novotel Paris', destination: 'Paris', nights: 5, mealPlan: 'Pequeno-almoço (BB)' }],
       transferService: 'Transfer privativo incluído',
       financials: {
         totalCost: 1000,
@@ -793,7 +793,7 @@ runTest('25. O restante da mensagem WhatsApp permanece inalterado', () => {
   assert(msg.includes('✈️ O que está incluído para 2 adultos:'));
   assert(msg.includes('🛫 28/12/2026 – Easyjet Porto → Paris CDG'));
   assert(msg.includes('⏰ Partida: 10:00 → 13:15'));
-  assert(msg.includes('🏨 28/12/2026 – 5 noites em Novotel Paris, com Café da manhã (BB).'));
+  assert(msg.includes('🏨 28/12/2026 – 5 noites em Novotel Paris, com Pequeno-almoço (BB).'));
   assert(msg.includes('🚗 Transfer privativo incluído'));
   assert(msg.includes('💵 Investimento total: *1.600,00€*'));
   assert(msg.includes('💳 Entrada: 50% na reserva + 50% 15 dias antes'));

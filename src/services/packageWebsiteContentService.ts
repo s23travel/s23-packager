@@ -17,7 +17,7 @@ export const packageWebsiteContentService = {
 
     if (error) {
       console.error(`Erro ao buscar conteúdo de website para o pacote ${packageId}:`, error);
-      throw new Error(`Falha ao carregar conteúdo salvo do website: ${error.message}`);
+      throw new Error(`Falha ao carregar conteúdo guardado do website: ${error.message}`);
     }
 
     return (data as PackageWebsiteContent) || null;
@@ -34,7 +34,7 @@ export const packageWebsiteContentService = {
     filename: string
   ): Promise<PackageWebsiteContent> {
     if (!packageId) {
-      throw new Error('packageId é obrigatório para salvar o conteúdo de website.');
+      throw new Error('packageId é obrigatório para guardar o conteúdo de website.');
     }
 
     const payload = {

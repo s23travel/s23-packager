@@ -3,6 +3,7 @@
 // chamada à Edge Function 'import-package-image' e sanitização dos dados retornados.
 
 import { supabase } from '../lib/supabase';
+import { toPtPTDeep } from '../lib/ptPT';
 import {
   ImportedPackageData,
   ImageImportResponse,
@@ -44,12 +45,12 @@ export interface BatchValidationResult {
  */
 export function validateImageFile(file: File | null | undefined): FileValidationResult {
   if (!file) {
-    return { valid: false, error: 'Nenhum arquivo foi selecionado.' };
+    return { valid: false, error: 'Nenhum ficheiro foi selecionado.' };
   }
 
   // Verifica existência e tamanho não-zero
   if (file.size <= 0) {
-    return { valid: false, error: 'O arquivo selecionado está vazio ou corrompido.' };
+    return { valid: false, error: 'O ficheiro selecionado está vazio ou corrompido.' };
   }
 
   // Validação de tamanho máximo
@@ -57,7 +58,7 @@ export function validateImageFile(file: File | null | undefined): FileValidation
     const sizeInMB = (file.size / (1024 * 1024)).toFixed(1);
     return {
       valid: false,
-      error: `O arquivo tem ${sizeInMB}MB, excedendo o limite máximo de 8MB permitido.`,
+      error: `O ficheiro tem ${sizeInMB}MB, excedendo o limite máximo de 8MB permitido.`,
     };
   }
 
@@ -90,14 +91,14 @@ export function validateImageFilesBatch(
   currentCount: number = 0
 ): BatchValidationResult {
   if (!newFiles || newFiles.length === 0) {
-    return { valid: false, validFiles: [], error: 'Nenhum arquivo foi selecionado.' };
+    return { valid: false, validFiles: [], error: 'Nenhum ficheiro foi selecionado.' };
   }
 
   if (currentCount + newFiles.length > MAX_IMAGES_PER_ANALYSIS) {
     return {
       valid: false,
       validFiles: [],
-      error: 'Você pode analisar até 10 imagens por vez.',
+      error: 'Pode analisar até 10 imagens por vez.',
     };
   }
 
@@ -108,7 +109,7 @@ export function validateImageFilesBatch(
       return {
         valid: false,
         validFiles: [],
-        error: `Arquivo "${file.name}": ${res.error}`,
+        error: `Ficheiro "${file.name}": ${res.error}`,
       };
     }
     validFiles.push(file);
@@ -198,7 +199,8 @@ export function deduceBaggageNotes(rawText?: string | null): string | undefined 
  * Normaliza e valida a estrutura retornada pela IA para garantir que obedece
  * estritamente à interface ImportedPackageData, sem campos anômalos. (Fase 5)
  */
-export function normalizeImportedPackageData(raw: any): ImportedPackageData {
+export function normalizeImportedPackageData(rawOriginal: any): ImportedPackageData {
+  const raw = toPtPTDeep(rawOriginal);
   const safeStringOrNull = (val: any): string | null => {
     if (typeof val === 'string' && val.trim() !== '') return val.trim();
     return null;
@@ -733,7 +735,7 @@ export async function importPackageDataFromImages(files: File[]): Promise<ImageI
   if (files.length > MAX_IMAGES_PER_ANALYSIS) {
     return {
       success: false,
-      error: 'Você pode analisar até 10 imagens por vez.',
+      error: 'Pode analisar até 10 imagens por vez.',
     };
   }
 
@@ -743,7 +745,7 @@ export async function importPackageDataFromImages(files: File[]): Promise<ImageI
     if (!val.valid) {
       return {
         success: false,
-        error: `Arquivo "${file.name}": ${val.error}`,
+        error: `Ficheiro "${file.name}": ${val.error}`,
       };
     }
   }
@@ -775,7 +777,7 @@ export async function importPackageDataFromImages(files: File[]): Promise<ImageI
         return { success: true, fileName: file.name, data: normalizeImportedPackageData(data.data) };
       } catch (err: any) {
         console.error(`Exceção ao processar imagem "${file.name}":`, err);
-        return { success: false, fileName: file.name, error: err?.message || 'Falha na leitura do arquivo', data: null };
+        return { success: false, fileName: file.name, error: err?.message || 'Falha na leitura do ficheiro', data: null };
       }
     });
 
@@ -808,7 +810,7 @@ export async function importPackageDataFromImages(files: File[]): Promise<ImageI
     if (failedFiles.length > 0) {
       consolidated.conflicts = consolidated.conflicts || [];
       consolidated.conflicts.push({
-        field: 'arquivos',
+        field: 'ficheiros',
         values: failedFiles,
         description: `Não foi possível extrair dados de ${failedFiles.length} imagem(ns): ${failedFiles.join(', ')}. Os dados das demais imagens foram preservados para revisão.`,
       });
@@ -822,8 +824,8 @@ export async function importPackageDataFromImages(files: File[]): Promise<ImageI
     console.error('Exceção em importPackageDataFromImages:', err);
     return {
       success: false,
-      error: err.message || 'Não foi possível analisar uma ou mais imagens. Verifique os arquivos e tente novamente.',
-      details: 'Verifique sua conexão com o servidor e tente novamente.',
+      error: err.message || 'Não foi possível analisar uma ou mais imagens. Verifique os ficheiros e tente novamente.',
+      details: 'Verifique a sua ligação com o servidor e tente novamente.',
     };
   }
 }

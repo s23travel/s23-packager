@@ -66,7 +66,7 @@ export interface LodgingDetails {
 // Opções padronizadas de Regime de Acomodação / Alimentação
 export const MEAL_PLAN_OPTIONS = [
   'Apenas alojamento (RO)',
-  'Café da manhã (BB)',
+  'Pequeno-almoço (BB)',
   'Meia-pensão (HB)',
   'Pensão completa (FB)',
   'Tudo incluído (AI)',
@@ -91,7 +91,7 @@ export function normalizeMealPlan(value?: string | null): string {
     lower.includes('bed & breakfast') ||
     lower.includes('breakfast')
   ) {
-    return 'Café da manhã (BB)';
+    return 'Pequeno-almoço (BB)';
   }
   if (lower.includes('meia') || lower === 'hb' || lower.includes('half board')) {
     return 'Meia-pensão (HB)';
@@ -166,9 +166,9 @@ export type ServiceType =
 export const SERVICE_TYPE_LABELS: Record<ServiceType, string> = {
   outbound_transport: 'Transporte de ida',
   inbound_transport:  'Transporte de volta',
-  accommodation:      'Hospedagem',
+  accommodation:      'Alojamento',
   transfer:           'Transfer',
-  insurance:          'Seguro-viagem',
+  insurance:          'Seguro de viagem',
   additional:         'Serviços adicionais',
   taxes:              'Impostos/taxas',
   other:              'Outros custos',

@@ -51,7 +51,7 @@ export function createFlyerAiHandler(deps: FlyerAiDependencies) {
       }
       const hint = (input as { hint?: unknown }).hint;
       if (hint !== undefined && !validHint(hint)) {
-        return failure('INVALID_HINT', 'Revise a indicação da imagem: use de 3 a 200 caracteres, em uma linha.', 400);
+        return failure('INVALID_HINT', 'Reveja a indicação da imagem: use de 3 a 200 caracteres, em uma linha.', 400);
       }
       const destination = ((input as { destination: string }).destination).trim();
       const key = deps.getApiKey()?.trim();
@@ -166,7 +166,7 @@ export function createFlyerAiHandler(deps: FlyerAiDependencies) {
       return result({ success: true, data: { image: { mimeType: image.mimeType, data: image.data }, subtitle } });
     } catch (error) {
       console.error('generate-flyer-ai request failed', JSON.stringify({ category: error instanceof Error ? error.name : 'unknown' }));
-      return failure('AI_UNAVAILABLE', 'Não foi possível conectar ao serviço de IA.', 502);
+      return failure('AI_UNAVAILABLE', 'Não foi possível ligar ao serviço de IA.', 502);
     }
   };
 }

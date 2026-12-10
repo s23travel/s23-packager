@@ -245,7 +245,7 @@ export function createFlyerHandler<Model>(config: FlyerPipelineConfig<Model>, de
       try {
         const attachment = await fetchCurrent();
         return result({ attachment: attachment ? { revision: attachment.revision, savedAt: attachment.saved_at } : null });
-      } catch { return failure('ATTACHMENT_UNAVAILABLE', 'Não foi possível consultar a lâmina salva.', 503); }
+      } catch { return failure('ATTACHMENT_UNAVAILABLE', 'Não foi possível consultar a lâmina guardada.', 503); }
     }
 
     if (body.action === 'download') {
@@ -253,17 +253,17 @@ export function createFlyerHandler<Model>(config: FlyerPipelineConfig<Model>, de
         const attachment = await fetchCurrent();
         if (!attachment) return failure('ATTACHMENT_NOT_FOUND', messages.noSavedFlyer, 404);
         const operation = await getOperation(attachment.operation_id);
-        if (!operation) return failure('ATTACHMENT_UNAVAILABLE', 'O anexo salvo está indisponível.', 503);
+        if (!operation) return failure('ATTACHMENT_UNAVAILABLE', 'O anexo guardado está indisponível.', 503);
         const format = body.format as 'html' | 'png';
         const path = String(format === 'html' ? operation.html_path : operation.png_path);
-        if (!path.startsWith(`${ownerId}/`)) return failure('ATTACHMENT_UNAVAILABLE', 'O anexo salvo está indisponível.', 503);
+        if (!path.startsWith(`${ownerId}/`)) return failure('ATTACHMENT_UNAVAILABLE', 'O anexo guardado está indisponível.', 503);
         const response = await deps.fetch(`${baseUrl}/storage/v1/object/authenticated/${BUCKET}/${encodePath(path)}`, { headers: adminHeaders });
-        if (!response.ok) return failure('ATTACHMENT_UNAVAILABLE', 'Não foi possível baixar o anexo salvo.', 503);
+        if (!response.ok) return failure('ATTACHMENT_UNAVAILABLE', 'Não foi possível transferir o anexo guardado.', 503);
         const bytes = new Uint8Array(await response.arrayBuffer());
         const expected = String(format === 'html' ? operation.html_sha256 : operation.png_sha256);
-        if (await sha256(bytes) !== expected) return failure('ATTACHMENT_INVALID', 'O anexo salvo não passou pela verificação de integridade.', 503);
+        if (await sha256(bytes) !== expected) return failure('ATTACHMENT_INVALID', 'O anexo guardado não passou pela verificação de integridade.', 503);
         return result({ format, revision: attachment.revision, data: toBase64(bytes) });
-      } catch { return failure('ATTACHMENT_UNAVAILABLE', 'Não foi possível baixar o anexo salvo.', 503); }
+      } catch { return failure('ATTACHMENT_UNAVAILABLE', 'Não foi possível transferir o anexo guardado.', 503); }
     }
 
     if (body.action === 'publish') {
@@ -275,10 +275,10 @@ export function createFlyerHandler<Model>(config: FlyerPipelineConfig<Model>, de
           p_request_id: body.requestId,
         });
         if (published.status === 'conflict') return failure('REVISION_CONFLICT', messages.revisionConflict, 409);
-        if (published.status === 'not_found') return failure('PREVIEW_EXPIRED', 'A prévia final expirou. Gere uma nova antes de salvar.', 410);
-        if (published.status !== 'published' && published.status !== 'idempotent') return failure('PREVIEW_EXPIRED', 'A prévia final não está mais disponível. Gere uma nova antes de salvar.', 410);
+        if (published.status === 'not_found') return failure('PREVIEW_EXPIRED', 'A prévia final expirou. Gere uma nova antes de guardar.', 410);
+        if (published.status !== 'published' && published.status !== 'idempotent') return failure('PREVIEW_EXPIRED', 'A prévia final não está mais disponível. Gere uma nova antes de guardar.', 410);
         return result({ saved: true, revision: published.revision, savedAt: new Date().toISOString(), idempotent: published.status === 'idempotent' });
-      } catch { return failure('SAVE_FAILED', 'Não foi possível salvar a lâmina. A versão anterior continua disponível.', 502); }
+      } catch { return failure('SAVE_FAILED', 'Não foi possível guardar a lâmina. A versão anterior continua disponível.', 502); }
     }
 
     const image = body.image as FlyerImage;
@@ -330,7 +330,7 @@ export function createFlyerHandler<Model>(config: FlyerPipelineConfig<Model>, de
         return result({ preview: toBase64(bytes), requestId, expectedRevision: body.expectedRevision });
       }
       if (started.status !== 'ready' || typeof started.html_path !== 'string' || typeof started.png_path !== 'string') {
-        return failure('SAVE_UNAVAILABLE', 'Não foi possível iniciar o salvamento da lâmina.', 503);
+        return failure('SAVE_UNAVAILABLE', 'Não foi possível iniciar a gravação da lâmina.', 503);
       }
       operationStarted = true;
       stage = 'render';
@@ -381,7 +381,7 @@ export function createFlyerHandler<Model>(config: FlyerPipelineConfig<Model>, de
       if (operationStarted) {
         try { await rpc(`fail_${config.rpcPrefix}_flyer_upload`, { p_request_id: requestId }); } catch { /* A recolha de tombstones trata uploads expirados. */ }
       }
-      return failure('PREVIEW_FAILED', 'Não foi possível gerar a prévia final no servidor. A versão salva anteriormente continua disponível.', 502);
+      return failure('PREVIEW_FAILED', 'Não foi possível gerar a prévia final no servidor. A versão guardada anteriormente continua disponível.', 502);
     }
   };
 }

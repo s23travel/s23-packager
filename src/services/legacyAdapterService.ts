@@ -342,7 +342,7 @@ export function normalizeLegacyToNewStructure(
       const item: ServiceItem = {
         id: generateServiceId(),
         type: 'accommodation',
-        description: hotel.name || matchedComp?.description || 'Hospedagem',
+        description: hotel.name || matchedComp?.description || 'Alojamento',
         currency: matchedComp?.currency || legacyData.financials?.currency || 'EUR',
         amount: matchedComp?.amount ?? 0,
         quantity: matchedComp?.quantity ?? 1,
@@ -451,7 +451,7 @@ export function createDefaultServiceItem(
     amount: 0,
     quantity: 1,
     destination: type === 'accommodation' ? defaultDestination || '' : undefined,
-    mealPlan: type === 'accommodation' ? 'Café da manhã (BB)' : undefined,
+    mealPlan: type === 'accommodation' ? 'Pequeno-almoço (BB)' : undefined,
     departureTime: type === 'outbound_transport' || type === 'inbound_transport' ? '' : undefined,
     arrivalTime: type === 'outbound_transport' || type === 'inbound_transport' ? '' : undefined,
   };
@@ -464,7 +464,7 @@ export function createDefaultServiceItem(
 export function withDefaultMealPlan(items: ServiceItem[]): ServiceItem[] {
   return items.map(item =>
     item.type === 'accommodation' && !item.mealPlan
-      ? { ...item, mealPlan: 'Café da manhã (BB)' }
+      ? { ...item, mealPlan: 'Pequeno-almoço (BB)' }
       : item
   );
 }

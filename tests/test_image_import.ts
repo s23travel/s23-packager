@@ -67,8 +67,8 @@ const elevenFiles = Array.from({ length: 11 }, (_, i) =>
 );
 const resEleven = validateImageFilesBatch(elevenFiles, 0);
 assert(
-  resEleven.valid === false && resEleven.error === 'Você pode analisar até 10 imagens por vez.',
-  '4. Onze imagens são rejeitadas com a mensagem "Você pode analisar até 10 imagens por vez."'
+  resEleven.valid === false && resEleven.error === 'Pode analisar até 10 imagens por vez.',
+  '4. Onze imagens são rejeitadas com a mensagem "Pode analisar até 10 imagens por vez."'
 );
 
 // ----------------------------------------------------
@@ -91,11 +91,11 @@ assert(validateImageFile(jpegFile).valid === true, '7. JPEG aceito');
 // 8. Arquivo acima de 8 MB é rejeitado
 const hugeFile = createMockFile('foto_pesada.jpg', 'image/jpeg', 9 * 1024 * 1024);
 const resHuge = validateImageFile(hugeFile);
-assert(resHuge.valid === false && resHuge.error?.includes('8MB') === true, '8. Arquivo acima de 8 MB é rejeitado');
+assert(resHuge.valid === false && resHuge.error?.includes('8MB') === true, '8. Ficheiro acima de 8 MB é rejeitado');
 
 // 9. Arquivo inválido é rejeitado
 const pdfFile = createMockFile('documento.pdf', 'application/pdf', 500 * 1024);
-assert(validateImageFile(pdfFile).valid === false, '9. Arquivo inválido (PDF) é rejeitado');
+assert(validateImageFile(pdfFile).valid === false, '9. Ficheiro inválido (PDF) é rejeitado');
 
 // ----------------------------------------------------
 // Bloco 3: Gestão Interativa da Galeria (Requisitos 10 e 11)
@@ -146,7 +146,7 @@ const mockConsolidatedResponse = {
   passengers: { adults: 2, children: [] },
   outbound: { route: 'OPO → CDG', company: 'TAP', flight: 'TP432', departureTime: '08:00', arrivalTime: '11:15' }, // Da Imagem 1
   inbound: { route: 'CDG → OPO', company: 'TAP', flight: 'TP433', departureTime: '19:00', arrivalTime: '20:15' }, // Da Imagem 1
-  lodging: { name: 'Novotel Paris Centre', city: 'Paris', country: 'França', room: '1 quarto duplo', mealPlan: 'Café da manhã (BB)', checkIn: '2026-11-19', checkOut: '2026-11-26' }, // Da Imagem 2
+  lodging: { name: 'Novotel Paris Centre', city: 'Paris', country: 'França', room: '1 quarto duplo', mealPlan: 'Pequeno-almoço (BB)', checkIn: '2026-11-19', checkOut: '2026-11-26' }, // Da Imagem 2
   additionalServices: [
     { name: 'Transfer privativo Aeroporto / Hotel / Aeroporto', date: '2026-11-19', description: 'Van privativa', currency: 'EUR', amount: 150 }, // Da Imagem 3
     { name: 'Seguro Viagem Europa', date: null, description: 'Cobertura médica 30k', currency: 'EUR', amount: 80 }, // Da Imagem 4
@@ -171,7 +171,7 @@ const mockDeduplicatedData = {
     city: 'Paris',
     country: 'França',
     room: '1 quarto duplo',
-    mealPlan: 'Café da manhã (BB)',
+    mealPlan: 'Pequeno-almoço (BB)',
     checkIn: '2026-11-19',
     checkOut: '2026-11-26',
   },
@@ -182,14 +182,14 @@ assert(deduplicated.lodging.name === 'Novotel Paris Centre', '14. Informações 
 // 15. Conflitos não são resolvidos arbitrariamente
 const mockWithConflicts = {
   ...mockConsolidatedResponse,
-  conflicts: ['Valor encontrado em mais de uma imagem: €450 / €480. Revise antes de salvar.'],
+  conflicts: ['Valor encontrado em mais de uma imagem: €450 / €480. Reveja antes de guardar.'],
 };
 const withConflicts = normalizeImportedPackageData(mockWithConflicts);
 assert(
   Array.isArray(withConflicts.conflicts) &&
     withConflicts.conflicts.length === 1 &&
     withConflicts.conflicts[0].includes('€450 / €480'),
-  '15. Conflitos não são resolvidos arbitrariamente e são registrados no array "conflicts"'
+  '15. Conflitos não são resolvidos arbitrariamente e são registados no array "conflicts"'
 );
 
 // ----------------------------------------------------
@@ -244,7 +244,7 @@ let formHotelState = consolidated.lodging.name;
 formHotelState = 'Novotel Paris Centre - Quarto Executivo com Vista';
 assert(
   formHotelState !== consolidated.lodging.name,
-  '19. Usuário pode editar livremente qualquer dado importado antes de salvar'
+  '19. Utilizador pode editar livremente qualquer dado importado antes de guardar'
 );
 
 // 20. Nenhum salvamento automático ocorre após a análise
@@ -255,7 +255,7 @@ const handleImportMock = (data: ImportedPackageData) => {
   databaseSaved = false;
 };
 handleImportMock(consolidated);
-assert(databaseSaved === false, '20. Nenhum salvamento automático ocorre após a análise (usuário deve clicar em Salvar)');
+assert(databaseSaved === false, '20. Nenhum gravação automático ocorre após a análise (utilizador deve clicar em Guardar)');
 
 // 21. Nenhuma API key é exposta no frontend
 const frontendImportsCode = `
@@ -277,7 +277,7 @@ const mixedFiles = [
 const resMixed = validateImageFilesBatch(mixedFiles, 0);
 assert(
   resMixed.valid === false && resMixed.error?.includes('pesado.png') === true,
-  '22. Uma falha de imagem possui tratamento adequado e identifica o arquivo problemático'
+  '22. Uma falha de imagem possui tratamento adequado e identifica o ficheiro problemático'
 );
 
 // 23. Novo Pacote Base continua funcionando

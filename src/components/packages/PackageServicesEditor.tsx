@@ -187,7 +187,7 @@ export const PackageServicesEditor: React.FC<PackageServicesEditorProps> = ({
           }}
         >
           <p style={{ color: 'var(--text-muted)', fontSize: '14px', marginBottom: '1rem' }}>
-            Nenhum serviço adicionado ainda. Escolha um tipo acima ou use os atalhos rápidos para incluir voos, hospedagem e passeios.
+            Nenhum serviço adicionado ainda. Escolha um tipo acima ou use os atalhos rápidos para incluir voos, alojamento e passeios.
           </p>
           {!readOnly && (
             <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -203,7 +203,7 @@ export const PackageServicesEditor: React.FC<PackageServicesEditorProps> = ({
                 className="btn btn-secondary"
                 onClick={() => handleAddService('accommodation')}
               >
-                🏨 Adicionar Hospedagem
+                🏨 Adicionar Alojamento
               </button>
               <button
                 type="button"
@@ -380,7 +380,7 @@ export const PackageServicesEditor: React.FC<PackageServicesEditorProps> = ({
                             : item.type === 'transfer'
                             ? 'Ex: Aeroporto → Hotel (Privativo)'
                             : item.type === 'insurance'
-                            ? 'Ex: Seguro-viagem Internacional (Mawdy / IATI)'
+                            ? 'Ex: Seguro de viagem Internacional (Mawdy / IATI)'
                             : item.type === 'taxes'
                             ? 'Ex: Taxa turística municipal de Paris'
                             : 'Ex: Passeio de barco / Ingresso museu'
@@ -443,7 +443,7 @@ export const PackageServicesEditor: React.FC<PackageServicesEditorProps> = ({
                         </label>
                         <select
                           className="form-select"
-                          value={item.mealPlan || 'Café da manhã (BB)'}
+                          value={item.mealPlan || 'Pequeno-almoço (BB)'}
                           disabled={readOnly}
                           onChange={(e) => handleUpdateService(idx, { mealPlan: e.target.value })}
                         >

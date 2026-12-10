@@ -107,7 +107,7 @@ export const QuoteDetailPage: React.FC = () => {
 
     if (
       !window.confirm(
-        `Deseja arquivar a cotação ${quote.reference}? Ela deixará de ser exibida nas listas normais e operacionais, mas todo o histórico financeiro e seus dados serão preservados.`
+        `Pretende arquivar a cotação ${quote.reference}? Ela deixará de ser exibida nas listas normais e operacionais, mas todo o histórico financeiro e os seus dados serão preservados.`
       )
     ) {
       return;
@@ -150,7 +150,7 @@ export const QuoteDetailPage: React.FC = () => {
     if (quote.archived_at) {
       setFeedback({
         type: 'info',
-        message: 'Esta cotação está arquivada para preservar o histórico e não permite exclusão física.',
+        message: 'Esta cotação está arquivada para preservar o histórico e não permite eliminação física.',
       });
       return;
     }
@@ -158,25 +158,25 @@ export const QuoteDetailPage: React.FC = () => {
       if (financialOp?.status === 'cancelled') {
         setFeedback({
           type: 'info',
-          message: `A cotação ${quote.reference} possui histórico financeiro cancelado e não pode ser excluída fisicamente. Utilize a opção de arquivamento.`,
+          message: `A cotação ${quote.reference} possui histórico financeiro cancelado e não pode ser eliminada fisicamente. Utilize a opção de arquivamento.`,
         });
       } else {
         setFeedback({
           type: 'info',
-          message: `A cotação ${quote.reference} possui operação financeira ativa vinculada e não pode ser excluída para preservar o histórico financeiro.`,
+          message: `A cotação ${quote.reference} possui operação financeira ativa vinculada e não pode ser eliminada para preservar o histórico financeiro.`,
         });
       }
       return;
     }
-    if (!window.confirm(`Deseja excluir a cotação ${quote.reference}?`)) return;
+    if (!window.confirm(`Pretende eliminar a cotação ${quote.reference}?`)) return;
 
     try {
       await quotationsService.deleteQuotation(quote.id);
       navigate('/cotacoes', {
-        state: { message: `Cotação ${quote.reference} excluída com sucesso.` },
+        state: { message: `Cotação ${quote.reference} eliminada com sucesso.` },
       });
     } catch (err: any) {
-      setFeedback({ type: 'error', message: `Erro ao excluir: ${err.message}` });
+      setFeedback({ type: 'error', message: `Erro ao eliminar: ${err.message}` });
     }
   };
 
@@ -205,7 +205,7 @@ export const QuoteDetailPage: React.FC = () => {
   if (loading) {
     return (
       <div className="card" style={{ textAlign: 'center', padding: '3rem' }}>
-        <p style={{ color: 'var(--text-muted)' }}>Carregando detalhes da cotação...</p>
+        <p style={{ color: 'var(--text-muted)' }}>A carregar detalhes da cotação...</p>
       </div>
     );
   }
@@ -214,7 +214,7 @@ export const QuoteDetailPage: React.FC = () => {
     return (
       <div className="placeholder-view">
         <h3>Cotação não encontrada</h3>
-        <p>A cotação solicitada não existe ou foi excluída.</p>
+        <p>A cotação solicitada não existe ou foi eliminada.</p>
         <Link to="/cotacoes" className="btn btn-primary">
           Voltar para Cotações
         </Link>
@@ -310,7 +310,7 @@ export const QuoteDetailPage: React.FC = () => {
             className="btn btn-secondary"
             onClick={handleDuplicate}
             disabled={duplicating}
-            title="Duplicar esta cotação gerando um novo número com todos os itens"
+            title="Duplicar esta cotação a gerar um novo número com todos os itens"
           >
             {duplicating ? 'Duplicando...' : 'Duplicar Cotação'}
           </button>
@@ -345,10 +345,10 @@ export const QuoteDetailPage: React.FC = () => {
                     type="button"
                     className="btn btn-danger-outline"
                     onClick={handleDelete}
-                    title="Esta cotação possui operação financeira ativa vinculada e não pode ser excluída para preservar o histórico financeiro."
+                    title="Esta cotação possui operação financeira ativa vinculada e não pode ser eliminada para preservar o histórico financeiro."
                     style={{ opacity: 0.6, cursor: 'not-allowed' }}
                   >
-                    Excluir
+                    Eliminar
                   </button>
                 )
               ) : (
@@ -366,9 +366,9 @@ export const QuoteDetailPage: React.FC = () => {
                     type="button"
                     className="btn btn-danger-outline"
                     onClick={handleDelete}
-                    title="Excluir cotação"
+                    title="Eliminar cotação"
                   >
-                    Excluir
+                    Eliminar
                   </button>
                 </>
               )}
@@ -408,7 +408,7 @@ export const QuoteDetailPage: React.FC = () => {
             </div>
             <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-secondary)' }}>
               Esta cotação foi arquivada em {new Date(quote.archived_at).toLocaleString('pt-BR')}.
-              Ela não é exibida nas listas normais e operacionais. Seu histórico, proposta e operação financeira associados permanecem 100% preservados.
+              Ela não é exibida nas listas normais e operacionais. O seu histórico, proposta e operação financeira associados permanecem 100% preservados.
             </p>
           </div>
           <button
@@ -515,7 +515,7 @@ export const QuoteDetailPage: React.FC = () => {
           title="Serviços e Itinerário da Cotação"
           services={services}
           currency={quote.currency}
-          emptyMessage="Nenhum serviço cadastrado nesta cotação."
+          emptyMessage="Nenhum serviço registado nesta cotação."
         />
       </div>
 
@@ -556,7 +556,7 @@ export const QuoteDetailPage: React.FC = () => {
             )}
             {localTaxNotes && (
               <div className="detail-row">
-                <span className="detail-label">Taxa Local na Hospedagem:</span>
+                <span className="detail-label">Taxa Local no alojamento:</span>
                 <span className="detail-value">{localTaxNotes}</span>
               </div>
             )}

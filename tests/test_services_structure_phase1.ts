@@ -201,7 +201,7 @@ runTest('6. Transporte com horários estruturados + notes não perde notas adici
 });
 
 // 7. Hospedagem única
-runTest('7. Hospedagem única cria ServiceItem accommodation e mapeia destino para nível superior', () => {
+runTest('7. Alojamento única cria ServiceItem accommodation e mapeia destino para nível superior', () => {
   const legacy: PackageData = {
     lodging: [
       {
@@ -244,13 +244,13 @@ runTest('7. Hospedagem única cria ServiceItem accommodation e mapeia destino pa
 });
 
 // 8. Múltiplas hospedagens
-runTest('8. Múltiplas hospedagens geram múltiplos ServiceItems accommodation sem consolidar', () => {
+runTest('8. Múltiplos alojamentos geram múltiplos ServiceItems accommodation sem consolidar', () => {
   const legacy: PackageData = {
     lodging: [
       {
         id: 'hotel-1',
         name: 'Hotel Colmar Centre',
-        mealPlan: 'Café da manhã (BB)',
+        mealPlan: 'Pequeno-almoço (BB)',
         destination: 'Colmar',
       },
       {
@@ -353,7 +353,7 @@ runTest('10. Componente com menção a Seguro é classificado como insurance', (
         {
           id: 'srv_ins',
           category: 'services',
-          description: 'Seguro-viagem',
+          description: 'Seguro de viagem',
           notes: 'Mawdy',
           amount: 15,
           currency: 'EUR',
@@ -366,7 +366,7 @@ runTest('10. Componente com menção a Seguro é classificado como insurance', (
   assert.strictEqual(normalized.services.length, 1);
   const s = normalized.services[0];
   assert.strictEqual(s.type, 'insurance');
-  assert.strictEqual(s.description, 'Seguro-viagem');
+  assert.strictEqual(s.description, 'Seguro de viagem');
   assert.strictEqual(s.notes, 'Mawdy');
   assert.strictEqual(s.amount, 15);
   assert.strictEqual(s.quantity, 2);
@@ -387,7 +387,7 @@ runTest('11. Componente com menção a Transfer / Traslado é classificado como 
         {
           id: 'srv_tr1',
           category: 'services',
-          description: 'Transfere ida/volta',
+          description: 'Transfere ida e volta',
           amount: 360,
           currency: 'EUR',
           quantity: 1,
@@ -470,7 +470,7 @@ runTest('13. Componente da categoria other é convertido para ServiceType other'
 
 // 14. additionalInfo com texto livre
 runTest('14. additionalInfo com texto livre é preservado integralmente sem virar custo estruturado', () => {
-  const rawText = 'Tx.local: 0€\nTraslado Ida/Volta:\t145€\nAluguel de Carro: 48€';
+  const rawText = 'Tx.local: 0€\nTraslado Ida e volta:\t145€\nAluguel de Carro: 48€';
   const legacy: PackageData = {
     additionalInfo: rawText,
     financials: {
@@ -596,7 +596,7 @@ runTest('19. Categorias desconhecidas mapeiam de forma segura para other', () =>
 });
 
 // 20. Dados incompletos
-runTest('20. Registro vazio ou dados incompletos não disparam erro', () => {
+runTest('20. Registo vazio ou dados incompletos não disparam erro', () => {
   const normalized = normalizeLegacyToNewStructure({} as PackageData);
   assert.strictEqual(Array.isArray(normalized.services), true);
   assert.strictEqual(normalized.services.length, 0);
@@ -685,7 +685,7 @@ runTest('24. Nenhum dado de transporte, hotel ou componentes é descartado', () 
         {
           id: 'cost_tr',
           category: 'services',
-          description: 'Transfere ida/volta',
+          description: 'Transfere ida e volta',
           amount: 360,
           quantity: 1,
           currency: 'EUR',
@@ -729,7 +729,7 @@ runTest('24. Nenhum dado de transporte, hotel ou componentes é descartado', () 
   assert.strictEqual(hotel.quantity, 2);
 
   const transfer = normalized.services.find((s) => s.type === 'transfer')!;
-  assert.strictEqual(transfer.description, 'Transfere ida/volta');
+  assert.strictEqual(transfer.description, 'Transfere ida e volta');
   assert.strictEqual(transfer.amount, 360);
 });
 
