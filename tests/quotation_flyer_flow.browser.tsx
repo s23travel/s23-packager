@@ -47,7 +47,7 @@ const quote: Quotation = {
     balanceDueDate: '2027-03-20',
     notIncluded: ['Taxa local de 34€ paga no hotel', 'Bagagem despachada'],
     paymentConditions: 'fornecedor secreto cobra 10x',
-    localTaxNotes: 'Taxa local interna 34€',
+    localTaxNotes: '3,30€ por pessoa/noite',
     extraServicesNotes: 'Nota interna de extras',
     customNotes: 'Observação interna do consultor',
     financials: {
@@ -175,9 +175,10 @@ async function run() {
     assert(summary.includes('easyJet') && summary.includes('OPO — ORY'), 'O transporte sumiu do resumo');
     assert(summary.includes('Ibis Paris Alésia Montparnasse 14ème') && summary.includes('3 noites'), 'O alojamento sumiu do resumo');
     assert(summary.includes('Não incluído') && summary.includes('Taxa local de 34€ paga no hotel'), 'Os não incluídos sumiram do resumo');
+    assert(summary.includes('Taxa local: 3,30€ por pessoa/noite'), 'A taxa local não entrou no resumo');
     assert(summary.includes('€ 700,00'), 'O total sumiu do resumo');
     assert(summary.includes('€ 250,00') && summary.includes('20/03'), 'O sinal/restante sumiu do resumo');
-    assert(!/fornecedor secreto|Taxa local interna|Nota interna|Observação interna|10x/.test(summary), 'Dados internos entraram no resumo');
+    assert(!/fornecedor secreto|Nota interna|Observação interna|10x/.test(summary), 'Dados internos entraram no resumo');
 
     // 3. IA recebe só destino e indicação, nunca o cliente.
     await fillTextarea('Indicação para a imagem', 'Cafés e boulevards na primavera');

@@ -4,7 +4,15 @@
 // Nunca expõe dados internos (custo, lucro, margem, fornecedor, markup, IDs).
 
 import { Currency, Quotation, QuotationData, ServiceItem } from '../types';
-import { isLegacyPackageData, normalizeLegacyToNewStructure } from './legacyAdapterService';
+import {
+  calculateNightsBetweenDates,
+  isLegacyPackageData,
+  isTransportService,
+  normalizeLegacyToNewStructure,
+  resolveTransportDirection,
+} from './legacyAdapterService';
+import { validDate } from './flyerCommercialModel';
+import { resolvePublicLocalTaxLine } from './quotationFlyerFields';
 
 /**
  * Converte data de formato ISO (YYYY-MM-DD) para formato comercial DD/MM/YYYY
@@ -228,16 +236,6 @@ export function getPackageCommercialTitle(d?: QuotationData): string {
   return getWhatsAppTitle(mockQuotation as Quotation);
 }
 
-function calculateNightsBetweenDates(startDate?: string, endDate?: string): number | undefined {
-  if (!startDate || !endDate) return undefined;
-  const s = new Date(startDate);
-  const e = new Date(endDate);
-  if (isNaN(s.getTime()) || isNaN(e.getTime())) return undefined;
-  const diffTime = e.getTime() - s.getTime();
-  const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
-  return diffDays > 0 ? diffDays : undefined;
-}
-
 /**
  * Gera a mensagem comercial completa para envio no WhatsApp
  * baseando-se única e exclusivamente nos dados da cotação.
@@ -296,77 +294,74 @@ export function generateWhatsAppMessage(quotation: Quotation): string {
 
   inclusions.push(`✈️ O que está incluído para ${passengersText}:`);
 
-  // Transporte de Ida (outbound_transport)
-  const outbounds = isLegacy && !hasLegacyOutbound
+  // Transportes (ida / regresso / trechos intermédios) na ordem dos serviços
+  const transports = isLegacy && !hasLegacyOutbound && !hasLegacyInbound
     ? []
-    : services.filter((s) => s.type === 'outbound_transport');
-  for (const outbound of outbounds) {
-    if (outbound.description?.trim()) {
-      let obDesc = outbound.description.trim();
-      if (outbound.carrier?.trim() && !obDesc.toLowerCase().includes(outbound.carrier.toLowerCase().trim())) {
-        obDesc = `${outbound.carrier.trim()} ${obDesc}`;
-      }
+    : services.filter((s) => isTransportService(s));
+  for (const transport of transports) {
+    const direction = resolveTransportDirection(transport);
+    if (isLegacy) {
+      if (direction === 'outbound' && !hasLegacyOutbound) continue;
+      if (direction === 'inbound' && !hasLegacyInbound) continue;
+    }
 
-      // Informação de bagagem presente nas notas/observação
-      if (outbound.notes?.trim()) {
-        obDesc += ` - ${outbound.notes.trim()}`;
+    const origin = transport.origin?.trim() || '';
+    const destination = transport.destination?.trim() || '';
+    const structuredRoute = origin && destination ? `${origin} → ${destination}` : '';
+    const description = transport.description?.trim() || '';
+    let routeText = structuredRoute || description;
+    if (structuredRoute && description) {
+      const lowerDescription = description.toLowerCase();
+      const mentionsRoute =
+        lowerDescription.includes(origin.toLowerCase()) && lowerDescription.includes(destination.toLowerCase());
+      const hasFlightCode = /(?:^|[^A-Za-z0-9])(?:[A-Z]{2}\s?-?\s?\d{2,4}|\([A-Z]{3}\))(?:$|[^A-Za-z0-9])/.test(description);
+      if (mentionsRoute) {
+        // A descrição original traz rota e detalhes (ex.: número do voo); preserva-a.
+        routeText = description;
+      } else if (hasFlightCode) {
+        routeText = `${structuredRoute} · ${description}`;
       }
+    }
+    if (!routeText) continue;
 
-      if (startDate) {
-        inclusions.push(`🛫 ${startDate} – ${obDesc}`);
-      } else {
-        inclusions.push(`🛫 ${obDesc}`);
-      }
+    let transportDesc = routeText;
+    if (
+      transport.carrier?.trim() &&
+      !transportDesc.toLowerCase().includes(transport.carrier.toLowerCase().trim())
+    ) {
+      transportDesc = `${transport.carrier.trim()} ${transportDesc}`;
+    }
 
-      // Horários de ida (omitido se não informado)
-      const depTime = outbound.departureTime?.trim();
-      const arrTime = outbound.arrivalTime?.trim();
-      if (depTime && arrTime) {
-        inclusions.push(`⏰ Partida: ${depTime} → ${arrTime}`);
-      } else if (depTime) {
-        inclusions.push(`⏰ Partida: ${depTime}`);
-      } else if (arrTime) {
-        inclusions.push(`⏰ Chegada: ${arrTime}`);
-      }
+    // Informação de bagagem presente nas notas/observação
+    if (transport.notes?.trim()) {
+      transportDesc += ` - ${transport.notes.trim()}`;
+    }
+
+    const ownDate = formatDateCommercial(transport.departureDate);
+    const fallbackDate = direction === 'inbound' ? endDate : startDate;
+    const transportDate = ownDate || fallbackDate;
+    const emoji =
+      direction === 'inbound' ? '🛬' : direction === 'intermediate' ? '✈️' : '🛫';
+
+    if (transportDate) {
+      inclusions.push(`${emoji} ${transportDate} – ${transportDesc}`);
+    } else {
+      inclusions.push(`${emoji} ${transportDesc}`);
+    }
+
+    // Horários do trecho (omitido se não informado)
+    const depTime = transport.departureTime?.trim();
+    const arrTime = transport.arrivalTime?.trim();
+    if (depTime && arrTime) {
+      inclusions.push(`⏰ Partida: ${depTime} → ${arrTime}`);
+    } else if (depTime) {
+      inclusions.push(`⏰ Partida: ${depTime}`);
+    } else if (arrTime) {
+      inclusions.push(`⏰ Chegada: ${arrTime}`);
     }
   }
 
-  // Transporte de Volta (inbound_transport)
-  const inbounds = isLegacy && !hasLegacyInbound
-    ? []
-    : services.filter((s) => s.type === 'inbound_transport');
-  for (const inbound of inbounds) {
-    if (inbound.description?.trim()) {
-      let ibDesc = inbound.description.trim();
-      if (inbound.carrier?.trim() && !ibDesc.toLowerCase().includes(inbound.carrier.toLowerCase().trim())) {
-        ibDesc = `${inbound.carrier.trim()} ${ibDesc}`;
-      }
-
-      // Informação de bagagem presente nas notas/observação
-      if (inbound.notes?.trim()) {
-        ibDesc += ` - ${inbound.notes.trim()}`;
-      }
-
-      if (endDate) {
-        inclusions.push(`🛬 ${endDate} – ${ibDesc}`);
-      } else {
-        inclusions.push(`🛬 ${ibDesc}`);
-      }
-
-      // Horários de volta (omitido se não informado)
-      const depTime = inbound.departureTime?.trim();
-      const arrTime = inbound.arrivalTime?.trim();
-      if (depTime && arrTime) {
-        inclusions.push(`⏰ Partida: ${depTime} → ${arrTime}`);
-      } else if (depTime) {
-        inclusions.push(`⏰ Partida: ${depTime}`);
-      } else if (arrTime) {
-        inclusions.push(`⏰ Chegada: ${arrTime}`);
-      }
-    }
-  }
-
-  // Hospedagem (accommodation) - Suporta múltiplas hospedagens
+  // Hospedagem (accommodation) - Suporta múltiplas hospedagens com datas próprias
   const accommodations = isLegacy && !hasLegacyLodging
     ? []
     : services.filter((s) => s.type === 'accommodation');
@@ -374,27 +369,44 @@ export function generateWhatsAppMessage(quotation: Quotation): string {
     if (h.description?.trim()) {
       const parsedNotesNights = h.notes?.match(/(\d+)\s*noites?/i);
       const nightsFromNotes = parsedNotesNights ? parseInt(parsedNotesNights[1], 10) : undefined;
-      const nights =
+      const fallbackNights =
         d.dates?.durationNights ||
         (d.dates?.durationDays && d.dates.durationDays > 1 ? d.dates.durationDays - 1 : d.dates?.durationDays) ||
         calculateNightsBetweenDates(d.dates?.startDate, d.dates?.endDate) ||
         nightsFromNotes ||
         (h.quantity && h.quantity > 1 ? h.quantity : undefined);
-      const mealPlan = h.mealPlan?.trim();
 
-      let hotelLine = '🏨 ';
-      if (startDate && nights && mealPlan) {
-        hotelLine += `${startDate} – ${nights} noites em ${h.description.trim()}, com ${mealPlan}.`;
-      } else if (nights && mealPlan) {
-        hotelLine += `${nights} noites em ${h.description.trim()}, com ${mealPlan}.`;
+      const validCheckIn = validDate(h.checkIn) ? h.checkIn : undefined;
+      const validCheckOut = validDate(h.checkOut) ? h.checkOut : undefined;
+      const hasValidRange = Boolean(validCheckIn && validCheckOut && validCheckOut > validCheckIn);
+      const checkIn = validCheckIn ? formatDateCommercial(validCheckIn) : '';
+      const checkOut = validCheckOut ? formatDateCommercial(validCheckOut) : '';
+      const ownNights = hasValidRange
+        ? calculateNightsBetweenDates(validCheckIn, validCheckOut)
+        : undefined;
+      const nights = hasValidRange ? ownNights : fallbackNights;
+      const stayPrefix =
+        hasValidRange
+          ? `${checkIn} a ${checkOut}`
+          : checkIn
+          ? checkIn
+          : checkOut
+          ? `Check-out ${checkOut}`
+          : startDate;
+      const mealPlan = h.mealPlan?.trim();
+      const hotelName = h.description.trim();
+
+      let details: string;
+      if (nights && mealPlan) {
+        details = `${nights} noites em ${hotelName}, com ${mealPlan}.`;
       } else if (nights) {
-        hotelLine += `${nights} noites em ${h.description.trim()}.`;
+        details = `${nights} noites em ${hotelName}.`;
       } else if (mealPlan) {
-        hotelLine += `Alojamento em ${h.description.trim()}, com ${mealPlan}.`;
+        details = `Alojamento em ${hotelName}, com ${mealPlan}.`;
       } else {
-        hotelLine += `Alojamento em ${h.description.trim()}.`;
+        details = `Alojamento em ${hotelName}.`;
       }
-      inclusions.push(hotelLine);
+      inclusions.push(`🏨 ${stayPrefix ? `${stayPrefix} – ${details}` : details}`);
     }
   }
 
@@ -472,9 +484,10 @@ export function generateWhatsAppMessage(quotation: Quotation): string {
     sections.push(customNotes.trim());
   }
 
-  // 7. Taxa Local (se aplicável)
-  if (localTaxNotes?.trim()) {
-    sections.push(`Taxa local a pagar diretamente no alojamento: ${localTaxNotes.trim()}`);
+  // 7. Taxa Local (se aplicável) — mesma política pública e limite da lâmina.
+  const publicTaxLine = resolvePublicLocalTaxLine(localTaxNotes);
+  if (publicTaxLine.line) {
+    sections.push(publicTaxLine.line);
   }
 
   // 8. Serviços Extras / Opcionais (se aplicável)

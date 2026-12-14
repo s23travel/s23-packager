@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createQuotationFlyer } from '../src/services/quotationFlyerService';
 import { createPackageFlyer } from '../src/services/packageFlyerService';
+import { formatProposalDate, resolveProposalDate } from '../src/services/quotationFlyerFields';
 import type { Quotation, ServiceItem } from '../src/types';
 
 console.log('=== TESTES: MODELO DA LÂMINA DE COTAÇÃO ===\n');
@@ -61,7 +62,7 @@ const quote: Quotation = {
     balanceDueDate: '2027-03-20',
     notIncluded: ['Taxa local de 34€ paga no hotel', 'Bagagem despachada'],
     paymentConditions: 'fornecedor secreto cobra 10x',
-    localTaxNotes: 'Taxa local interna 34€',
+    localTaxNotes: '3,30€ por pessoa/noite',
     extraServicesNotes: 'Nota interna de extras',
     customNotes: 'Observação interna do consultor',
     financials: {
@@ -109,33 +110,41 @@ assert.equal(model.passengers.infants, 0);
 assert.equal(model.passengers.label, '2 adultos');
 console.log('✅ Título, data, datas e passageiros');
 
-assert.ok(model.transport, 'transporte deve ser derivado dos serviços');
-assert.equal(model.transport.outbound.carrier, 'easyJet');
-assert.equal(model.transport.outbound.date, '02/04/2027');
-assert.equal(model.transport.outbound.route, 'OPO — ORY', 'rota extraída do description');
-assert.equal(model.transport.outbound.departureTime, '08:10');
-assert.equal(model.transport.outbound.arrivalTime, '11:05');
-assert.equal(model.transport.outbound.fareLabel, 'Tarifa para 2 adultos');
-assert.equal(model.transport.outbound.baggage, 'Bagagem de mão incluída');
-assert.equal(model.transport.inbound.carrier, 'easyJet');
-assert.equal(model.transport.inbound.date, '05/04/2027');
-assert.equal(model.transport.inbound.route, 'ORY — OPO');
-assert.equal(model.transport.inbound.departureTime, '18:40');
-assert.equal(model.transport.inbound.arrivalTime, '19:45');
+assert.ok(Array.isArray(model.transport) && model.transport.length === 2, 'transporte deve ser derivado dos serviços');
+const outboundLeg = model.transport[0];
+const inboundLeg = model.transport[1];
+assert.equal(outboundLeg.direction, 'outbound');
+assert.equal(outboundLeg.carrier, 'easyJet');
+assert.equal(outboundLeg.date, '02/04/2027');
+assert.equal(outboundLeg.route, 'OPO — ORY', 'rota extraída do description');
+assert.equal(outboundLeg.departureTime, '08:10');
+assert.equal(outboundLeg.arrivalTime, '11:05');
+assert.equal(outboundLeg.fareLabel, 'Tarifa para 2 adultos');
+assert.equal(outboundLeg.baggage, 'Bagagem de mão incluída');
+assert.equal(inboundLeg.direction, 'inbound');
+assert.equal(inboundLeg.carrier, 'easyJet');
+assert.equal(inboundLeg.date, '05/04/2027');
+assert.equal(inboundLeg.route, 'ORY — OPO');
+assert.equal(inboundLeg.departureTime, '18:40');
+assert.equal(inboundLeg.arrivalTime, '19:45');
 console.log('✅ Transporte (companhia, rotas, datas, horários, tarifa e bagagem)');
 
-assert.ok(model.lodging, 'alojamento deve ser derivada do serviço');
-assert.equal(model.lodging.name, 'Ibis Paris Alésia Montparnasse 14ème');
-assert.equal(model.lodging.dateRange, '02 ABR — 05 ABR 2027');
-assert.equal(model.lodging.nights, '3 noites');
-assert.equal(model.lodging.mealPlan, 'pequeno-almoço');
-console.log('✅ Hospedagem (hotel, período, noites e regime)');
+assert.ok(Array.isArray(model.lodging) && model.lodging.length === 1, 'alojamento deve ser derivado do serviço');
+assert.equal(model.lodging[0].name, 'Ibis Paris Alésia Montparnasse 14ème');
+assert.equal(model.lodging[0].dateRange, '02 ABR — 05 ABR 2027');
+assert.equal(model.lodging[0].nights, '3 noites');
+assert.equal(model.lodging[0].mealPlan, 'pequeno-almoço');
+console.log('✅ Alojamento (hotel, período, noites e regime)');
 
 assert.deepEqual(model.included, [
   { kind: 'air', label: 'Aéreo' },
   { kind: 'accommodation', label: 'Alojamento com pequeno-almoço' },
 ]);
-assert.deepEqual(model.notIncluded, ['Taxa local de 34€ paga no hotel', 'Bagagem despachada']);
+assert.deepEqual(model.notIncluded, [
+  'Taxa local de 34€ paga no hotel',
+  'Bagagem despachada',
+  'Taxa local: 3,30€ por pessoa/noite',
+], 'taxa local entra como linha automática sem duplicar o prefixo');
 console.log('✅ Incluídos e não incluídos');
 
 assert.deepEqual(model.price.total, { amount: 700, currency: 'EUR', formatted: '€ 700,00' });
@@ -149,9 +158,23 @@ const serialized = JSON.stringify(model);
 for (const key of ['reference', 'paymentConditions', 'localTaxNotes', 'extraServicesNotes', 'customNotes', 'validUntil']) {
   assert.equal(key in model, false, `o modelo não deve expor ${key}`);
 }
-for (const leaked of ['fornecedor secreto', 'Taxa local interna', 'Nota interna', 'Observação interna', 'COT-2026-059']) {
+for (const leaked of ['fornecedor secreto', 'Nota interna', 'Observação interna', 'COT-2026-059']) {
   assert.equal(serialized.includes(leaked), false, `o modelo não deve conter "${leaked}"`);
 }
+const privateTaxQuote = createQuotationFlyer({
+  ...quote,
+  data: { ...quote.data, notIncluded: [], localTaxNotes: 'Taxa local para fornecedor secreto' },
+});
+assert.ok(privateTaxQuote.model, 'texto interno na taxa local não bloqueia a peça');
+assert.deepEqual(privateTaxQuote.model?.notIncluded, [], 'taxa local com termos internos é omitida');
+assert.ok(privateTaxQuote.warnings.some(warning => /Taxa local omitida/i.test(warning)));
+assert.equal(privateTaxQuote.model && JSON.stringify(privateTaxQuote.model).includes('fornecedor secreto'), false);
+const longTaxQuote = createQuotationFlyer({
+  ...quote,
+  data: { ...quote.data, notIncluded: [], localTaxNotes: 'x'.repeat(120) },
+});
+assert.equal(longTaxQuote.model?.notIncluded[0]?.length, 100, 'linha da taxa local respeita o limite do renderer');
+assert.ok(longTaxQuote.warnings.some(warning => /Taxa local reduzida/i.test(warning)));
 console.log('✅ Sem dados internos, referência ou validade');
 
 // 3. Default da data quando o formulário não informa
@@ -159,9 +182,14 @@ const defaultDate = createQuotationFlyer({
   ...quote,
   data: { ...quote.data, proposalDate: undefined },
 });
-assert.equal(defaultDate.model?.proposalDate, '11/11/2026', 'cai na data de created_at');
-const fallbackDate = createQuotationFlyer({ ...quote, created_at: '2026-10-01T10:00:00Z', data: { ...quote.data, proposalDate: undefined } });
-assert.equal(fallbackDate.model?.proposalDate, '01/10/2026');
+assert.equal(defaultDate.model?.proposalDate, '11/11/2026', 'cai em updated_at/created_at');
+const fallbackDate = createQuotationFlyer({
+  ...quote,
+  created_at: '2026-10-01T10:00:00Z',
+  updated_at: '',
+  data: { ...quote.data, proposalDate: undefined },
+});
+assert.equal(fallbackDate.model?.proposalDate, '01/10/2026', 'sem updated_at cai na data de created_at');
 console.log('✅ Fallback da data da cotação');
 
 // 4. Erros bloqueantes
@@ -214,6 +242,7 @@ const minimal = createQuotationFlyer({
     depositAmount: undefined,
     balanceDueDate: undefined,
     notIncluded: [],
+    localTaxNotes: undefined,
     services: [],
     lodging: undefined,
   },
@@ -275,13 +304,16 @@ const notIncluded = createQuotationFlyer({
 assert.deepEqual(notIncluded.model?.notIncluded, [
   'Taxa local de 34€ paga no hotel',
   'Bagagem despachada',
+  'Taxa local: 3,30€ por pessoa/noite',
 ]);
 assert.ok(notIncluded.warnings.some(warning => /termos internos/i.test(warning)));
 const manyLines = createQuotationFlyer({
   ...quote,
   data: { ...quote.data, notIncluded: ['Taxa local', 'Bagagem', 'Refeições', 'Quarta linha'] },
 });
-assert.deepEqual(manyLines.model?.notIncluded, ['Taxa local', 'Bagagem', 'Refeições'], 'no máximo 3 linhas');
+assert.deepEqual(manyLines.model?.notIncluded, [
+  'Taxa local', 'Bagagem', 'Refeições', 'Taxa local: 3,30€ por pessoa/noite',
+], 'no máximo 3 linhas manuais + linha automática da taxa local');
 console.log('✅ Não incluídos normalizados e sem termos internos');
 
 // 8. Passageiros: adultos, crianças e bebés no rótulo; pagantes na tarifa
@@ -290,7 +322,7 @@ const family = createQuotationFlyer({
   data: { ...quote.data, passengers: { adults: 2, children: 1, infants: 1 } },
 });
 assert.equal(family.model?.passengers.label, '2 adultos · 1 criança · 1 bebê');
-assert.equal(family.model?.transport?.outbound.fareLabel, 'Tarifa para 3 pagantes');
+assert.equal(family.model?.transport?.[0].fareLabel, 'Tarifa para 3 pagantes');
 assert.deepEqual(family.model?.price.perPerson, { amount: 233.33, currency: 'EUR', formatted: '€ 233,33' });
 console.log('✅ Passageiros e tarifa por pagantes');
 
@@ -306,8 +338,8 @@ const noCodes = createQuotationFlyer({
     ],
   },
 });
-assert.equal(noCodes.model?.transport?.outbound.route, 'Porto — Paris');
-assert.equal(noCodes.model?.transport?.inbound.route, 'Paris — Porto');
+assert.equal(noCodes.model?.transport?.[0].route, 'Porto — Paris');
+assert.equal(noCodes.model?.transport?.[1].route, 'Paris — Porto');
 console.log('✅ Fallback das rotas');
 
 // 10. Legado sem `services`: normalização da estrutura antiga
@@ -322,9 +354,9 @@ const legacy = createQuotationFlyer({
   },
 });
 assert.ok(legacy.model, `legado deve gerar modelo: ${legacy.errors.join(' | ')}`);
-assert.equal(legacy.model?.transport?.outbound.carrier, 'easyJet');
-assert.equal(legacy.model?.transport?.outbound.route, 'OPO — ORY');
-assert.equal(legacy.model?.lodging?.name, 'Ibis Paris');
+assert.equal(legacy.model?.transport?.[0].carrier, 'easyJet');
+assert.equal(legacy.model?.transport?.[0].route, 'OPO — ORY');
+assert.equal(legacy.model?.lodging?.[0].name, 'Ibis Paris');
 console.log('✅ Estrutura legada');
 
 // 11. Paridade do modelo de pacote após a extração dos helpers
@@ -352,11 +384,13 @@ const pkgResult = createPackageFlyer(pkg);
 assert.equal(pkgResult.errors.length, 0);
 assert.deepEqual(pkgResult.model, {
   version: 1,
+  updatedDate: formatProposalDate(resolveProposalDate(undefined, undefined)),
   origin: 'Porto',
   destination: 'Açores',
   period: '12 a 19 de abril de 2027',
   price: { amount: 748, currency: 'BRL', formatted: 'R$ 748,00' },
   items: [{ kind: 'accommodation', label: 'Alojamento com pequeno-almoço' }],
+  notIncluded: [],
   paymentConditions: '30% de entrada e saldo antes da viagem',
 });
 const pkgLegacy = createPackageFlyer({
@@ -377,7 +411,7 @@ const pkgLegacy = createPackageFlyer({
 });
 assert.ok(pkgLegacy.model);
 assert.deepEqual(pkgLegacy.model?.items, [
-  { kind: 'air', label: 'Aéreo' },
+  { kind: 'air', label: 'Aéreo Lisboa→Paris' },
   { kind: 'accommodation', label: 'Alojamento com pequeno-almoço' },
   { kind: 'additional', label: 'Passeio de barco' },
 ]);
@@ -394,7 +428,7 @@ const withoutMealPlan = createQuotationFlyer({
     ),
   },
 });
-assert.equal(withoutMealPlan.model?.lodging?.mealPlan, 'pequeno-almoço', 'regime em falta usa o default do editor');
+assert.equal(withoutMealPlan.model?.lodging?.[0].mealPlan, 'pequeno-almoço', 'regime em falta usa o default do editor');
 assert.ok(
   withoutMealPlan.model?.included.some(item => item.label === 'Alojamento com pequeno-almoço'),
   'a lista de incluídos acompanha o default do regime'
@@ -424,7 +458,7 @@ for (const [registered, label, cardMealPlan] of established) {
     { kind: 'air', label: 'Aéreo' },
     { kind: 'accommodation', label },
   ], `${registered} vira "${label}"`);
-  assert.equal(stay.model?.lodging?.mealPlan, cardMealPlan, 'cartão de alojamento sem o prefixo "Alojamento com"');
+  assert.equal(stay.model?.lodging?.[0].mealPlan, cardMealPlan, 'cartão de alojamento sem o prefixo "Alojamento com"');
 }
 console.log('✅ Regimes conhecidos na proposta de viagem e no cartão');
 
@@ -438,7 +472,7 @@ for (const registered of ['Apenas alojamento (RO)', 'Somente alojamento', 'Room 
   assert.ok(!stay.warnings.some(warning => /regime/i.test(warning)), `${registered} não deve avisar sobre o regime`);
 }
 const roomOnlyCard = createQuotationFlyer(quoteWithStay({ mealPlan: 'Apenas alojamento (RO)' }));
-assert.equal(roomOnlyCard.model?.lodging?.mealPlan, 'apenas alojamento', 'o cartão continua a mostrar apenas alojamento como linha própria');
+assert.equal(roomOnlyCard.model?.lodging?.[0].mealPlan, 'apenas alojamento', 'o cartão continua a mostrar apenas alojamento como linha própria');
 console.log('✅ Apenas alojamento na proposta de viagem');
 
 // Refeições vencem a palavra alojamento: o regime composto nomeia a refeição, sem aviso.
@@ -471,7 +505,7 @@ assert.deepEqual(pricedCode.model?.included, [
 ], 'preço entre parênteses não pode ser publicado');
 assert.ok(pricedCode.warnings.some(warning => /regime do alojamento/i.test(warning)));
 assert.ok(!JSON.stringify(pricedCode.model).includes('300'), 'o preço do regime não vaza para o modelo');
-assert.equal(pricedCode.model?.lodging?.mealPlan, undefined, 'o cartão não afirma um regime com preço');
+assert.equal(pricedCode.model?.lodging?.[0].mealPlan, undefined, 'o cartão não afirma um regime com preço');
 
 const contactMeal = createQuotationFlyer(quoteWithStay({ mealPlan: 'Pequeno-almoço +351 960 153 290' }));
 assert.deepEqual(contactMeal.model?.included, [
@@ -544,7 +578,7 @@ const legacyWithoutMealPlan = createQuotationFlyer({
   },
 });
 assert.ok(legacyWithoutMealPlan.model, `legado sem regime deve gerar modelo: ${legacyWithoutMealPlan.errors.join(' | ')}`);
-assert.equal(legacyWithoutMealPlan.model?.lodging?.mealPlan, 'pequeno-almoço', 'cartão de alojamento mantém o default do editor');
+assert.equal(legacyWithoutMealPlan.model?.lodging?.[0].mealPlan, 'pequeno-almoço', 'cartão de alojamento mantém o default do editor');
 assert.deepEqual(legacyWithoutMealPlan.model?.included, [
   { kind: 'air', label: 'Aéreo' },
   { kind: 'accommodation', label: 'Alojamento com pequeno-almoço' },

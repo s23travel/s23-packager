@@ -103,7 +103,7 @@ runTest('1. Quotation completa com todos os dados comerciais', () => {
   assert(msg.includes('💵 Investimento total: *2.850,00€*'));
   assert(msg.includes('💳 Entrada: 30% no ato da reserva + saldo até 20 dias antes da partida'));
   assert(msg.includes('Opção com quarto vista mar'));
-  assert(msg.includes('Taxa local a pagar diretamente no alojamento: 3,30€ por pessoa/noite'));
+  assert(msg.includes('Taxa local: 3,30€ por pessoa/noite'));
   assert(msg.includes('Consulte-nos sobre serviços extra: Seguro viagem com cobertura'));
   assert(msg.includes('Até a data da contratação podem ocorrer alterações sem controle da agência.'));
 });
@@ -876,6 +876,220 @@ runTest('28. Cotação com pacote "Porto - Madrid + Warner" gera "✨ Pacote S23
   const msg = generateWhatsAppMessage(quote);
   assert(msg.startsWith('✨ Pacote S23: Porto -> Madrid + Warner'));
   assert(msg.includes('💵 Investimento total: *525,00€*'));
+});
+
+// 29. Múltiplos voos (incluindo trecho intermédio) usam data, rota e companhia por serviço
+runTest('29. Múltiplos voos com sentido, data, rota e companhia próprios são listados na ordem dos serviços', () => {
+  const quote: Quotation = {
+    id: 'quote-multi-flight',
+    reference: 'COT-2026-MF',
+    package_id: null,
+    client_name: 'Cliente Multi Voo',
+    status: 'draft',
+    currency: 'EUR',
+    exchange_rate: null,
+    exchange_rate_date: null,
+    created_at: '',
+    updated_at: '',
+    data: {
+      destination: 'Espanha',
+      dates: { startDate: '2026-07-01', endDate: '2026-07-30', durationDays: 30, durationNights: 29 },
+      services: [
+        {
+          id: 'f1',
+          type: 'outbound_transport',
+          description: 'Voo direto',
+          transportDirection: 'outbound',
+          carrier: 'TAP Air Portugal',
+          departureDate: '2026-07-10',
+          origin: 'Porto',
+          destination: 'Madrid',
+          amount: 100,
+          currency: 'EUR',
+          quantity: 1,
+        },
+        {
+          id: 'f2',
+          type: 'outbound_transport',
+          description: 'Ligação',
+          transportDirection: 'intermediate',
+          carrier: 'Iberia',
+          departureDate: '2026-07-10',
+          origin: 'Madrid',
+          destination: 'Barcelona',
+          amount: 60,
+          currency: 'EUR',
+          quantity: 1,
+        },
+        {
+          id: 'f3',
+          type: 'inbound_transport',
+          description: 'Voo de regresso',
+          transportDirection: 'inbound',
+          carrier: 'Iberia',
+          departureDate: '2026-07-20',
+          origin: 'Barcelona',
+          destination: 'Porto',
+          amount: 110,
+          currency: 'EUR',
+          quantity: 1,
+        },
+      ],
+    },
+  };
+
+  const msg = generateWhatsAppMessage(quote);
+  const lineOutbound = '🛫 10/07/2026 – TAP Air Portugal Porto → Madrid';
+  const lineIntermediate = '✈️ 10/07/2026 – Iberia Madrid → Barcelona';
+  const lineInbound = '🛬 20/07/2026 – Iberia Barcelona → Porto';
+
+  assert(msg.includes(lineOutbound));
+  assert(msg.includes(lineIntermediate));
+  assert(msg.includes(lineInbound));
+  assert(msg.indexOf(lineOutbound) < msg.indexOf(lineIntermediate));
+  assert(msg.indexOf(lineIntermediate) < msg.indexOf(lineInbound));
+  assert(!msg.includes('🛫 01/07/2026'), 'data global não deve substituir a data própria do voo');
+  assert(!msg.includes('🛬 30/07/2026'), 'data global de regresso não deve substituir data própria');
+});
+
+// 30. Múltiplos hotéis com check-in/check-out próprios e noites calculadas
+runTest('30. Múltiplos hotéis usam check-in, check-out e noites próprios por estadia', () => {
+  const quote: Quotation = {
+    id: 'quote-multi-hotel-dates',
+    reference: 'COT-2026-MH',
+    package_id: null,
+    client_name: 'Cliente Multi Hotel',
+    status: 'draft',
+    currency: 'EUR',
+    exchange_rate: null,
+    exchange_rate_date: null,
+    created_at: '',
+    updated_at: '',
+    data: {
+      destination: 'Espanha',
+      dates: { startDate: '2026-07-01', endDate: '2026-07-30', durationDays: 30, durationNights: 29 },
+      services: [
+        {
+          id: 'h1',
+          type: 'accommodation',
+          description: 'Hotel A',
+          mealPlan: 'Pequeno-almoço (BB)',
+          checkIn: '2026-07-10',
+          checkOut: '2026-07-13',
+          amount: 300,
+          currency: 'EUR',
+          quantity: 1,
+        },
+        {
+          id: 'h2',
+          type: 'accommodation',
+          description: 'Hotel B',
+          mealPlan: 'Meia-pensão (HB)',
+          checkIn: '2026-07-13',
+          checkOut: '2026-07-20',
+          amount: 700,
+          currency: 'EUR',
+          quantity: 1,
+        },
+      ],
+    },
+  };
+
+  const msg = generateWhatsAppMessage(quote);
+  const lineA = '🏨 10/07/2026 a 13/07/2026 – 3 noites em Hotel A, com Pequeno-almoço (BB).';
+  const lineB = '🏨 13/07/2026 a 20/07/2026 – 7 noites em Hotel B, com Meia-pensão (HB).';
+  assert(msg.includes(lineA));
+  assert(msg.includes(lineB));
+  assert(msg.indexOf(lineA) < msg.indexOf(lineB));
+  assert(!msg.includes('01/07/2026 – 29 noites em Hotel A'));
+});
+
+// 31. Fallback mantém datas/período globais quando os novos campos estão vazios
+runTest('31. Fallback antigo usa datas/período globais quando os campos por serviço estão vazios', () => {
+  const quote: Quotation = {
+    id: 'quote-fallback-old',
+    reference: 'COT-2026-FB',
+    package_id: null,
+    client_name: 'Cliente Fallback',
+    status: 'draft',
+    currency: 'EUR',
+    exchange_rate: null,
+    exchange_rate_date: null,
+    created_at: '',
+    updated_at: '',
+    data: {
+      destination: 'Itália',
+      dates: { startDate: '2026-05-01', endDate: '2026-05-06', durationDays: 6, durationNights: 5 },
+      services: [
+        {
+          id: 'fb-out',
+          type: 'outbound_transport',
+          description: 'Porto → Roma',
+          carrier: 'TAP',
+          amount: 100,
+          currency: 'EUR',
+          quantity: 1,
+        },
+        {
+          id: 'fb-in',
+          type: 'inbound_transport',
+          description: 'Roma → Porto',
+          carrier: 'TAP',
+          amount: 100,
+          currency: 'EUR',
+          quantity: 1,
+        },
+        {
+          id: 'fb-hotel',
+          type: 'accommodation',
+          description: 'Hotel Roma',
+          mealPlan: 'Pequeno-almoço (BB)',
+          amount: 400,
+          currency: 'EUR',
+          quantity: 1,
+        },
+      ],
+    },
+  };
+
+  const msg = generateWhatsAppMessage(quote);
+  assert(msg.includes('🛫 01/05/2026 – TAP Porto → Roma'));
+  assert(msg.includes('🛬 06/05/2026 – TAP Roma → Porto'));
+  assert(msg.includes('🏨 01/05/2026 – 5 noites em Hotel Roma, com Pequeno-almoço (BB).'));
+});
+
+// 32. Taxa local usa prefixo único "Taxa local:"
+runTest('32. Taxa local usa exatamente "Taxa local: <texto>" sem duplicar prefixo', () => {
+  const makeQuote = (localTaxNotes: string): Quotation => ({
+    id: 'quote-tax',
+    reference: 'COT-2026-TAX',
+    package_id: null,
+    client_name: null,
+    status: 'draft',
+    currency: 'EUR',
+    exchange_rate: null,
+    exchange_rate_date: null,
+    created_at: '',
+    updated_at: '',
+    data: { localTaxNotes },
+  });
+
+  const plain = generateWhatsAppMessage(makeQuote('3,30€ por pessoa/noite'));
+  assert(plain.includes('Taxa local: 3,30€ por pessoa/noite'));
+  assert(!plain.includes('a pagar diretamente no alojamento'));
+
+  const prefixed = generateWhatsAppMessage(makeQuote('Taxa local: 4€ por pessoa/noite'));
+  assert(prefixed.includes('Taxa local: 4€ por pessoa/noite'));
+  assert(!prefixed.includes('Taxa local: Taxa local:'));
+  assert.strictEqual(prefixed.match(/Taxa local/g)?.length, 1);
+
+  const startsWithPrefixNoColon = generateWhatsAppMessage(makeQuote('Taxa local 5€'));
+  assert(startsWithPrefixNoColon.includes('Taxa local 5€'));
+  assert(!startsWithPrefixNoColon.includes('Taxa local: Taxa local'));
+
+  const data = makeQuote('3,30€ por pessoa/noite').data;
+  generateWhatsAppMessage(makeQuote('3,30€ por pessoa/noite'));
+  assert.strictEqual(data.localTaxNotes, '3,30€ por pessoa/noite', 'texto guardado não muda');
 });
 
 console.log(`\n=== RESULTADO: ${testsPassed} PASSOU, ${testsFailed} FALHOU ===`);

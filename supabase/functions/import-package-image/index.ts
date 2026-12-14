@@ -145,9 +145,9 @@ REGRAS INEGOCIÁVEIS:
    - Não confunda o bairro ou cidade do alojamento (ex: "Bagnolet") com o destino comercial da viagem ("Paris").
 3. TIPOS EXATOS DE SERVIÇOS ('type'):
    Cada item de 'services' DEVE ter um dos seguintes tipos:
-   - 'outbound_transport': Transporte / voo de ida. Extrair carrier, route/description, departureTime (HH:MM), arrivalTime (HH:MM), amount, currency, quantity, notes.
-   - 'inbound_transport': Transporte / voo de volta. Extrair carrier, route/description, departureTime (HH:MM), arrivalTime (HH:MM), amount, currency, quantity, notes.
-   - 'accommodation': Hotel ou alojamento. Extrair description (nome do hotel), destination (cidade/local), mealPlan (regime alimentar se explícito), quantity (número de noites se explícito), amount, currency.
+   - 'outbound_transport': Transporte / voo de ida ou trecho intermédio. Extrair carrier, route/description, departureTime (HH:MM), arrivalTime (HH:MM), departureDate (YYYY-MM-DD se visível), origin e destination (cidade ou código IATA visível), transportDirection ('outbound' para ida, 'intermediate' para ligação intermédia), amount, currency, quantity, notes.
+   - 'inbound_transport': Transporte / voo de volta ou trecho intermédio. Extrair carrier, route/description, departureTime (HH:MM), arrivalTime (HH:MM), departureDate (YYYY-MM-DD se visível), origin e destination (cidade ou código IATA visível), transportDirection ('inbound' para regresso, 'intermediate' para ligação intermédia), amount, currency, quantity, notes.
+   - 'accommodation': Hotel ou alojamento. Extrair description (nome do hotel), destination (cidade/local), mealPlan (regime alimentar se explícito), checkIn e checkOut (YYYY-MM-DD se visíveis), quantity (número de noites se explícito), amount, currency.
    - 'transfer': Traslado aeroporto/hotel/porto. Extrair description, amount, currency, quantity.
    - 'insurance': Seguro de viagem. Extrair description, amount, currency, quantity.
    - 'additional': Passeios, ingressos, aluguer de carro, bagagem adicional, atividades.
@@ -204,9 +204,14 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido, sem comentários ou texto adicion
       "quantity": number | null,
       "notes": string | null,
       "carrier": string | null,
+      "transportDirection": "outbound" | "inbound" | "intermediate" | null,
+      "departureDate": string | null,
       "departureTime": string | null,
       "arrivalTime": string | null,
+      "origin": string | null,
       "destination": string | null,
+      "checkIn": string | null,
+      "checkOut": string | null,
       "mealPlan": string | null
     }
   ],
@@ -220,8 +225,12 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido, sem comentários ou texto adicion
     "route": string | null,
     "company": string | null,
     "flight": string | null,
+    "transportDirection": "outbound" | "intermediate" | null,
+    "departureDate": string | null,
     "departureTime": string | null,
     "arrivalTime": string | null,
+    "origin": string | null,
+    "destination": string | null,
     "amount": number | null,
     "quantity": number | null,
     "notes": string | null
@@ -230,11 +239,24 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido, sem comentários ou texto adicion
     "route": string | null,
     "company": string | null,
     "flight": string | null,
+    "transportDirection": "inbound" | "intermediate" | null,
+    "departureDate": string | null,
     "departureTime": string | null,
     "arrivalTime": string | null,
+    "origin": string | null,
+    "destination": string | null,
     "amount": number | null,
     "quantity": number | null,
     "notes": string | null
+  },
+  "lodging": {
+    "name": string | null,
+    "city": string | null,
+    "country": string | null,
+    "mealPlan": string | null,
+    "checkIn": string | null,
+    "checkOut": string | null,
+    "room": string | null
   },
   "conflicts": [
     {

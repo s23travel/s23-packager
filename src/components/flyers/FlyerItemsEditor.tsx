@@ -24,13 +24,15 @@ interface FlyerItemsEditorProps {
   onChange: (index: number, patch: Partial<FlyerItem>) => void;
   onRemove: (index: number) => void;
   onAdd: () => void;
+  /** A lâmina de pacote aceita mais itens do que a lista resumida da cotação. */
+  maxItems?: number;
 }
 
 /** Lista "Serviços apresentados" editável, partilhada pelas duas lâminas. */
-export function FlyerItemsEditor({ items, problems, itemsTooMany, itemsError, onChange, onRemove, onAdd }: FlyerItemsEditorProps) {
+export function FlyerItemsEditor({ items, problems, itemsTooMany, itemsError, onChange, onRemove, onAdd, maxItems = FLYER_ITEMS_MAX }: FlyerItemsEditorProps) {
   return <fieldset className="package-flyer-items-editor">
     <legend>Serviços apresentados</legend>
-    <span className="package-flyer-help">Até {FLYER_ITEMS_MAX} itens e {FLYER_ITEM_LABEL_MAX} caracteres cada. É esta a lista que sai na lâmina; sem itens, a caixa é omitida.</span>
+    <span className="package-flyer-help">Até {maxItems} itens e {FLYER_ITEM_LABEL_MAX} caracteres cada. É esta a lista que sai na lâmina; sem itens, a caixa é omitida.</span>
     {items.map((item, index) => {
       const problem = problems[index];
       const problemId = `flyer-item-problem-${index}`;
@@ -59,7 +61,7 @@ export function FlyerItemsEditor({ items, problems, itemsTooMany, itemsError, on
       </div>;
     })}
     {itemsTooMany && <p className="package-flyer-item-problem" role="alert">{itemsError}</p>}
-    <button type="button" className="btn btn-secondary" onClick={onAdd} disabled={items.length >= FLYER_ITEMS_MAX}>
+    <button type="button" className="btn btn-secondary" onClick={onAdd} disabled={items.length >= maxItems}>
       + Adicionar serviço
     </button>
   </fieldset>;

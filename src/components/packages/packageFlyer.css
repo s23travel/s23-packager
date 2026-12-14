@@ -77,11 +77,74 @@
 .package-flyer__items > p {
   margin-top: calc(var(--flyer-gap) * 0.4 + var(--flyer-text-items) * var(--flyer-line-height));
 }
+.package-flyer__not-included {
+  display: grid;
+  gap: calc(var(--flyer-gap) * 0.28);
+  width: fit-content;
+  max-width: 100%;
+  margin: calc(var(--flyer-gap) * 0.2) auto 0;
+  padding: calc(var(--flyer-padding) * 0.55) calc(var(--flyer-padding) * 0.7);
+  border-radius: calc(var(--flyer-radius) * 0.75);
+  background: var(--color-inverse-bg-raised);
+  font-size: calc(var(--flyer-text-small) * 0.95);
+  font-weight: var(--weight-regular);
+  text-align: left;
+}
+.package-flyer__not-included-label {
+  color: var(--color-text-inverse);
+  font-size: calc(var(--flyer-text-small) * 0.82);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--text-label-tracking);
+  text-transform: uppercase;
+}
+.package-flyer__not-included ul {
+  gap: calc(var(--flyer-gap) * 0.22);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+}
+.package-flyer__not-included li {
+  overflow-wrap: anywhere;
+  line-height: var(--text-title-leading);
+}
 /* Listas densas: fonte e espaçamento menores mantêm o rodapé na área segura. */
-.package-flyer--compact .package-flyer__items { font-size: 3.2cqw; }
-.package-flyer--compact .package-flyer__items ul { gap: 1.7cqw; }
-.package-flyer--compact .package-flyer__items li { gap: 1.1cqw; }
-.package-flyer--compact .package-flyer__items svg { width: 3.3cqw; margin-top: 0.25cqw; }
+.package-flyer--compact .package-flyer__items { font-size: calc(var(--flyer-text-items) * 0.8); }
+.package-flyer--compact .package-flyer__items ul { gap: calc(var(--flyer-gap) * 0.68); }
+.package-flyer--compact .package-flyer__items li { gap: calc(var(--flyer-gap) * 0.44); }
+.package-flyer--compact .package-flyer__items svg { width: calc(var(--flyer-text-items) * 0.825); margin-top: calc(var(--flyer-text-items) * 0.06); }
+.package-flyer--compact .package-flyer__not-included {
+  gap: calc(var(--flyer-gap) * 0.18);
+  padding: calc(var(--flyer-padding) * 0.42) calc(var(--flyer-padding) * 0.55);
+  font-size: calc(var(--flyer-text-small) * 0.86);
+}
+.package-flyer--compact .package-flyer__not-included ul { gap: calc(var(--flyer-gap) * 0.16); }
+/* Muitos itens (trechos + hotéis): compressão extra sem cortar o rodapé. */
+.package-flyer--tight .package-flyer__safe { gap: calc(var(--flyer-gap) * 0.55); }
+.package-flyer--tight .package-flyer__header,
+.package-flyer--tight .package-flyer__footer { padding: calc(var(--flyer-padding) * 0.65); }
+.package-flyer--tight .package-flyer__route {
+  padding: calc(var(--flyer-padding) * 0.65);
+  font-size: calc(var(--flyer-text-route) * 0.85);
+}
+.package-flyer--tight .package-flyer__items {
+  gap: calc(var(--flyer-gap) * 0.35);
+  padding: calc(var(--flyer-padding) * 0.5);
+  font-size: calc(var(--flyer-text-items) * 0.68);
+}
+.package-flyer--tight .package-flyer__items ul { gap: calc(var(--flyer-gap) * 0.42); }
+.package-flyer--tight .package-flyer__items li { gap: calc(var(--flyer-gap) * 0.3); }
+.package-flyer--tight .package-flyer__items svg { width: calc(var(--flyer-text-items) * 0.72); }
+.package-flyer--tight .package-flyer__price strong { font-size: calc(var(--flyer-text-price) * 0.8); }
+.package-flyer--tight .package-flyer__not-included {
+  margin-top: calc(var(--flyer-gap) * 0.1);
+  padding: calc(var(--flyer-padding) * 0.34) calc(var(--flyer-padding) * 0.45);
+  font-size: calc(var(--flyer-text-small) * 0.78);
+}
+.package-flyer--tight .package-flyer__items > ul,
+.package-flyer--tight .package-flyer__items > p {
+  margin-top: calc(var(--flyer-gap) * 0.2 + var(--flyer-text-items) * var(--flyer-line-height) * 0.68);
+}
 .package-flyer__footer { text-align: left; font-weight: var(--weight-regular); margin-top: auto; }
 .package-flyer__footer span { width: 48%; }
 .package-flyer__footer span:last-child { text-align: right; }

@@ -58,6 +58,8 @@ export interface FlyerPublishRequest {
 export interface FlyerCreatorAdapter<TModel extends FlyerCreatorModel> {
   ownerId: string;
   open: boolean;
+  /** Máximo de serviços editáveis; por omissão, o limite resumido da cotação. */
+  maxItems?: number;
   createLocalModel: () => FlyerLocalModel<TModel> | null;
   getCurrentFlyer: (ownerId: string) => Promise<FlyerAttachment | null>;
   createServerPreview: (request: FlyerPreviewRequest) => Promise<FlyerPreviewResult>;
@@ -87,6 +89,7 @@ interface FlyerServerPreviewState {
 /** Estado e handlers da lâmina: IA, revisão, prévia no servidor, publicação e download. */
 export function useFlyerCreator<TModel extends FlyerCreatorModel>(adapter: FlyerCreatorAdapter<TModel>) {
   const { ownerId, open } = adapter;
+  const maxItems = adapter.maxItems ?? FLYER_ITEMS_MAX;
   const [suggestion, setSuggestion] = useState<FlyerSuggestionState | null>(null);
   const [subtitleDraft, setSubtitleDraft] = useState('');
   const [hint, setHint] = useState('');
@@ -166,9 +169,9 @@ export function useFlyerCreator<TModel extends FlyerCreatorModel>(adapter: Flyer
     label: normalizeItemLabel(item.label),
   }));
   const itemProblems = displayItems.map(item => itemLabelProblem(item.label));
-  const itemsTooMany = displayItems.length > FLYER_ITEMS_MAX;
+  const itemsTooMany = displayItems.length > maxItems;
   const itemsError = itemsTooMany
-    ? `A lâmina comporta ${FLYER_ITEMS_MAX} serviços; remova ${displayItems.length - FLYER_ITEMS_MAX}.`
+    ? `A lâmina comporta ${maxItems} serviços; remova ${displayItems.length - maxItems}.`
     : itemProblems.find(problem => problem) || null;
   const itemsKey = JSON.stringify(displayItems);
   const editedModel = flyer?.model ? { ...flyer.model, items: displayItems } : undefined;
@@ -261,7 +264,7 @@ export function useFlyerCreator<TModel extends FlyerCreatorModel>(adapter: Flyer
   };
 
   const handleItemAdd = () => {
-    if (itemsDraft.length >= FLYER_ITEMS_MAX) return;
+    if (itemsDraft.length >= maxItems) return;
     invalidateServerPreview();
     setItemsDraft(current => [...current, { kind: 'additional', label: '' }]);
   };

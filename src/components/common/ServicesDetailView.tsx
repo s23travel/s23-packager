@@ -1,6 +1,11 @@
 import React from 'react';
 import { Currency, ServiceItem, ServiceType, SERVICE_TYPE_LABELS } from '../../types';
 import { formatMoney, roundMoney } from '../../services/financeService';
+import {
+  getAccommodationNights,
+  isTransportService,
+  resolveTransportDirection,
+} from '../../services/legacyAdapterService';
 
 interface ServicesDetailViewProps {
   services: ServiceItem[];
@@ -36,8 +41,14 @@ const SERVICE_TYPE_ORDER: ServiceType[] = [
   'other',
 ];
 
+function formatIsoDatePt(date?: string): string | null {
+  if (!date) return null;
+  const match = date.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : date.trim();
+}
+
 function getServiceRowData(item: ServiceItem) {
-  const isTransport = item.type === 'outbound_transport' || item.type === 'inbound_transport';
+  const isTransport = isTransportService(item);
 
   // 1. Nome/Provedor em destaque na coluna Serviço
   let serviceTitle = '';
@@ -54,13 +65,25 @@ function getServiceRowData(item: ServiceItem) {
   let notesExtra: string | null = item.notes?.trim() || null;
 
   if (isTransport) {
-    // Se carrier foi usado como título, description representa a rota (evita duplicar)
-    const hasDistinctRoute =
-      Boolean(item.carrier?.trim()) &&
-      Boolean(item.description?.trim()) &&
-      item.description?.trim().toLowerCase() !== item.carrier?.trim().toLowerCase();
-
-    const route = hasDistinctRoute ? item.description?.trim() : null;
+    const structuredRoute =
+      item.origin?.trim() && item.destination?.trim()
+        ? `${item.origin.trim()} → ${item.destination.trim()}`
+        : null;
+    const originalDescription = item.description?.trim() || null;
+    let route: string | null = originalDescription;
+    if (structuredRoute && originalDescription) {
+      const normalize = (value: string) => value.toLowerCase().replace(/\s+/g, ' ').trim();
+      const structuredNormalized = normalize(structuredRoute);
+      const descriptionNormalized = normalize(originalDescription);
+      // Se a descrição original já contém a rota, mostra-a uma vez (traz os
+      // detalhes operacionais); caso contrário acrescenta a rota estruturada.
+      route = descriptionNormalized.includes(structuredNormalized)
+        ? originalDescription
+        : `${structuredRoute} · ${originalDescription}`;
+    } else if (structuredRoute) {
+      route = structuredRoute;
+    }
+    const flightDate = formatIsoDatePt(item.departureDate);
 
     // Horários de voo/trajeto
     let schedule: string | null = null;
@@ -72,10 +95,16 @@ function getServiceRowData(item: ServiceItem) {
       schedule = `Chegada ${item.arrivalTime}`;
     }
 
-    const parts = [route, schedule].filter(Boolean);
+    const parts = [route, flightDate, schedule].filter(Boolean);
     detailsMain = parts.length > 0 ? parts.join(' · ') : null;
   } else if (item.type === 'accommodation') {
-    const parts = [item.destination?.trim(), item.mealPlan?.trim()].filter(Boolean);
+    const checkIn = formatIsoDatePt(item.checkIn);
+    const checkOut = formatIsoDatePt(item.checkOut);
+    const stay =
+      checkIn && checkOut ? `${checkIn} a ${checkOut}` : checkIn || checkOut || null;
+    const nights = getAccommodationNights(item);
+    const nightsLabel = nights ? `${nights} ${nights === 1 ? 'noite' : 'noites'}` : null;
+    const parts = [item.destination?.trim(), stay, nightsLabel, item.mealPlan?.trim()].filter(Boolean);
     detailsMain = parts.length > 0 ? parts.join(' · ') : null;
   } else {
     // Para transfer, insurance, additional, taxes, other
@@ -167,7 +196,11 @@ export const ServicesDetailView: React.FC<ServicesDetailViewProps> = ({
           </thead>
           <tbody>
             {sortedServices.map((item, idx) => {
-              const meta = SERVICE_TYPE_META[item.type] || { label: 'Outro', icon: '📦' };
+              const direction = isTransportService(item) ? resolveTransportDirection(item) : undefined;
+              const meta =
+                direction === 'intermediate'
+                  ? { label: 'Intermédio', icon: '✈️' }
+                  : SERVICE_TYPE_META[item.type] || { label: 'Outro', icon: '📦' };
               const { serviceTitle, detailsMain, notesExtra } = getServiceRowData(item);
               const itemCurrency = item.currency || currency;
               const qty = item.quantity && item.quantity > 0 ? item.quantity : 1;

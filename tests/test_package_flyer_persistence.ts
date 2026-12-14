@@ -156,7 +156,8 @@ async function run() {
   assert.deepEqual(reviewedModel.model?.items, reviewedItems, 'serviços revistos substituem a lista derivada');
   assert.equal(createPackageFlyerServerModel(packageRecord, 'Uma viagem entre mar e montanha', [{ kind: 'additional', label: 'Bilhetes com fornecedor' }]).model, null);
   assert.equal(createPackageFlyerServerModel(packageRecord, 'Uma viagem entre mar e montanha', [{ kind: 'additional', label: 'Bilhetes', price: 10 }]).model, null);
-  assert.equal(createPackageFlyerServerModel(packageRecord, 'Uma viagem entre mar e montanha', Array.from({ length: 7 }, (_, index) => ({ kind: 'additional', label: `Serviço ${index}` }))).model, null);
+  assert.ok(createPackageFlyerServerModel(packageRecord, 'Uma viagem entre mar e montanha', Array.from({ length: 12 }, (_, index) => ({ kind: 'additional', label: `Serviço ${index}` }))).model, 'até 12 serviços revistos são aceitos no pacote');
+  assert.equal(createPackageFlyerServerModel(packageRecord, 'Uma viagem entre mar e montanha', Array.from({ length: 13 }, (_, index) => ({ kind: 'additional', label: `Serviço ${index}` }))).model, null);
 
   const itemsHarness = createHarness();
   assert.equal((await post(itemsHarness.handler, { ...basePreview, requestId: requestId2, items: reviewedItems })).status, 200);
@@ -165,7 +166,7 @@ async function run() {
 
   const forgedItems = createHarness();
   assert.equal((await post(forgedItems.handler, { ...basePreview, items: [{ kind: 'air', label: 'Aéreo', price: 10 }] })).status, 400);
-  assert.equal((await post(forgedItems.handler, { ...basePreview, items: Array.from({ length: 7 }, (_, index) => ({ kind: 'additional', label: `Serviço ${index}` })) })).status, 400);
+  assert.equal((await post(forgedItems.handler, { ...basePreview, items: Array.from({ length: 13 }, (_, index) => ({ kind: 'additional', label: `Serviço ${index}` })) })).status, 400);
   assert.equal(forgedItems.calls.some(call => call.url.includes('/render')), false);
 
   const { handler: injection, calls: injectionCalls } = createHarness({ renderHtml: '<!doctype html><script>alert(1)</script>' });

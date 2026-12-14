@@ -107,7 +107,8 @@ const unsafe = createPackageFlyer({ ...pkg, data: { ...pkg.data,
 assert.ok(unsafe.model);
 const unsafeHtml = renderToStaticMarkup(<PackageFlyerTemplate model={unsafe.model!} />).replace(/<img[^>]+>/g, '');
 assert.match(unsafeHtml, /Transporte/);
-assert.doesNotMatch(unsafeHtml, /Aéreo|fornecedor secreto|Hotel secreto|pequeno-almoço|123/);
+assert.match(unsafeHtml, /Hotel secreto/, 'nome do hotel tem prioridade mesmo sem regime publicável');
+assert.doesNotMatch(unsafeHtml, /Aéreo|fornecedor secreto|pequeno-almoço|123/);
 assert.equal(unsafe.model?.paymentConditions, undefined, 'condições livres não reconhecidas não devem ser anunciadas');
 assert.ok(unsafe.warnings.length >= 3);
 
@@ -155,11 +156,11 @@ assert.match(denseHtml, /package-flyer--compact/, 'lista densa precisa do modo c
 assert.doesNotMatch(html, /package-flyer--compact/, 'lista curta não deve encolher');
 
 const tooMany = createPackageFlyer({ ...pkg, data: { ...pkg.data,
-  services: [1, 2, 3, 4, 5, 6, 7].map(n => ({ id: `s${n}`, type: 'additional' as const, description: `Serviço incluído ${n}`, currency: 'BRL' as const, amount: 1, quantity: 1 })),
+  services: Array.from({ length: 13 }, (_, index) => ({ id: `s${index + 1}`, type: 'additional' as const, description: `Serviço incluído ${index + 1}`, currency: 'BRL' as const, amount: 1, quantity: 1 })),
 } });
-assert.ok(tooMany.model, 'excesso de itens pede revisão no editor, não bloqueia a prévia');
-assert.equal(tooMany.model?.items.length, 7);
-assert.ok(tooMany.warnings.some(warning => /comporta 6 serviços/i.test(warning)));
+assert.equal(tooMany.model, null, 'acima de 12 itens bloqueia o modelo também localmente');
+assert.ok(tooMany.errors.some(error => /12 itens|aceita até 12/i.test(error)));
+assert.ok(tooMany.warnings.some(warning => /comporta 12 serviços/i.test(warning)));
 console.log('Serviços adicionais, limite do editor e modo compacto: OK');
 
 // O item sugerido da hospedagem diz o que está incluído a partir do regime registado.
@@ -169,30 +170,30 @@ const stay = (mealPlan?: string) => createPackageFlyer({ ...pkg, data: { ...pkg.
 } });
 const stayItems = (mealPlan?: string) => stay(mealPlan).model?.items;
 
-assert.deepEqual(stayItems('Pequeno-almoço (BB)'), [{ kind: 'accommodation', label: 'Alojamento com pequeno-almoço' }]);
-assert.deepEqual(stayItems('Meia-pensão (HB)'), [{ kind: 'accommodation', label: 'Alojamento com meia-pensão' }]);
-assert.deepEqual(stayItems('Pensão completa (FB)'), [{ kind: 'accommodation', label: 'Alojamento com pensão completa' }]);
-assert.deepEqual(stayItems('Tudo incluído (AI)'), [{ kind: 'accommodation', label: 'Alojamento com tudo incluído' }]);
+assert.deepEqual(stayItems('Pequeno-almoço (BB)'), [{ kind: 'accommodation', label: 'Hotel com pequeno-almoço' }]);
+assert.deepEqual(stayItems('Meia-pensão (HB)'), [{ kind: 'accommodation', label: 'Hotel com meia-pensão' }]);
+assert.deepEqual(stayItems('Pensão completa (FB)'), [{ kind: 'accommodation', label: 'Hotel com pensão completa' }]);
+assert.deepEqual(stayItems('Tudo incluído (AI)'), [{ kind: 'accommodation', label: 'Hotel com tudo incluído' }]);
 for (const roomOnly of ['Apenas alojamento (RO)', 'Somente alojamento', 'Room only', 'Somente alojamento', 'Só alojamento']) {
   const result = stay(roomOnly);
-  assert.deepEqual(result.model?.items, [{ kind: 'accommodation', label: 'Alojamento' }], `${roomOnly} não tem refeições a anunciar`);
+  assert.deepEqual(result.model?.items, [{ kind: 'accommodation', label: 'Hotel' }], `${roomOnly} não tem refeições a anunciar`);
   assert.ok(!result.warnings.some(warning => /regime/i.test(warning)), `${roomOnly} não deve avisar sobre o regime`);
 }
 console.log('Regimes conhecidos e apenas alojamento: OK');
 
 // Regime livre: sai como foi registado, em minúscula inicial e sem o código entre parênteses.
-assert.deepEqual(stayItems('Pequeno-almoço'), [{ kind: 'accommodation', label: 'Alojamento com pequeno-almoço' }]);
-assert.deepEqual(stayItems('Pequeno-almoço (BB)'), [{ kind: 'accommodation', label: 'Alojamento com pequeno-almoço' }]);
-assert.deepEqual(stayItems('All inclusive'), [{ kind: 'accommodation', label: 'Alojamento com all inclusive' }]);
-assert.deepEqual(stayItems('  Bed   &  breakfast (BB) '), [{ kind: 'accommodation', label: 'Alojamento com bed & breakfast' }]);
-assert.deepEqual(stayItems('Só alojamento'), [{ kind: 'accommodation', label: 'Alojamento' }]);
+assert.deepEqual(stayItems('Pequeno-almoço'), [{ kind: 'accommodation', label: 'Hotel com pequeno-almoço' }]);
+assert.deepEqual(stayItems('Pequeno-almoço (BB)'), [{ kind: 'accommodation', label: 'Hotel com pequeno-almoço' }]);
+assert.deepEqual(stayItems('All inclusive'), [{ kind: 'accommodation', label: 'Hotel com all inclusive' }]);
+assert.deepEqual(stayItems('  Bed   &  breakfast (BB) '), [{ kind: 'accommodation', label: 'Hotel com bed & breakfast' }]);
+assert.deepEqual(stayItems('Só alojamento'), [{ kind: 'accommodation', label: 'Hotel' }]);
 console.log('Regime livre registado: OK');
 
-// Refeições vencem a palavra alojamento: o regime composto nomeia a refeição, não fica em "Hospedagem".
+// Refeições vencem a palavra alojamento: o regime composto nomeia a refeição, não fica em "Alojamento".
 for (const [registered, label] of [
-  ['Alojamento com pequeno-almoço', 'Alojamento com pequeno-almoço'],
-  ['Alojamento e meia-pensão', 'Alojamento com meia-pensão'],
-  ['Alojamento com tudo incluído', 'Alojamento com tudo incluído'],
+  ['Alojamento com pequeno-almoço', 'Hotel com pequeno-almoço'],
+  ['Alojamento e meia-pensão', 'Hotel com meia-pensão'],
+  ['Alojamento com tudo incluído', 'Hotel com tudo incluído'],
 ] as const) {
   const result = stay(registered);
   assert.deepEqual(result.model?.items, [{ kind: 'accommodation', label }], `${registered} nomeia a refeição`);
@@ -207,61 +208,61 @@ const legacyWithoutMealPlan = createPackageFlyer({ ...legacy, data: {
 } });
 assert.ok(legacyWithoutMealPlan.model);
 assert.deepEqual(legacyWithoutMealPlan.model?.items, [
-  { kind: 'air', label: 'Aéreo' },
-  { kind: 'accommodation', label: 'Alojamento' },
+  { kind: 'air', label: 'Aéreo Lisboa→Paris' },
+  { kind: 'accommodation', label: 'Hotel legado' },
   { kind: 'additional', label: 'Passeio de barco' },
-], 'pacote antigo sem regime fica em Alojamento');
+], 'pacote antigo sem regime mantém o nome do hotel');
 assert.ok(legacyWithoutMealPlan.warnings.some(warning => /regime do alojamento/i.test(warning)));
 console.log('Legado do pacote sem regime: OK');
 
 // Regime que não pode ir para a peça: o texto comercial nunca é truncado nem exposto.
 const withoutMealPlan = stay(undefined);
-assert.deepEqual(withoutMealPlan.model?.items, [{ kind: 'accommodation', label: 'Alojamento' }], 'regime ausente fica em Alojamento');
+assert.deepEqual(withoutMealPlan.model?.items, [{ kind: 'accommodation', label: 'Hotel' }], 'regime ausente mantém o nome do hotel');
 assert.ok(withoutMealPlan.warnings.some(warning => /nenhum regime está registado/i.test(warning)), 'regime ausente avisa que falta registar o regime');
 
 // Um valor que só tem o código entre parênteses não identifica o regime.
 const codeOnlyMeal = stay('(BB)');
-assert.deepEqual(codeOnlyMeal.model?.items, [{ kind: 'accommodation', label: 'Alojamento' }], 'código isolado não vira regime');
+assert.deepEqual(codeOnlyMeal.model?.items, [{ kind: 'accommodation', label: 'Hotel' }], 'código isolado não vira regime');
 assert.ok(codeOnlyMeal.warnings.some(warning => /não estar reconhecido/i.test(warning)), 'código isolado mantém o aviso de regime não reconhecido');
 
 const internalMeal = stay('Regime do fornecedor secreto');
-assert.deepEqual(internalMeal.model?.items, [{ kind: 'accommodation', label: 'Alojamento' }], 'termos internos não podem ser publicados');
+assert.deepEqual(internalMeal.model?.items, [{ kind: 'accommodation', label: 'Hotel' }], 'termos internos não podem ser publicados');
 assert.ok(internalMeal.warnings.some(warning => /regime do alojamento/i.test(warning)));
 
 const pricedMeal = stay('Meia-pensão por R$ 300');
-assert.deepEqual(pricedMeal.model?.items, [{ kind: 'accommodation', label: 'Alojamento' }], 'preços não podem ser publicados');
+assert.deepEqual(pricedMeal.model?.items, [{ kind: 'accommodation', label: 'Hotel' }], 'preços não podem ser publicados');
 assert.ok(pricedMeal.warnings.some(warning => /regime do alojamento/i.test(warning)));
 
 const pricedCode = stay('Pensão completa (R$ 300)');
-assert.deepEqual(pricedCode.model?.items, [{ kind: 'accommodation', label: 'Alojamento' }], 'preço entre parênteses não pode ser publicado');
+assert.deepEqual(pricedCode.model?.items, [{ kind: 'accommodation', label: 'Hotel' }], 'preço entre parênteses não pode ser publicado');
 assert.ok(pricedCode.warnings.some(warning => /regime do alojamento/i.test(warning)));
 assert.ok(!JSON.stringify(pricedCode.model).includes('300'), 'o preço do regime não vaza para o modelo');
 
 const contactMeal = stay('Pequeno-almoço +351 960 153 290');
-assert.deepEqual(contactMeal.model?.items, [{ kind: 'accommodation', label: 'Alojamento' }], 'contactos não podem ser publicados');
+assert.deepEqual(contactMeal.model?.items, [{ kind: 'accommodation', label: 'Hotel' }], 'contactos não podem ser publicados');
 assert.ok(contactMeal.warnings.some(warning => /regime do alojamento/i.test(warning)));
 
 const negativeMeal = stay('sem café');
-assert.deepEqual(negativeMeal.model?.items, [{ kind: 'accommodation', label: 'Alojamento' }], 'regime negativo não vira afirmação');
+assert.deepEqual(negativeMeal.model?.items, [{ kind: 'accommodation', label: 'Hotel' }], 'regime negativo não vira afirmação');
 assert.ok(negativeMeal.warnings.some(warning => /regime do alojamento/i.test(warning)));
 
 const noMealsMeal = stay('não inclui refeições');
-assert.deepEqual(noMealsMeal.model?.items, [{ kind: 'accommodation', label: 'Alojamento' }], 'regime negativo não vira afirmação');
+assert.deepEqual(noMealsMeal.model?.items, [{ kind: 'accommodation', label: 'Hotel' }], 'regime negativo não vira afirmação');
 assert.ok(noMealsMeal.warnings.some(warning => /regime do alojamento/i.test(warning)));
 
 const shoutedMeal = stay('PEQUENO-ALMOÇO');
-assert.deepEqual(shoutedMeal.model?.items, [{ kind: 'accommodation', label: 'Alojamento com pequeno-almoço' }], 'regime em maiúsculas desce por inteiro');
+assert.deepEqual(shoutedMeal.model?.items, [{ kind: 'accommodation', label: 'Hotel com pequeno-almoço' }], 'regime em maiúsculas desce por inteiro');
 
-// 25 caracteres de regime cabem nos 40 do item; 26 não cabem e não são truncados.
+// 24 caracteres de regime cabem com o nome curto; 26 são omitidos mantendo o nome.
 const fitsMeal = stay('Pensão completa com vinho');
-assert.deepEqual(fitsMeal.model?.items, [{ kind: 'accommodation', label: 'Alojamento com pensão completa com vinho' }], 'regime no limite do item é publicado');
+assert.deepEqual(fitsMeal.model?.items, [{ kind: 'accommodation', label: 'Hotel com pensão completa com vinho' }], 'regime no limite do item é publicado');
 const overflowsMeal = stay('Pensão completa com vinhos');
-assert.deepEqual(overflowsMeal.model?.items, [{ kind: 'accommodation', label: 'Alojamento' }], 'regime acima do espaço fica em Alojamento');
+assert.deepEqual(overflowsMeal.model?.items, [{ kind: 'accommodation', label: 'Hotel' }], 'regime acima do espaço é omitido mantendo o nome');
 assert.ok(overflowsMeal.warnings.some(warning => /regime do alojamento/i.test(warning)));
 assert.ok(!overflowsMeal.warnings.some(warning => /\b25\b/.test(warning)), 'o aviso não expõe a constante interna');
 
 const longMeal = stay('Pensão completa com bebidas incluídas e jantar');
-assert.deepEqual(longMeal.model?.items, [{ kind: 'accommodation', label: 'Alojamento' }], 'regime maior do que o espaço fica em Alojamento');
+assert.deepEqual(longMeal.model?.items, [{ kind: 'accommodation', label: 'Hotel' }], 'regime maior do que o espaço é omitido mantendo o nome');
 assert.ok(longMeal.warnings.some(warning => /regime do alojamento/i.test(warning)));
 
 const twoStays = createPackageFlyer({ ...pkg, data: { ...pkg.data, services: [
@@ -269,17 +270,17 @@ const twoStays = createPackageFlyer({ ...pkg, data: { ...pkg.data, services: [
   { id: 'h2', type: 'accommodation', description: 'Hotel B', currency: 'BRL', amount: 1, quantity: 1, mealPlan: 'Meia-pensão (HB)' },
 ] } });
 assert.deepEqual(twoStays.model?.items, [
-  { kind: 'accommodation', label: 'Alojamento com pequeno-almoço' },
-  { kind: 'accommodation', label: 'Alojamento com meia-pensão' },
-], 'duas estadas com regimes diferentes são dois itens');
+  { kind: 'accommodation', label: 'Hotel A com pequeno-almoço' },
+  { kind: 'accommodation', label: 'Hotel B com meia-pensão' },
+], 'duas estadas distintas são dois itens');
 
 const repeatedStay = createPackageFlyer({ ...pkg, data: { ...pkg.data, services: [
   { id: 'h1', type: 'accommodation', description: 'Hotel A', currency: 'BRL', amount: 1, quantity: 1, mealPlan: 'Pequeno-almoço (BB)' },
   { id: 'h2', type: 'accommodation', description: 'Hotel A', currency: 'BRL', amount: 1, quantity: 1, mealPlan: 'Pequeno-almoço (BB)' },
 ] } });
-assert.equal(repeatedStay.model?.items.length, 1, 'a mesma estada repetida não duplica a linha');
+assert.equal(repeatedStay.model?.items.length, 1, 'a mesma linha repetida não duplica');
 
-for (const label of ['Alojamento com pequeno-almoço', 'Alojamento com pequeno-almoço']) {
+for (const label of ['Hotel com pequeno-almoço', 'Alojamento com pequeno-almoço']) {
   assert.equal(itemLabelProblem(label), null, `rótulo sugerido dentro do contrato: ${label}`);
 }
 console.log('Regime não publicável, várias estadas e contrato dos itens: OK');

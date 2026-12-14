@@ -104,6 +104,17 @@ const fullItems = renderToStaticMarkup(<FlyerItemsEditor
 />);
 assert.match(fullItems, /A lâmina comporta 6 serviços; remova 1\./);
 assert.match(fullItems, /disabled=""/);
+const packageItems = renderToStaticMarkup(<FlyerItemsEditor
+  items={[{ kind: 'air', label: 'Aéreo OPO→FCO' }]}
+  problems={[null]}
+  itemsTooMany={false}
+  itemsError={null}
+  onChange={() => undefined}
+  onRemove={() => undefined}
+  onAdd={() => undefined}
+  maxItems={12}
+/>);
+assert.match(packageItems, /Até 12 itens e 40 caracteres cada/);
 console.log('Editor de serviços: OK');
 
 const preview = renderToStaticMarkup(<FlyerServerPreview

@@ -1,9 +1,10 @@
 import type { Currency, Package } from '../types/index.ts';
 import { calculatePricePerPerson, formatMoney } from './financeService.ts';
 import { normalizeLegacyToNewStructure } from './legacyAdapterService.ts';
-import type { FlyerItemKind } from '../../supabase/functions/_shared/flyerItemsContract.ts';
+import { FLYER_PACKAGE_ITEMS_MAX, type FlyerItemKind } from '../../supabase/functions/_shared/flyerItemsContract.ts';
 import {
-  deriveFlyerItems,
+  deriveNotIncludedLines,
+  derivePackageFlyerItems,
   displayPeriod,
   resolveFlyerServices,
   safePaymentConditions,
@@ -23,6 +24,8 @@ export interface PackageFlyerModel {
   /** Sinal por pessoa, na moeda do pacote. Ausente quando não há sinal registado. */
   deposit?: { amount: number; currency: Currency; formatted: string };
   items: Array<{ kind: FlyerItemKind; label: string }>;
+  /** Linhas manuais (até 3) e linha automática da taxa local. */
+  notIncluded: string[];
   paymentConditions?: string;
   subtitle?: string;
   /** URL local ou recurso aprovado; ausente significa moldura editorial provisória. */
@@ -86,7 +89,13 @@ export function createPackageFlyer(pkg: Package): PackageFlyerResult {
   }
 
   const { isLegacy, services } = resolveFlyerServices(data, normalized);
-  const items: PackageFlyerModel['items'] = deriveFlyerItems(data, services, isLegacy, warnings);
+  const items: PackageFlyerModel['items'] = derivePackageFlyerItems(data, services, isLegacy, warnings);
+  if (items.length > FLYER_PACKAGE_ITEMS_MAX) {
+    errors.push(
+      `A lâmina de pacote aceita até ${FLYER_PACKAGE_ITEMS_MAX} itens (tem ${items.length}). Remova itens em "Serviços apresentados".`
+    );
+  }
+  const notIncluded = deriveNotIncludedLines(data.notIncluded, data.localTaxNotes, warnings, { warnEmpty: false });
 
   let paymentConditions: string | undefined;
   if (typeof data.paymentConditions === 'string' && data.paymentConditions.trim()) {
@@ -98,7 +107,7 @@ export function createPackageFlyer(pkg: Package): PackageFlyerResult {
   return {
     model: { version: 1, updatedDate: formatProposalDate(resolveProposalDate(pkg.updated_at, pkg.created_at)), origin, destination, period: displayPeriod(start, end),
       price: { amount, currency, formatted: formatMoney(amount, currency) },
-      ...(deposit ? { deposit } : {}), items, paymentConditions },
+      ...(deposit ? { deposit } : {}), items, notIncluded, paymentConditions },
     errors, warnings,
   };
 }

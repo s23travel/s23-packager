@@ -23,12 +23,14 @@ import {
 import {
   calculateFinancialSummaryFromServices,
   createDefaultServiceItem,
+  enrichServiceItemMetadata,
   generateServiceId,
   isLegacyPackageData,
   normalizeLegacyToNewStructure,
-  withDefaultMealPlan,
+  normalizeServiceItemsForSave,
 } from '../../services/legacyAdapterService';
 import {
+  LOCAL_TAX_NOTES_MAX_LENGTH,
   NOT_INCLUDED_MAX_ITEMS,
   NOT_INCLUDED_MAX_LENGTH,
   depositOverSalePriceWarning,
@@ -153,7 +155,7 @@ export const PackageFormPage: React.FC = () => {
       // Se o draft já tem services, usa diretamente
       if (Array.isArray(draft.services)) {
         setDestination(draft.destination || '');
-        setServices(draft.services);
+        setServices(draft.services.map(enrichServiceItemMetadata));
       } else {
         // Se for draft antigo (formato legado de transporte/hotel), normaliza com o adapter
         const legacyDraftData: PackageData = {
@@ -315,7 +317,7 @@ export const PackageFormPage: React.FC = () => {
           // Pacote já na nova estrutura
           setOrigin(rawData.origin || '');
           setDestination(rawData.destination || '');
-          setServices(rawData.services || []);
+          setServices((rawData.services || []).map(enrichServiceItemMetadata));
         }
         if (draft?.packageId === id) {
           restoreDraft(draft, rawData, rawData.financials?.exchangeRateUsed ?? null);
@@ -361,7 +363,7 @@ export const PackageFormPage: React.FC = () => {
         children,
         origin,
         destination,
-        services: withDefaultMealPlan(services),
+        services: normalizeServiceItemsForSave(services),
         salePrice,
       });
 
@@ -444,6 +446,7 @@ export const PackageFormPage: React.FC = () => {
         const outItem = createDefaultServiceItem('outbound_transport', baseCurrency);
         outItem.description = parts.join(' | ');
         outItem.carrier = data.outbound.company || undefined;
+        outItem.departureDate = data.outbound.departureDate || undefined;
         outItem.departureTime = data.outbound.departureTime || undefined;
         outItem.arrivalTime = data.outbound.arrivalTime || undefined;
         if (data.outbound.amount !== undefined && data.outbound.amount !== null) {
@@ -455,7 +458,7 @@ export const PackageFormPage: React.FC = () => {
         if (data.outbound.notes) {
           outItem.notes = data.outbound.notes;
         }
-        importedServices.push(outItem);
+        importedServices.push(enrichServiceItemMetadata(outItem));
       }
 
       if (data.inbound?.route) {
@@ -463,6 +466,7 @@ export const PackageFormPage: React.FC = () => {
         const inItem = createDefaultServiceItem('inbound_transport', baseCurrency);
         inItem.description = parts.join(' | ');
         inItem.carrier = data.inbound.company || undefined;
+        inItem.departureDate = data.inbound.departureDate || undefined;
         inItem.departureTime = data.inbound.departureTime || undefined;
         inItem.arrivalTime = data.inbound.arrivalTime || undefined;
         if (data.inbound.amount !== undefined && data.inbound.amount !== null) {
@@ -474,7 +478,7 @@ export const PackageFormPage: React.FC = () => {
         if (data.inbound.notes) {
           inItem.notes = data.inbound.notes;
         }
-        importedServices.push(inItem);
+        importedServices.push(enrichServiceItemMetadata(inItem));
       }
 
       if (data.lodging?.name) {
@@ -484,6 +488,8 @@ export const PackageFormPage: React.FC = () => {
         if (data.lodging.mealPlan) {
           hotelItem.mealPlan = normalizeMealPlan(data.lodging.mealPlan);
         }
+        hotelItem.checkIn = data.lodging.checkIn || undefined;
+        hotelItem.checkOut = data.lodging.checkOut || undefined;
         importedServices.push(hotelItem);
       }
 
@@ -593,7 +599,7 @@ export const PackageFormPage: React.FC = () => {
         ...originalData,
         origin: origin.trim() || undefined,
         destination: destination.trim(),
-        services: withDefaultMealPlan(services),
+        services: normalizeServiceItemsForSave(services),
         dates: {
           ...originalData.dates,
           startDate,
@@ -1103,6 +1109,7 @@ export const PackageFormPage: React.FC = () => {
                   id="localTaxNotes"
                   type="text"
                   className="form-input"
+                  maxLength={LOCAL_TAX_NOTES_MAX_LENGTH}
                   value={localTaxNotes}
                   onChange={(e) => setLocalTaxNotes(e.target.value)}
                   placeholder="Ex: 3,30€ p/ pessoa/noite no hotel"

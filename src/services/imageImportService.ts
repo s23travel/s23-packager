@@ -10,8 +10,10 @@ import {
   ImportConflict,
   ServiceItem,
   ServiceType,
+  TransportDirection,
   VALID_SERVICE_TYPES,
 } from '../types';
+import { enrichServiceItemMetadata } from './legacyAdapterService';
 
 export const MAX_FILE_SIZE_BYTES = 8 * 1024 * 1024; // 8 MB
 export const MAX_IMAGES_PER_ANALYSIS = 10;
@@ -288,6 +290,12 @@ export function normalizeImportedPackageData(rawOriginal: any): ImportedPackageD
       const amount = safeNumberOrNull(s.amount) ?? 0;
       const quantity = typeof s.quantity === 'number' && s.quantity > 0 ? s.quantity : 1;
       const currency = s.currency === 'BRL' || s.currency === 'EUR' ? s.currency : 'EUR';
+      const rawDirection =
+        s.transportDirection === 'outbound' ||
+        s.transportDirection === 'inbound' ||
+        s.transportDirection === 'intermediate'
+          ? (s.transportDirection as TransportDirection)
+          : undefined;
 
       const item: ServiceItem = {
         id: generateUuid(),
@@ -296,57 +304,85 @@ export function normalizeImportedPackageData(rawOriginal: any): ImportedPackageD
         amount: amount >= 0 ? amount : 0,
         currency,
         quantity,
+        transportDirection: rawDirection,
         carrier: safeStringOrNull(s.carrier) || undefined,
+        departureDate:
+          safeStringOrNull(s.departureDate) || safeStringOrNull(s.flightDate) || undefined,
+        origin: safeStringOrNull(s.origin) || safeStringOrNull(s.from) || undefined,
         departureTime: safeStringOrNull(s.departureTime) || undefined,
         arrivalTime: safeStringOrNull(s.arrivalTime) || undefined,
-        destination: safeStringOrNull(s.destination) || undefined,
+        destination: safeStringOrNull(s.destination) || safeStringOrNull(s.to) || undefined,
         mealPlan: safeStringOrNull(s.mealPlan) || undefined, // NUNCA inventa
+        checkIn: safeStringOrNull(s.checkIn) || safeStringOrNull(s.checkInDate) || undefined,
+        checkOut: safeStringOrNull(s.checkOut) || safeStringOrNull(s.checkOutDate) || undefined,
         notes: safeStringOrNull(s.notes) || undefined,
       };
 
-      services.push(item);
+      services.push(enrichServiceItemMetadata(item));
     }
   } else {
     // Retrocompatibilidade: Se a IA ou mock retornou formato legado, mapeia para ServiceItem[]
+    const legacyDirection = (
+      value: any,
+      fallback: TransportDirection
+    ): TransportDirection =>
+      value === 'outbound' || value === 'inbound' || value === 'intermediate' ? value : fallback;
+
     if (outbound.route || outbound.company || outbound.flight) {
       const parts = [outbound.route, outbound.company, outbound.flight].filter(Boolean);
-      services.push({
-        id: generateUuid(),
-        type: 'outbound_transport',
-        description: parts.join(' | ') || 'Transporte de ida',
-        carrier: safeStringOrNull(outbound.company) || undefined,
-        departureTime: safeStringOrNull(outbound.departureTime) || undefined,
-        arrivalTime: safeStringOrNull(outbound.arrivalTime) || undefined,
-        amount: safeNumberOrNull(outbound.amount) ?? 0,
-        currency: 'EUR',
-        quantity: typeof outbound.quantity === 'number' && outbound.quantity > 0 ? outbound.quantity : 1,
-        notes: safeStringOrNull(outbound.notes) || undefined,
-      });
+      services.push(
+        enrichServiceItemMetadata({
+          id: generateUuid(),
+          type: 'outbound_transport',
+          description: parts.join(' | ') || 'Transporte de ida',
+          transportDirection: legacyDirection((outbound as any).transportDirection, 'outbound'),
+          carrier: safeStringOrNull(outbound.company) || undefined,
+          departureDate: safeStringOrNull((outbound as any).departureDate) || undefined,
+          departureTime: safeStringOrNull(outbound.departureTime) || undefined,
+          arrivalTime: safeStringOrNull(outbound.arrivalTime) || undefined,
+          origin: safeStringOrNull((outbound as any).origin) || undefined,
+          destination: safeStringOrNull((outbound as any).destination) || undefined,
+          amount: safeNumberOrNull(outbound.amount) ?? 0,
+          currency: 'EUR',
+          quantity: typeof outbound.quantity === 'number' && outbound.quantity > 0 ? outbound.quantity : 1,
+          notes: safeStringOrNull(outbound.notes) || undefined,
+        })
+      );
     }
 
     if (inbound.route || inbound.company || inbound.flight) {
       const parts = [inbound.route, inbound.company, inbound.flight].filter(Boolean);
-      services.push({
-        id: generateUuid(),
-        type: 'inbound_transport',
-        description: parts.join(' | ') || 'Transporte de volta',
-        carrier: safeStringOrNull(inbound.company) || undefined,
-        departureTime: safeStringOrNull(inbound.departureTime) || undefined,
-        arrivalTime: safeStringOrNull(inbound.arrivalTime) || undefined,
-        amount: safeNumberOrNull(inbound.amount) ?? 0,
-        currency: 'EUR',
-        quantity: typeof inbound.quantity === 'number' && inbound.quantity > 0 ? inbound.quantity : 1,
-        notes: safeStringOrNull(inbound.notes) || undefined,
-      });
+      services.push(
+        enrichServiceItemMetadata({
+          id: generateUuid(),
+          type: 'inbound_transport',
+          description: parts.join(' | ') || 'Transporte de volta',
+          transportDirection: legacyDirection((inbound as any).transportDirection, 'inbound'),
+          carrier: safeStringOrNull(inbound.company) || undefined,
+          departureDate: safeStringOrNull((inbound as any).departureDate) || undefined,
+          departureTime: safeStringOrNull(inbound.departureTime) || undefined,
+          arrivalTime: safeStringOrNull(inbound.arrivalTime) || undefined,
+          origin: safeStringOrNull((inbound as any).origin) || undefined,
+          destination: safeStringOrNull((inbound as any).destination) || undefined,
+          amount: safeNumberOrNull(inbound.amount) ?? 0,
+          currency: 'EUR',
+          quantity: typeof inbound.quantity === 'number' && inbound.quantity > 0 ? inbound.quantity : 1,
+          notes: safeStringOrNull(inbound.notes) || undefined,
+        })
+      );
     }
 
-    if (lodging.name) {
+    if (lodging.name || lodging.checkIn || lodging.checkOut) {
       services.push({
         id: generateUuid(),
         type: 'accommodation',
-        description: lodging.name,
+        description: safeStringOrNull(lodging.name) || 'Alojamento',
         destination: hotelCityCountry || undefined,
         mealPlan: safeStringOrNull(lodging.mealPlan) || undefined,
+        checkIn:
+          safeStringOrNull(lodging.checkIn) || safeStringOrNull((lodging as any).checkInDate) || undefined,
+        checkOut:
+          safeStringOrNull(lodging.checkOut) || safeStringOrNull((lodging as any).checkOutDate) || undefined,
         notes: safeStringOrNull(lodging.room) || undefined,
         amount: 0,
         currency: 'EUR',
@@ -508,6 +544,7 @@ export function normalizeImportedPackageData(rawOriginal: any): ImportedPackageD
       route: safeStringOrNull(outbound.route) || firstOutboundItem?.description || null,
       company: safeStringOrNull(outbound.company) || firstOutboundItem?.carrier || null,
       flight: safeStringOrNull(outbound.flight),
+      departureDate: safeStringOrNull(outbound.departureDate) || firstOutboundItem?.departureDate || null,
       departureTime: safeStringOrNull(outbound.departureTime) || firstOutboundItem?.departureTime || null,
       arrivalTime: safeStringOrNull(outbound.arrivalTime) || firstOutboundItem?.arrivalTime || null,
       amount: firstOutboundItem?.amount ?? safeNumberOrNull(outbound.amount),
@@ -518,6 +555,7 @@ export function normalizeImportedPackageData(rawOriginal: any): ImportedPackageD
       route: safeStringOrNull(inbound.route) || firstInboundItem?.description || null,
       company: safeStringOrNull(inbound.company) || firstInboundItem?.carrier || null,
       flight: safeStringOrNull(inbound.flight),
+      departureDate: safeStringOrNull(inbound.departureDate) || firstInboundItem?.departureDate || null,
       departureTime: safeStringOrNull(inbound.departureTime) || firstInboundItem?.departureTime || null,
       arrivalTime: safeStringOrNull(inbound.arrivalTime) || firstInboundItem?.arrivalTime || null,
       amount: firstInboundItem?.amount ?? safeNumberOrNull(inbound.amount),
@@ -530,8 +568,8 @@ export function normalizeImportedPackageData(rawOriginal: any): ImportedPackageD
       country: safeStringOrNull(lodging.country),
       room: safeStringOrNull(lodging.room),
       mealPlan: safeStringOrNull(lodging.mealPlan) || services.find((s) => s.type === 'accommodation')?.mealPlan || null,
-      checkIn: safeStringOrNull(lodging.checkIn),
-      checkOut: safeStringOrNull(lodging.checkOut),
+      checkIn: safeStringOrNull(lodging.checkIn) || services.find((s) => s.type === 'accommodation')?.checkIn || null,
+      checkOut: safeStringOrNull(lodging.checkOut) || services.find((s) => s.type === 'accommodation')?.checkOut || null,
     },
     additionalServices: servicesArray,
     financial: {
@@ -685,6 +723,7 @@ export function consolidateImportedPackageData(results: ImportedPackageData[]): 
       route: firstOutbound?.description || null,
       company: firstOutbound?.carrier || null,
       flight: null,
+      departureDate: firstOutbound?.departureDate || null,
       departureTime: firstOutbound?.departureTime || null,
       arrivalTime: firstOutbound?.arrivalTime || null,
       amount: firstOutbound?.amount,
@@ -695,6 +734,7 @@ export function consolidateImportedPackageData(results: ImportedPackageData[]): 
       route: firstInbound?.description || null,
       company: firstInbound?.carrier || null,
       flight: null,
+      departureDate: firstInbound?.departureDate || null,
       departureTime: firstInbound?.departureTime || null,
       arrivalTime: firstInbound?.arrivalTime || null,
       amount: firstInbound?.amount,
@@ -707,8 +747,8 @@ export function consolidateImportedPackageData(results: ImportedPackageData[]): 
       country: null,
       room: null,
       mealPlan: firstLodging?.mealPlan || null,
-      checkIn: startDate,
-      checkOut: endDate,
+      checkIn: firstLodging?.checkIn || startDate,
+      checkOut: firstLodging?.checkOut || endDate,
     },
     additionalServices: additionalServicesArray,
     financial: {

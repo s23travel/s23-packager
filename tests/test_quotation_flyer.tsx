@@ -52,7 +52,7 @@ const quote: Quotation = {
     balanceDueDate: '2027-03-20',
     notIncluded: ['Taxa local de 34€ paga no hotel', 'Bagagem despachada'],
     paymentConditions: 'fornecedor secreto cobra 10x',
-    localTaxNotes: 'Taxa local interna 34€',
+    localTaxNotes: '3,30€ por pessoa/noite',
     extraServicesNotes: 'Nota interna de extras',
     customNotes: 'Observação interna do consultor',
     financials: {
@@ -145,7 +145,9 @@ assert.match(html, /Aéreo/, 'item incluído aéreo');
 assert.match(html, /Alojamento com pequeno-almoço/, 'item incluído alojamento');
 assert.match(html, /Não incluído/, 'bloco não incluído');
 assert.match(html, /Taxa local de 34€ paga no hotel/, 'primeira linha do não incluído');
+assert.match(html, /Taxa local: 3,30€ por pessoa\/noite/, 'linha automática da taxa local');
 assert.equal((html.match(/quotation-flyer__included-item/g) || []).length, 2, 'uma linha por incluído');
+assert.equal((html.match(/quotation-flyer__not-included-item/g) || []).length, 3, 'duas manuais + taxa local');
 console.log('✅ Cartão HOSPEDAGEM e blocos incluído/não incluído');
 
 // 6. Investimento, pagamento, CTA e rodapé

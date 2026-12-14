@@ -162,14 +162,15 @@ export function QuotationFlyerCreator({ quotation, open: openProp, showToggle = 
           <p><strong>Rota:</strong> {templateModel.origin} para {templateModel.destination}</p>
           <p><strong>Período:</strong> {templateModel.dates.period}</p>
           <p><strong>Viajantes:</strong> {templateModel.passengers.label}</p>
-          {templateModel.transport && <p><strong>Transporte:</strong> {
-            [templateModel.transport.outbound, templateModel.transport.inbound]
-              .map(leg => `${leg.carrier} · ${leg.route} · ${leg.date}`)
+          {templateModel.transport && templateModel.transport.length > 0 && <p><strong>Transporte:</strong> {
+            templateModel.transport
+              .map(leg => [leg.carrier, leg.route, leg.date].filter(Boolean).join(' · '))
               .join(' / ')
           }</p>}
-          {templateModel.lodging && <p><strong>Alojamento:</strong> {
-            [templateModel.lodging.name, templateModel.lodging.dateRange, templateModel.lodging.nights, templateModel.lodging.mealPlan]
-              .filter(Boolean).join(' · ')
+          {templateModel.lodging && templateModel.lodging.length > 0 && <p><strong>Alojamento:</strong> {
+            templateModel.lodging
+              .map(stay => [stay.name, stay.dateRange, stay.nights, stay.mealPlan].filter(Boolean).join(' · '))
+              .join(' / ')
           }</p>}
           <p><strong>Total:</strong> {templateModel.price.total.formatted}</p>
           {templateModel.deposit && <p><strong>Pagamento:</strong> {templateModel.deposit.formatted} de sinal por pessoa

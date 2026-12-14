@@ -1,4 +1,9 @@
-import { validFlyerItems } from '../../../supabase/functions/_shared/flyerItemsContract';
+import {
+  FLYER_MAX_LODGING_STAYS,
+  FLYER_MAX_TRANSPORT_LEGS,
+  FLYER_PACKAGE_ITEMS_MAX,
+  validFlyerItems,
+} from '../../../supabase/functions/_shared/flyerItemsContract';
 import type { QuotationFlyerModel } from '../../../src/services/quotationFlyerService';
 import { renderPackageFlyerMarkup } from '../../../src/services/packageFlyerMarkup';
 import { renderQuotationFlyerMarkup } from '../../../src/services/quotationFlyerMarkup';
@@ -25,6 +30,8 @@ export interface PackageRenderModel {
   /** Sinal por pessoa; ausente quando o pacote não tem sinal registado. */
   deposit?: { amount: number; currency: 'BRL' | 'EUR'; formatted: string };
   items: Array<{ kind: ItemKind; label: string }>;
+  /** Linhas manuais (até 3) e linha automática da taxa local. */
+  notIncluded: string[];
   paymentConditions?: string;
   subtitle: string;
 }
@@ -60,9 +67,10 @@ const optionalText = (value: unknown, max: number): boolean =>
 
 const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
 const MONEY_KEYS = ['amount', 'currency', 'formatted'] as const;
-const ITEM_KINDS = new Set<ItemKind>(['air', 'transport', 'accommodation', 'transfer', 'insurance', 'additional']);
-const LEG_KEYS = ['carrier', 'date', 'route', 'departureTime', 'arrivalTime', 'fareLabel', 'baggage'] as const;
-const LODGING_KEYS = ['name', 'dateRange', 'nights', 'mealPlan'] as const;
+const LEG_KEYS = ['direction', 'carrier', 'date', 'route', 'departureTime', 'arrivalTime', 'fareLabel', 'baggage'] as const;
+const STAY_KEYS = ['name', 'dateRange', 'nights', 'mealPlan'] as const;
+const TRANSPORT_DIRECTIONS = new Set(['outbound', 'inbound', 'intermediate']);
+const NOT_INCLUDED_MAX = 4;
 
 function validMoney(value: unknown): boolean {
   if (!isRecord(value) || !hasOnlyKeys(value, MONEY_KEYS)) return false;
@@ -71,22 +79,33 @@ function validMoney(value: unknown): boolean {
     typeof value.formatted === 'string' && value.formatted.length <= 20;
 }
 
+function validNotIncluded(value: unknown): boolean {
+  return Array.isArray(value) && value.length <= NOT_INCLUDED_MAX &&
+    value.every(line => text(line, 1, 100)) && !value.some(line => CONTROL_CHARS.test(line as string));
+}
+
 function validTransportLeg(value: unknown): boolean {
   if (!isRecord(value) || !hasOnlyKeys(value, LEG_KEYS)) return false;
-  return text(value.carrier, 1, 40) && text(value.date, 1, 10) && text(value.route, 1, 30) &&
+  return typeof value.direction === 'string' && TRANSPORT_DIRECTIONS.has(value.direction) &&
+    text(value.carrier, 1, 40) && optionalText(value.date, 10) && text(value.route, 1, 30) &&
     optionalText(value.departureTime, 5) && optionalText(value.arrivalTime, 5) &&
     optionalText(value.fareLabel, 60) && optionalText(value.baggage, 60);
 }
 
 function validTransport(value: unknown): boolean {
-  if (!isRecord(value) || !hasOnlyKeys(value, ['outbound', 'inbound'])) return false;
-  return validTransportLeg(value.outbound) && validTransportLeg(value.inbound);
+  return Array.isArray(value) && value.length >= 1 && value.length <= FLYER_MAX_TRANSPORT_LEGS &&
+    value.every(validTransportLeg);
+}
+
+function validLodgingStay(value: unknown): boolean {
+  if (!isRecord(value) || !hasOnlyKeys(value, STAY_KEYS)) return false;
+  return text(value.name, 1, 60) && optionalText(value.dateRange, 30) &&
+    optionalText(value.nights, 20) && optionalText(value.mealPlan, 40);
 }
 
 function validLodging(value: unknown): boolean {
-  if (!isRecord(value) || !hasOnlyKeys(value, LODGING_KEYS)) return false;
-  return text(value.name, 1, 60) && text(value.dateRange, 1, 30) && text(value.nights, 1, 20) &&
-    optionalText(value.mealPlan, 40);
+  return Array.isArray(value) && value.length >= 1 && value.length <= FLYER_MAX_LODGING_STAYS &&
+    value.every(validLodgingStay);
 }
 
 /** Mesma rigidez do modelo de pacote: chaves permitidas, limites e tipos. */
@@ -94,7 +113,7 @@ export function validPackageModel(value: unknown): value is PackageRenderModel {
   if (!isRecord(value)) return false;
   const price = value.price;
   const items = value.items;
-  const allowed = ['version', 'updatedDate', 'origin', 'destination', 'period', 'price', 'deposit', 'items', 'paymentConditions', 'subtitle'];
+  const allowed = ['version', 'updatedDate', 'origin', 'destination', 'period', 'price', 'deposit', 'items', 'notIncluded', 'paymentConditions', 'subtitle'];
   if (!hasOnlyKeys(value, allowed) || value.version !== 1) return false;
   if (!text(value.updatedDate, 1, 10) || !text(value.origin, 2, 45) || !text(value.destination, 2, 45) || !text(value.period, 0, 70) ||
       !text(value.subtitle, 3, 100)) return false;
@@ -103,9 +122,9 @@ export function validPackageModel(value: unknown): value is PackageRenderModel {
       (price.currency !== 'BRL' && price.currency !== 'EUR') ||
       typeof price.formatted !== 'string' || price.formatted.length > 20) return false;
   if (value.deposit !== undefined && !validMoney(value.deposit)) return false;
-  if (!Array.isArray(items) || items.length > 6) return false;
-  if (!items.every(item => isRecord(item) && hasOnlyKeys(item, ['kind', 'label']) &&
-      ITEM_KINDS.has(item.kind as ItemKind) && text(item.label, 1, 40))) return false;
+  if (!Array.isArray(items) || items.length > FLYER_PACKAGE_ITEMS_MAX) return false;
+  if (!validFlyerItems(items, FLYER_PACKAGE_ITEMS_MAX)) return false;
+  if (!validNotIncluded(value.notIncluded)) return false;
   return optionalText(value.paymentConditions, 100);
 }
 
@@ -136,8 +155,7 @@ export function validQuotationModel(value: unknown): value is QuotationRenderMod
   if (value.transport !== null && !validTransport(value.transport)) return false;
   if (value.lodging !== null && !validLodging(value.lodging)) return false;
   if (!validFlyerItems(value.included)) return false;
-  if (!Array.isArray(value.notIncluded) || value.notIncluded.length > 3 ||
-      !value.notIncluded.every(line => text(line, 1, 100))) return false;
+  if (!validNotIncluded(value.notIncluded)) return false;
 
   const price = value.price;
   if (!isRecord(price) || !hasOnlyKeys(price, ['total', 'perPerson']) || !validMoney(price.total)) return false;

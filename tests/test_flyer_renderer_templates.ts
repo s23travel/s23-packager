@@ -10,8 +10,9 @@ import {
   type FlyerAssets,
 } from '../workers/flyer-renderer/src/flyerDocument';
 import { renderPackageFlyerMarkup } from '../src/services/packageFlyerMarkup';
+import { createPackageFlyer } from '../src/services/packageFlyerService';
 import { createQuotationFlyer } from '../src/services/quotationFlyerService';
-import type { Quotation } from '../src/types';
+import type { Package, Quotation } from '../src/types';
 
 // Teste offline do contrato do renderer: validação dos dois templates e
 // composição do documento, sem rede, browser ou credenciais.
@@ -49,6 +50,7 @@ const packageModel = {
     { kind: 'air' as const, label: 'Aéreo' },
     { kind: 'accommodation' as const, label: 'Hotel com pequeno-almoço' },
   ],
+  notIncluded: ['Bagagem despachada', 'Taxa local: 3,30€ por pessoa/noite'],
   paymentConditions: 'Entrada de 30% e saldo antes da viagem',
   subtitle: 'Uma viagem inesquecível',
 };
@@ -63,8 +65,9 @@ const quotationModel = {
   destination: 'Paris',
   dates: { period: '02 ABR — 05 ABR 2027', start: '02/04/2027', end: '05/04/2027' },
   passengers: { adults: 2, children: 0, infants: 0, label: '2 adultos' },
-  transport: {
-    outbound: {
+  transport: [
+    {
+      direction: 'outbound' as const,
       carrier: 'easyJet',
       date: '02/04/2027',
       route: 'OPO — ORY',
@@ -73,20 +76,23 @@ const quotationModel = {
       fareLabel: 'Tarifa para 2 adultos',
       baggage: 'Bagagem de mão incluída',
     },
-    inbound: {
+    {
+      direction: 'inbound' as const,
       carrier: 'easyJet',
       date: '05/04/2027',
       route: 'ORY — OPO',
       departureTime: '18:40',
       arrivalTime: '19:45',
     },
-  },
-  lodging: {
-    name: 'Ibis Paris Alésia Montparnasse',
-    dateRange: '02 ABR — 05 ABR 2027',
-    nights: '3 noites',
-    mealPlan: 'Pequeno-almoço',
-  },
+  ],
+  lodging: [
+    {
+      name: 'Ibis Paris Alésia Montparnasse',
+      dateRange: '02 ABR — 05 ABR 2027',
+      nights: '3 noites',
+      mealPlan: 'Pequeno-almoço',
+    },
+  ],
   included: [
     { kind: 'air' as const, label: 'Voo de ida e volta' },
     { kind: 'accommodation' as const, label: '3 noites de alojamento' },
@@ -128,10 +134,14 @@ console.log('Envelope e discriminador de template: OK');
 assert.ok(validPackageModel(packageModel));
 assert.ok(!validPackageModel({ ...packageModel, template: 'quotation' }), 'discriminador não pertence ao modelo');
 assert.ok(!validPackageModel({ ...packageModel, extra: 'x' }), 'chaves desconhecidas são rejeitadas');
+assert.ok(!validPackageModel({ ...packageModel, notIncluded: undefined }), 'não incluído ausente é rejeitado');
+assert.ok(!validPackageModel({ ...packageModel, notIncluded: ['a', 'b', 'c', 'd', 'e'] }), 'mais de 4 não incluídos é rejeitado');
+assert.ok(!validPackageModel({ ...packageModel, notIncluded: ['x'.repeat(101)] }), 'linha não incluída longa é rejeitada');
 assert.ok(!validPackageModel({ ...packageModel, origin: 'P' }), 'origem curta é rejeitada');
 assert.ok(!validPackageModel({ ...packageModel, origin: 'Porto'.repeat(10) }), 'origem longa é rejeitada');
 assert.ok(!validPackageModel({ ...packageModel, subtitle: 'oi' }), 'subtítulo curto é rejeitado');
-assert.ok(!validPackageModel({ ...packageModel, items: Array.from({ length: 7 }, () => ({ kind: 'air', label: 'Aéreo' })) }), 'mais de 6 itens é rejeitado');
+assert.ok(!validPackageModel({ ...packageModel, items: Array.from({ length: 13 }, () => ({ kind: 'air', label: 'Aéreo' })) }), 'mais de 12 itens é rejeitado');
+assert.ok(validPackageModel({ ...packageModel, items: Array.from({ length: 12 }, () => ({ kind: 'air', label: 'Aéreo' })) }), 'até 12 itens é aceito');
 assert.ok(!validPackageModel({ ...packageModel, items: [{ kind: 'air', label: 'Aéreo', extra: 1 }] }), 'item com chave desconhecida é rejeitado');
 assert.ok(!validPackageModel({ ...packageModel, items: [{ kind: 'ticket', label: 'Aéreo' }] }), 'tipo de item desconhecido é rejeitado');
 assert.ok(!validPackageModel({ ...packageModel, price: { ...packageModel.price, amount: 0 } }), 'preço não positivo é rejeitado');
@@ -156,12 +166,19 @@ assert.ok(!validQuotationModel({ ...quotationModel, dates: { ...quotationModel.d
 assert.ok(!validQuotationModel({ ...quotationModel, dates: { ...quotationModel.dates, start: 'x'.repeat(11) } }), 'data inicial longa é rejeitada');
 assert.ok(!validQuotationModel({ ...quotationModel, passengers: { ...quotationModel.passengers, adults: -1 } }), 'passageiros negativos são rejeitados');
 assert.ok(!validQuotationModel({ ...quotationModel, passengers: { ...quotationModel.passengers, label: 'x'.repeat(41) } }), 'rótulo de passageiros longo é rejeitado');
-assert.ok(!validQuotationModel({ ...quotationModel, transport: { ...quotationModel.transport!, outbound: { ...quotationModel.transport!.outbound, route: 'R'.repeat(31) } } }), 'rota longa é rejeitada');
-assert.ok(!validQuotationModel({ ...quotationModel, transport: { ...quotationModel.transport!, outbound: { ...quotationModel.transport!.outbound, departureTime: '08:100' } } }), 'horário longo é rejeitado');
-assert.ok(!validQuotationModel({ ...quotationModel, transport: { ...quotationModel.transport!, outbound: { ...quotationModel.transport!.outbound, extra: 'x' } } }), 'perna com chave desconhecida é rejeitada');
-assert.ok(!validQuotationModel({ ...quotationModel, lodging: { ...quotationModel.lodging!, name: 'H'.repeat(61) } }), 'alojamento longa é rejeitada');
+const outboundFixture = quotationModel.transport[0];
+const inboundFixture = quotationModel.transport[1];
+assert.ok(!validQuotationModel({ ...quotationModel, transport: [{ ...outboundFixture, route: 'R'.repeat(31) }, inboundFixture] }), 'rota longa é rejeitada');
+assert.ok(!validQuotationModel({ ...quotationModel, transport: [{ ...outboundFixture, departureTime: '08:100' }, inboundFixture] }), 'horário longo é rejeitado');
+assert.ok(!validQuotationModel({ ...quotationModel, transport: [{ ...outboundFixture, extra: 'x' }, inboundFixture] }), 'perna com chave desconhecida é rejeitada');
+assert.ok(!validQuotationModel({ ...quotationModel, transport: [{ ...outboundFixture, direction: 'volta' }, inboundFixture] }), 'sentido desconhecido é rejeitado');
+assert.ok(validQuotationModel({ ...quotationModel, transport: [{ ...outboundFixture, date: undefined }, inboundFixture] }), 'data própria ausente é aceita');
+assert.ok(validQuotationModel({ ...quotationModel, transport: [{ ...outboundFixture, date: undefined, direction: 'intermediate' as const, route: 'FCO — PSA' }, inboundFixture] }), 'trecho intermédio é aceito');
+assert.ok(!validQuotationModel({ ...quotationModel, lodging: [{ ...quotationModel.lodging[0], name: 'H'.repeat(61) }] }), 'alojamento longo é rejeitado');
+assert.ok(validQuotationModel({ ...quotationModel, lodging: [{ name: 'Hotel sem datas' }] }), 'estadia sem período/noites é aceita');
 assert.ok(!validQuotationModel({ ...quotationModel, included: Array.from({ length: 7 }, () => ({ kind: 'air', label: 'Voo' })) }), 'mais de 6 incluídos é rejeitado');
-assert.ok(!validQuotationModel({ ...quotationModel, notIncluded: ['a', 'b', 'c', 'd'] }), 'mais de 3 não incluídos é rejeitado');
+assert.ok(validQuotationModel({ ...quotationModel, notIncluded: ['a', 'b', 'c', 'd'] }), '3 manuais + taxa local são aceitos');
+assert.ok(!validQuotationModel({ ...quotationModel, notIncluded: ['a', 'b', 'c', 'd', 'e'] }), 'mais de 4 não incluídos é rejeitado');
 assert.ok(!validQuotationModel({ ...quotationModel, notIncluded: ['x'.repeat(101)] }), 'linha não incluída longa é rejeitada');
 assert.ok(!validQuotationModel({ ...quotationModel, price: { total: { ...quotationModel.price.total, formatted: 'x'.repeat(21) } } }), 'preço formatado longo é rejeitado');
 assert.ok(!validQuotationModel({ ...quotationModel, price: { total: { ...quotationModel.price.total, amount: 0 } } }), 'total não positivo é rejeitado');
@@ -169,6 +186,16 @@ assert.ok(!validQuotationModel({ ...quotationModel, deposit: { ...quotationModel
 assert.ok(!validQuotationModel({ ...quotationModel, balanceDueDate: 'x'.repeat(11) }), 'data-limite longa é rejeitada');
 assert.ok(!validQuotationModel({ ...quotationModel, subtitle: 'oi' }), 'subtítulo curto é rejeitado');
 assert.ok(validQuotationModel({ ...quotationModel, transport: null, lodging: null, deposit: undefined, balanceDueDate: undefined }), 'cartões opcionais vazios são aceitos');
+assert.ok(!validQuotationModel({ ...quotationModel, transport: [] }), 'lista de trechos vazia é rejeitada; use null');
+assert.ok(!validQuotationModel({ ...quotationModel, lodging: [] }), 'lista de estadias vazia é rejeitada; use null');
+assert.ok(!validQuotationModel({
+  ...quotationModel,
+  transport: Array.from({ length: 5 }, (_, index) => ({ ...outboundFixture, direction: 'intermediate' as const, route: `R${index} — X${index}` })),
+}), 'mais de 4 trechos é rejeitado');
+assert.ok(!validQuotationModel({
+  ...quotationModel,
+  lodging: Array.from({ length: 5 }, (_, index) => ({ name: `Hotel ${index}` })),
+}), 'mais de 4 estadias é rejeitado');
 console.log('Validação do modelo de cotação: OK');
 
 // --- Paridade real: o modelo produzido pela app passa no renderer ------------
@@ -201,6 +228,32 @@ assert.ok(
   parseRenderRequest({ template: 'quotation', model: parityResult.model, image }),
   'modelo real da cotação tem de passar na validação do renderer',
 );
+const parityPackage = {
+  id: 'parity-package', reference: 'PK-TESTE', name: 'Pacote Teste', status: 'draft',
+  base_currency: 'EUR', created_at: '2026-11-01T10:00:00Z', updated_at: '2026-11-11T10:00:00Z',
+  data: {
+    origin: 'Porto', destination: 'Paris',
+    dates: { startDate: '2027-04-02', endDate: '2027-04-05' },
+    passengers: { adults: 2, children: 0, infants: 0 },
+    paymentConditions: '30% de entrada e saldo antes da viagem',
+    localTaxNotes: '3,30€ por pessoa/noite',
+    notIncluded: ['Bagagem despachada'],
+    financials: { currency: 'EUR', components: [], totalCost: 300, salePrice: 1200, pricePerPerson: 600,
+      profit: 900, profitPercent: 75, taxesAndFeesTotal: 0 },
+    services: [
+      { id: 'out', type: 'outbound_transport', description: 'Voo OPO (OPO) para Paris (ORY)',
+        carrier: 'easyJet', currency: 'EUR', amount: 0, quantity: 1 },
+      { id: 'hotel', type: 'accommodation', description: 'Ibis Paris',
+        currency: 'EUR', amount: 0, quantity: 1, mealPlan: 'Pequeno-almoço (BB)' },
+    ],
+  },
+} as Package;
+const parityPackageResult = createPackageFlyer(parityPackage);
+assert.ok(parityPackageResult.model, 'modelo real do pacote tem de ser gerado');
+assert.ok(
+  parseRenderRequest({ template: 'package', model: { ...parityPackageResult.model, subtitle: 'Uma viagem entre cidades' }, image }),
+  'modelo real do pacote tem de passar na validação do renderer',
+);
 console.log('Paridade modelo real → renderer: OK');
 
 // --- HTML do pacote: exatamente a composição atual -------------------------
@@ -219,6 +272,8 @@ assert.equal(packageHtml, expectedPackageHtml, 'HTML do pacote tem de ser idênt
 assert.match(packageHtml, /package-flyer/);
 assert.match(packageHtml, /valor por pessoa em quarto duplo/);
 assert.match(packageHtml, /sinal R\$ 250,00 por pessoa \+ restante até 10 dias antes/);
+assert.match(packageHtml, /Não incluído/);
+assert.match(packageHtml, /Taxa local: 3,30€ por pessoa\/noite/);
 assert.doesNotMatch(packageHtml, /quotation-flyer/);
 assert.match(packageHtml, /<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-src 'none'">/);
 console.log('HTML do pacote inalterado: OK');

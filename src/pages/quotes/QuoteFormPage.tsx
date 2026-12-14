@@ -21,6 +21,7 @@ import {
   clearQuoteDraft,
 } from '../../services/quoteDraftService';
 import {
+  LOCAL_TAX_NOTES_MAX_LENGTH,
   NOT_INCLUDED_MAX_ITEMS,
   NOT_INCLUDED_MAX_LENGTH,
   depositOverSalePriceWarning,
@@ -31,10 +32,11 @@ import {
 import {
   calculateFinancialSummaryFromServices,
   createDefaultServiceItem,
+  enrichServiceItemMetadata,
   generateServiceId,
   isLegacyPackageData,
   normalizeLegacyToNewStructure,
-  withDefaultMealPlan,
+  normalizeServiceItemsForSave,
 } from '../../services/legacyAdapterService';
 import { shiftIsoDate } from '../../lib/dateUtils';
 
@@ -163,7 +165,7 @@ export const QuoteFormPage: React.FC = () => {
         setOrigin(draft.origin || '');
         if (Array.isArray(draft.services)) {
           setDestination(draft.destination || '');
-          setServices(draft.services);
+          setServices(draft.services.map(enrichServiceItemMetadata));
         } else {
           // Se for draft em formato legado, normaliza
           const legacyDraftData: QuotationData = {
@@ -337,7 +339,7 @@ export const QuoteFormPage: React.FC = () => {
           // Cotação já na nova estrutura de serviços
           setOrigin(rawData.origin || '');
           setDestination(rawData.destination || '');
-          setServices(rawData.services || []);
+          setServices((rawData.services || []).map(enrichServiceItemMetadata));
           setLegacyExtraData({
             localTaxNotes: rawData.localTaxNotes,
             paymentConditions: rawData.paymentConditions,
@@ -379,7 +381,7 @@ export const QuoteFormPage: React.FC = () => {
         infants,
         origin,
         destination,
-        services: withDefaultMealPlan(services),
+        services: normalizeServiceItemsForSave(services),
         salePrice,
         paymentConditions,
         localTaxNotes,
@@ -471,6 +473,7 @@ export const QuoteFormPage: React.FC = () => {
         const outItem = createDefaultServiceItem('outbound_transport', currency);
         outItem.description = parts.join(' | ');
         outItem.carrier = data.outbound.company || undefined;
+        outItem.departureDate = data.outbound.departureDate || undefined;
         outItem.departureTime = data.outbound.departureTime || undefined;
         outItem.arrivalTime = data.outbound.arrivalTime || undefined;
         if (data.outbound.amount !== undefined && data.outbound.amount !== null) {
@@ -482,7 +485,7 @@ export const QuoteFormPage: React.FC = () => {
         if (data.outbound.notes) {
           outItem.notes = data.outbound.notes;
         }
-        importedServices.push(outItem);
+        importedServices.push(enrichServiceItemMetadata(outItem));
       }
 
       if (data.inbound?.route) {
@@ -490,6 +493,7 @@ export const QuoteFormPage: React.FC = () => {
         const inItem = createDefaultServiceItem('inbound_transport', currency);
         inItem.description = parts.join(' | ');
         inItem.carrier = data.inbound.company || undefined;
+        inItem.departureDate = data.inbound.departureDate || undefined;
         inItem.departureTime = data.inbound.departureTime || undefined;
         inItem.arrivalTime = data.inbound.arrivalTime || undefined;
         if (data.inbound.amount !== undefined && data.inbound.amount !== null) {
@@ -501,7 +505,7 @@ export const QuoteFormPage: React.FC = () => {
         if (data.inbound.notes) {
           inItem.notes = data.inbound.notes;
         }
-        importedServices.push(inItem);
+        importedServices.push(enrichServiceItemMetadata(inItem));
       }
 
       if (data.lodging?.name) {
@@ -511,6 +515,8 @@ export const QuoteFormPage: React.FC = () => {
         if (data.lodging.mealPlan) {
           hotelItem.mealPlan = normalizeMealPlan(data.lodging.mealPlan);
         }
+        hotelItem.checkIn = data.lodging.checkIn || undefined;
+        hotelItem.checkOut = data.lodging.checkOut || undefined;
         importedServices.push(hotelItem);
       }
 
@@ -610,7 +616,7 @@ export const QuoteFormPage: React.FC = () => {
       const quotationData: QuotationData = {
         origin: origin.trim() || undefined,
         destination: destination.trim(),
-        services: withDefaultMealPlan(services),
+        services: normalizeServiceItemsForSave(services),
         dates: {
           startDate,
           endDate,
@@ -1310,6 +1316,7 @@ export const QuoteFormPage: React.FC = () => {
                   id="localTaxNotes"
                   type="text"
                   className="form-input"
+                  maxLength={LOCAL_TAX_NOTES_MAX_LENGTH}
                   value={localTaxNotes}
                   onChange={(e) => setLocalTaxNotes(e.target.value)}
                   placeholder="Ex: 3,30€ p/ pessoa/noite no hotel"

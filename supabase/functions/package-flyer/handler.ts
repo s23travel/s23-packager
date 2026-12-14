@@ -1,4 +1,5 @@
 import { createPackageFlyerServerModel } from '../_shared/packageFlyerModel.ts';
+import { FLYER_PACKAGE_ITEMS_MAX } from '../_shared/flyerItemsContract.ts';
 import {
   corsHeaders,
   createFlyerHandler,
@@ -36,6 +37,7 @@ export function createPackageFlyerHandler(deps: PackageFlyerDependencies) {
         modelInvalidCode: 'PACKAGE_DATA_INVALID',
         modelInvalidMessage: 'Reveja os dados comerciais do pacote.',
       },
+      itemsMax: FLYER_PACKAGE_ITEMS_MAX,
       buildModel: (record, subtitle, items) =>
         createPackageFlyerServerModel(record as { base_currency: unknown; data: unknown }, subtitle, items),
       // O contrato atual do worker de pacotes não conhece discriminador de template.

@@ -1,40 +1,57 @@
-import type { Currency, Quotation, ServiceItem } from '../types/index.ts';
+import type { Currency, Quotation, ServiceItem, TransportDirection } from '../types/index.ts';
 import { toPtPT } from '../lib/ptPT.ts';
 import { calculatePricePerPerson, formatMoney, roundMoney } from './financeService.ts';
-import { normalizeLegacyToNewStructure } from './legacyAdapterService.ts';
+import {
+  calculateNightsBetweenDates,
+  normalizeLegacyToNewStructure,
+  resolveTransportDirection,
+} from './legacyAdapterService.ts';
 import {
   FLYER_ITEM_LABEL_MAX,
   FLYER_ITEMS_MAX,
+  FLYER_MAX_LODGING_STAYS,
+  FLYER_MAX_TRANSPORT_LEGS,
+  internalTermProblem,
   itemContentProblem,
   normalizeItemLabel,
   type FlyerItem,
 } from '../../supabase/functions/_shared/flyerItemsContract.ts';
 import {
   deriveFlyerItems,
+  deriveNotIncludedLines,
   formatMealPlan,
-  internalTermProblem,
+  hasTransportServiceData,
   resolveFlyerServices,
+  routeFromService,
   validDate,
 } from './flyerCommercialModel.ts';
 import {
-  NOT_INCLUDED_MAX_LENGTH,
   depositOverSalePriceWarning,
   formatBalanceDueDate,
   formatProposalDate,
-  normalizeNotIncluded,
   parseDepositAmount,
   resolveProposalDate,
 } from './quotationFlyerFields.ts';
 
 /** Contrato público da lâmina de cotação (proposta de viagem 9:16). */
 export interface TransportLeg {
+  direction: TransportDirection;
   carrier: string;
-  date: string;
+  /** `DD/MM/AAAA`; ausente em trechos múltiplos antigos sem data própria. */
+  date?: string;
   route: string;
   departureTime?: string;
   arrivalTime?: string;
   fareLabel?: string;
   baggage?: string;
+}
+
+export interface LodgingStay {
+  name: string;
+  /** Período curto; ausente em múltiplas estadias antigas sem datas próprias. */
+  dateRange?: string;
+  nights?: string;
+  mealPlan?: string;
 }
 
 export interface QuotationFlyerModel {
@@ -55,17 +72,12 @@ export interface QuotationFlyerModel {
     infants: number;
     label: string;
   };
-  transport: {
-    outbound: TransportLeg;
-    inbound: TransportLeg;
-  } | null;
-  lodging: {
-    name: string;
-    dateRange: string;
-    nights: string;
-    mealPlan?: string;
-  } | null;
+  /** Todos os trechos na ordem dos serviços, incluindo intermédios e open-jaw. */
+  transport: TransportLeg[] | null;
+  /** Todas as estadias na ordem dos serviços. */
+  lodging: LodgingStay[] | null;
   included: FlyerItem[];
+  /** Linhas manuais (até 3) e linha automática da taxa local. */
   notIncluded: string[];
   price: {
     total: { amount: number; currency: Currency; formatted: string };
@@ -162,12 +174,6 @@ function fareLabel(adults: number, children: number): string | undefined {
   return label.length > FARE_LABEL_MAX ? undefined : label;
 }
 
-/** Códigos entre parênteses do `description` do transporte, ex.: `OPO — ORY`. */
-function routeFromDescription(description: string): string | undefined {
-  const codes = Array.from(description.matchAll(/\(([A-Z]{3})\)/g), match => match[1]);
-  return codes.length >= 2 ? `${codes[0]} — ${codes[1]}` : undefined;
-}
-
 function safeTime(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   const time = value.trim();
@@ -186,40 +192,55 @@ function safeBaggage(notes: unknown, warnings: string[]): string | undefined {
   return label;
 }
 
-function findTransport(services: ServiceItem[], type: 'outbound_transport' | 'inbound_transport'): ServiceItem | undefined {
-  return services.find(service =>
-    service?.type === type && typeof service.description === 'string' && service.description.trim().length > 0
-  );
-}
-
 interface TransportContext {
   origin: string;
   destination: string;
   start: string;
   end: string;
   fare: string | undefined;
+  /** Com mais de dois trechos, não repetir o período global nos que não têm data própria. */
+  allowGlobalFallback: boolean;
 }
 
-function buildLeg(
-  service: ServiceItem | undefined,
-  type: 'outbound_transport' | 'inbound_transport',
-  context: TransportContext,
-  warnings: string[]
-): TransportLeg {
-  const outbound = type === 'outbound_transport';
-  const description = typeof service?.description === 'string' ? service.description : '';
-  const fallbackRoute = outbound
-    ? `${context.origin} — ${context.destination}`
-    : `${context.destination} — ${context.origin}`;
-  const route = (routeFromDescription(description) ?? fallbackRoute).slice(0, ROUTE_MAX);
-  const carrier = (normalizeItemLabel(service?.carrier) || 'Voo').slice(0, CARRIER_MAX);
-  const date = formatIsoDate(outbound ? context.start : context.end);
-  const departureTime = safeTime(service?.departureTime);
-  const arrivalTime = safeTime(service?.arrivalTime);
-  const baggage = safeBaggage(service?.notes, warnings);
+function buildLeg(service: ServiceItem, context: TransportContext, warnings: string[]): TransportLeg {
+  const direction = resolveTransportDirection(service) ?? 'outbound';
+  const description = typeof service.description === 'string' ? service.description : '';
+  const fallbackRoute = direction === 'inbound'
+    ? `${context.destination} — ${context.origin}`
+    : `${context.origin} — ${context.destination}`;
+  let route = routeFromService(service.origin, service.destination, description, ' — ') ?? fallbackRoute;
+  const routeProblem = itemContentProblem(route) ?? internalTermProblem(route);
+  if (routeProblem) {
+    warnings.push('Rota do transporte omitida: retire termos internos, preços ou contactos antes de divulgar.');
+    route = fallbackRoute;
+  }
+  if (route.length > ROUTE_MAX) {
+    warnings.push('Rota do transporte reduzida para caber na lâmina.');
+    route = route.slice(0, ROUTE_MAX);
+  }
+  const rawCarrier = normalizeItemLabel(service.carrier);
+  let carrier = 'Voo';
+  if (rawCarrier) {
+    const carrierProblem = itemContentProblem(rawCarrier) ?? internalTermProblem(rawCarrier);
+    if (carrierProblem) {
+      warnings.push('Companhia do transporte omitida: retire termos internos, preços ou contactos antes de divulgar.');
+    } else {
+      carrier = rawCarrier.length > CARRIER_MAX ? rawCarrier.slice(0, CARRIER_MAX) : rawCarrier;
+      if (rawCarrier.length > CARRIER_MAX) {
+        warnings.push('Companhia do transporte reduzida para caber na lâmina.');
+      }
+    }
+  }
+  const ownDate = validDate(service.departureDate) ? formatIsoDate(service.departureDate) : undefined;
+  const fallbackDate = direction === 'inbound' ? context.end : context.start;
+  const date = ownDate ?? (context.allowGlobalFallback ? formatIsoDate(fallbackDate) : undefined);
+  const departureTime = safeTime(service.departureTime);
+  const arrivalTime = safeTime(service.arrivalTime);
+  const baggage = safeBaggage(service.notes, warnings);
   return {
+    direction,
     carrier,
-    date,
+    ...(date ? { date } : {}),
     route,
     ...(departureTime ? { departureTime } : {}),
     ...(arrivalTime ? { arrivalTime } : {}),
@@ -238,19 +259,30 @@ function deriveTransport(
   children: number,
   warnings: string[]
 ): QuotationFlyerModel['transport'] {
-  const outbound = findTransport(services, 'outbound_transport');
-  const inbound = findTransport(services, 'inbound_transport');
-  if (!outbound && !inbound) {
+  const transportServices = services.filter(service => service && hasTransportServiceData(service));
+  if (!transportServices.length) {
     warnings.push('Transporte não informado na cotação: o cartão de voos não será exibido.');
     return null;
   }
-  if (!outbound) warnings.push('Serviço de ida não informado: verifique o transporte da cotação.');
-  if (!inbound) warnings.push('Serviço de regresso não informado: verifique o transporte da cotação.');
-  const context: TransportContext = { origin, destination, start, end, fare: fareLabel(adults, children) };
-  return {
-    outbound: buildLeg(outbound, 'outbound_transport', context, warnings),
-    inbound: buildLeg(inbound, 'inbound_transport', context, warnings),
+  const directions = transportServices.map(service => resolveTransportDirection(service) ?? 'outbound');
+  const classicPair = transportServices.length === 2 &&
+    directions.includes('outbound') && directions.includes('inbound');
+  const context: TransportContext = {
+    origin,
+    destination,
+    start,
+    end,
+    fare: fareLabel(adults, children),
+    allowGlobalFallback: transportServices.length === 1 || classicPair,
   };
+  const legs = transportServices.map(service => buildLeg(service, context, warnings));
+  if (!legs.some(leg => leg.direction === 'outbound')) {
+    warnings.push('Serviço de ida não informado: verifique o transporte da cotação.');
+  }
+  if (!legs.some(leg => leg.direction === 'inbound')) {
+    warnings.push('Serviço de regresso não informado: verifique o transporte da cotação.');
+  }
+  return legs;
 }
 
 function deriveLodging(
@@ -260,50 +292,51 @@ function deriveLodging(
   durationNights: unknown,
   warnings: string[]
 ): QuotationFlyerModel['lodging'] {
-  const service = services.find(item =>
+  const accommodationServices = services.filter(item =>
     item?.type === 'accommodation' && typeof item.description === 'string' && item.description.trim().length > 0
   );
-  if (!service) {
+  if (!accommodationServices.length) {
     warnings.push('Alojamento não informado na cotação: o cartão de alojamento não será exibido.');
     return null;
   }
-
-  // O nome do hotel sai sem os códigos entre parênteses do cadastro.
-  const rawName = normalizeItemLabel(service.description.replace(/\([^)]*\)/g, ' ')) || 'Alojamento';
-  const name = rawName.slice(0, LODGING_NAME_MAX);
-  if (name !== rawName) warnings.push('Nome do alojamento reduzido para caber na lâmina.');
 
   const nightsFromHeader = typeof durationNights === 'number' && Number.isInteger(durationNights) && durationNights >= 0
     ? durationNights
     : Math.max(0, Math.round(
       (new Date(`${end}T00:00:00Z`).getTime() - new Date(`${start}T00:00:00Z`).getTime()) / 86_400_000
     ));
-  const nights = plural(nightsFromHeader, 'noite', 'noites');
+  const single = accommodationServices.length === 1;
 
-  const meal = formatMealPlan(service.mealPlan);
-  const dateRange = formatShortPeriod(start, end);
-  return {
-    name,
-    dateRange: dateRange.slice(0, DATE_RANGE_MAX),
-    nights: nights.slice(0, NIGHTS_MAX),
-    ...(meal && meal.length <= MEAL_PLAN_MAX ? { mealPlan: meal } : {}),
-  };
-}
+  return accommodationServices.map(service => {
+    // O nome do hotel sai sem os códigos entre parênteses do cadastro.
+    const rawName = normalizeItemLabel(service.description.replace(/\([^)]*\)/g, ' ')) || 'Alojamento';
+    const name = rawName.slice(0, LODGING_NAME_MAX);
+    if (name !== rawName) warnings.push('Nome do alojamento reduzido para caber na lâmina.');
 
-function deriveNotIncluded(value: unknown, warnings: string[]): string[] {
-  const lines: string[] = [];
-  for (const raw of normalizeNotIncluded(value)) {
-    // Texto público: pode citar o preço do item, nunca custos ou fornecedores.
-    const line = normalizeItemLabel(raw).slice(0, NOT_INCLUDED_MAX_LENGTH);
-    if (!line || lines.includes(line)) continue;
-    if (internalTermProblem(line)) {
-      warnings.push('Linha do "Não incluído" omitida: retire termos internos como fornecedor ou custo.');
-      continue;
+    const checkIn = validDate(service.checkIn) ? service.checkIn : undefined;
+    const checkOut = validDate(service.checkOut) ? service.checkOut : undefined;
+    let dateRange: string | undefined;
+    let nightsValue: number | undefined;
+    if (checkIn && checkOut && checkOut >= checkIn) {
+      dateRange = formatShortPeriod(checkIn, checkOut);
+      nightsValue = calculateNightsBetweenDates(checkIn, checkOut);
+    } else if (single) {
+      dateRange = formatShortPeriod(start, end);
+      nightsValue = nightsFromHeader;
+    } else if (checkIn) {
+      dateRange = formatIsoDate(checkIn);
+    } else if (checkOut) {
+      dateRange = formatIsoDate(checkOut);
     }
-    lines.push(line);
-  }
-  if (!lines.length) warnings.push('Lista de não incluídos vazia: o bloco "Não incluído" não será exibido.');
-  return lines;
+    const nights = nightsValue !== undefined ? plural(nightsValue, 'noite', 'noites') : undefined;
+    const meal = formatMealPlan(service.mealPlan);
+    return {
+      name,
+      ...(dateRange ? { dateRange: dateRange.slice(0, DATE_RANGE_MAX) } : {}),
+      ...(nights ? { nights: nights.slice(0, NIGHTS_MAX) } : {}),
+      ...(meal && meal.length <= MEAL_PLAN_MAX ? { mealPlan: meal } : {}),
+    };
+  });
 }
 
 /** Converte a derivação comercial nos itens do contrato: até 6 rótulos de 40 caracteres. */
@@ -395,7 +428,21 @@ export function createQuotationFlyer(quote: Quotation): QuotationFlyerResult {
   if (period.length > PERIOD_MAX) warnings.push('Período longo demais para a lâmina.');
 
   const included = deriveIncluded(data, flyerServices, isLegacy, warnings);
-  const notIncluded = deriveNotIncluded(data.notIncluded, warnings);
+  const notIncluded = deriveNotIncludedLines(data.notIncluded, data.localTaxNotes, warnings);
+  const transportCount = flyerServices.filter(service => service && hasTransportServiceData(service)).length;
+  const lodgingCount = flyerServices.filter(item =>
+    item?.type === 'accommodation' && typeof item.description === 'string' && item.description.trim().length > 0
+  ).length;
+  if (transportCount > FLYER_MAX_TRANSPORT_LEGS) {
+    errors.push(
+      `A lâmina de cotação aceita até ${FLYER_MAX_TRANSPORT_LEGS} trechos de transporte (tem ${transportCount}). Divida a proposta em mais de uma lâmina.`
+    );
+  }
+  if (lodgingCount > FLYER_MAX_LODGING_STAYS) {
+    errors.push(
+      `A lâmina de cotação aceita até ${FLYER_MAX_LODGING_STAYS} estadias (tem ${lodgingCount}). Divida a proposta em mais de uma lâmina.`
+    );
+  }
 
   if (errors.length || !validDate(start) || !validDate(end) || !validTotal) {
     return { model: null, errors, warnings };

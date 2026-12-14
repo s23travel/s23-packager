@@ -139,7 +139,7 @@ async function run() {
     await click('Gerar lâmina');
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
     assert(window.flyerFlowTest.previews.length === 2, 'A prévia final não foi regenerada após editar os serviços');
-    const publishButton = Array.from(container.querySelectorAll('button')).find(item => item.textContent?.includes('Salvar lâmina no pacote')) as HTMLButtonElement | undefined;
+    const publishButton = Array.from(container.querySelectorAll('button')).find(item => item.textContent?.includes('Guardar lâmina no pacote')) as HTMLButtonElement | undefined;
     assert(publishButton && !publishButton.disabled, 'A gravação não ficou disponível após gerar a prévia final');
     await click('Guardar lâmina no pacote');
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });

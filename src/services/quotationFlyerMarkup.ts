@@ -1,4 +1,5 @@
-import type { QuotationFlyerModel, TransportLeg } from './quotationFlyerService';
+import type { QuotationFlyerModel, TransportLeg, LodgingStay } from './quotationFlyerService';
+import type { TransportDirection } from '../types/index';
 import { escapeHtml, flyerLogo, flyerPhoto } from './flyerMarkupShared';
 
 /**
@@ -14,15 +15,44 @@ const infoIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy
 // Círculo preenchido com o visto branco, como no template aprovado.
 const checkIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="m7 12.4 3.2 3.2L17 8.6" fill="none" stroke="var(--color-on-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-function legMarkup(label: string, leg: TransportLeg | undefined): string {
-  if (!leg) return '';
+const DIRECTION_LABELS: Record<TransportDirection, string> = {
+  outbound: 'Ida',
+  inbound: 'Regresso',
+  intermediate: 'Trecho intermédio',
+};
+
+function legMarkup(leg: TransportLeg): string {
   const time = leg.departureTime && leg.arrivalTime
     ? `${leg.departureTime} — ${leg.arrivalTime}`
     : leg.departureTime ?? leg.arrivalTime ?? '';
-  return `<div class="quotation-flyer__leg">`
-    + `<p class="quotation-flyer__leg-label">${label} · ${escapeHtml(leg.date)}</p>`
+  const label = DIRECTION_LABELS[leg.direction] ?? 'Ida';
+  const labelText = leg.date ? `${label} · ${leg.date}` : label;
+  const fare = leg.fareLabel ? `<span class="quotation-flyer__leg-fare">${escapeHtml(leg.fareLabel)}</span>` : '';
+  const baggage = leg.baggage ? `<strong class="quotation-flyer__leg-baggage">${escapeHtml(leg.baggage)}</strong>` : '';
+  const extras = fare || baggage
+    ? `<p class="quotation-flyer__leg-extras">${fare}${baggage}</p>`
+    : '';
+  return `<div class="quotation-flyer__leg" data-direction="${escapeHtml(leg.direction)}">`
+    + `<p class="quotation-flyer__leg-label">${escapeHtml(labelText)}</p>`
     + `<p class="quotation-flyer__leg-route">${escapeHtml(leg.route)}</p>`
-    + (time ? `<p class="quotation-flyer__leg-time">${escapeHtml(time)}</p>` : '')
+    + `<p class="quotation-flyer__leg-meta">`
+    + `<span class="quotation-flyer__leg-carrier">${escapeHtml(leg.carrier)}</span>`
+    + (time ? `<span class="quotation-flyer__leg-time">${escapeHtml(time)}</span>` : '')
+    + `</p>`
+    + extras
+    + `</div>`;
+}
+
+function stayMarkup(stay: LodgingStay): string {
+  const nights = stay.nights
+    ? `<span class="quotation-flyer__nights">${escapeHtml(stay.nights)}</span>`
+    : '';
+  return `<div class="quotation-flyer__stay">`
+    + `<div class="quotation-flyer__stay-head">`
+    + `<p class="quotation-flyer__lodging-name">${escapeHtml(stay.name)}</p>${nights}`
+    + `</div>`
+    + (stay.dateRange ? `<p class="quotation-flyer__lodging-dates">${escapeHtml(stay.dateRange)}</p>` : '')
+    + (stay.mealPlan ? `<p class="quotation-flyer__lodging-meal">${escapeHtml(stay.mealPlan)}</p>` : '')
     + `</div>`;
 }
 
@@ -44,46 +74,39 @@ function notIncludedMarkup(lines: string[]): string {
     + `</div>`;
 }
 
-/** Cartão de voos: companhia, ida/regresso, tarifa e bagagem. */
+/** Cartão de voos/transportes: um bloco por trecho, com dados próprios. */
 function flightsCard(model: QuotationFlyerModel): string {
-  const transport = model.transport;
-  if (!transport) return '';
-  const carriers = Array.from(new Set([transport.outbound.carrier, transport.inbound.carrier])).join(' · ');
-  const fare = transport.outbound.fareLabel ?? transport.inbound.fareLabel;
-  const baggage = transport.outbound.baggage ?? transport.inbound.baggage;
-  const fareBox = fare || baggage
-    ? `<div class="quotation-flyer__fare">${fare ? `<span>${escapeHtml(fare)}</span>` : ''}${baggage ? `<strong>${escapeHtml(baggage)}</strong>` : ''}</div>`
-    : '';
+  const legs = model.transport;
+  if (!legs || !legs.length) return '';
   return `<section class="quotation-flyer__card quotation-flyer__card--flights" aria-label="Voos">`
-    + `<h2 class="quotation-flyer__card-title"><span>Voos <span class="quotation-flyer__carrier">${escapeHtml(carriers)}</span></span></h2>`
-    + legMarkup('Ida', transport.outbound)
-    + legMarkup('Regresso', transport.inbound)
-    + fareBox
+    + `<h2 class="quotation-flyer__card-title"><span>Voos</span></h2>`
+    + legs.map(legMarkup).join('')
     + `</section>`;
 }
 
-/** Cartão de hospedagem e, abaixo dele, os blocos incluído/não incluído. */
+/** Cartão de alojamento (uma estadia por bloco) e blocos incluído/não incluído. */
 function lodgingCard(model: QuotationFlyerModel): string {
-  const lodging = model.lodging;
+  const stays = model.lodging ?? [];
   const included = includedMarkup(model.included);
   const notIncluded = notIncludedMarkup(model.notIncluded);
-  if (!lodging && !included && !notIncluded) return '';
-  const modifier = lodging ? 'quotation-flyer__card--lodging' : 'quotation-flyer__card--extras';
-  const label = lodging ? 'Alojamento' : 'Serviços da proposta';
-  const nights = lodging?.nights
-    ? `<span class="quotation-flyer__nights">${escapeHtml(lodging.nights)}</span>`
-    : '';
-  const meta = lodging
-    ? `<div class="quotation-flyer__lodging-meta">`
-      + `<p class="quotation-flyer__lodging-name">${escapeHtml(lodging.name)}</p>`
-      + `<p class="quotation-flyer__lodging-dates">${escapeHtml(lodging.dateRange)}</p>`
-      + (lodging.mealPlan ? `<p class="quotation-flyer__lodging-meal">${escapeHtml(lodging.mealPlan)}</p>` : '')
-      + `</div>`
-    : '';
+  if (!stays.length && !included && !notIncluded) return '';
+  const modifier = stays.length ? 'quotation-flyer__card--lodging' : 'quotation-flyer__card--extras';
+  const label = stays.length ? 'Alojamento' : 'Serviços da proposta';
   return `<section class="quotation-flyer__card ${modifier}" aria-label="${escapeHtml(label)}">`
-    + `<h2 class="quotation-flyer__card-title"><span>${escapeHtml(label)}</span>${nights}</h2>`
-    + meta + included + notIncluded
+    + `<h2 class="quotation-flyer__card-title"><span>${escapeHtml(label)}</span></h2>`
+    + stays.map(stayMarkup).join('') + included + notIncluded
     + `</section>`;
+}
+
+/** Escolhe a densidade para o conteúdo caber na mesma lâmina sem cortar. */
+function densityClasses(model: QuotationFlyerModel): string {
+  const legs = model.transport?.length ?? 0;
+  const stays = model.lodging?.length ?? 0;
+  const load = legs * 3 + stays * 3 + model.included.length + model.notIncluded.length;
+  const tight = load >= 26 || legs >= 5 || stays >= 4;
+  if (tight) return ' quotation-flyer--dense quotation-flyer--tight';
+  const dense = legs > 2 || stays > 1 || model.included.length >= 5 || load >= 17;
+  return dense ? ' quotation-flyer--dense' : '';
 }
 
 /** Proposta de viagem completa, pronta para a prévia e para o renderer. */
@@ -102,8 +125,8 @@ export function renderQuotationFlyerMarkup(model: QuotationFlyerModel, logoUrl: 
       + `<strong class="quotation-flyer__deposit">${escapeHtml(model.deposit.formatted)} de sinal por pessoa</strong>`
       + (model.balanceDueDate ? `<span class="quotation-flyer__balance">+ restante do valor até ${escapeHtml(model.balanceDueDate)}</span>` : '')
     : '';
-  // Listas longas entram em modo compacto para o grupo inferior não sair da área segura.
-  const dense = model.included.length >= 5 || model.notIncluded.length >= 3 ? ' quotation-flyer--dense' : '';
+  // Listas/itinerários longos entram em modo compacto para o grupo inferior não sair da área segura.
+  const dense = densityClasses(model);
   return `<article class="quotation-flyer${dense}" aria-label="Proposta de viagem S23 Travel">`
     + `<header class="quotation-flyer__hero">${photo}<div class="quotation-flyer__hero-inner">`
     + `<div class="quotation-flyer__top">${flyerLogo(logoUrl, 'quotation-flyer__logo')}`

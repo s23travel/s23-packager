@@ -4,10 +4,24 @@ import type { NormalizedPackageData, PackageData, QuotationData, ServiceItem } f
 import {
   FLYER_ITEM_LABEL_MAX,
   FLYER_ITEMS_MAX,
+  FLYER_PACKAGE_ITEMS_MAX,
+  internalTermProblem,
   itemContentProblem,
   normalizeItemLabel,
   type FlyerItem,
 } from '../../supabase/functions/_shared/flyerItemsContract.ts';
+import {
+  NOT_INCLUDED_MAX_LENGTH,
+  normalizeNotIncluded,
+  notIncludedComparisonKey,
+  resolvePublicLocalTaxLine,
+} from './quotationFlyerFields.ts';
+import {
+  inferCarrierFromDescription,
+  inferRouteFromDescription,
+} from './legacyAdapterService.ts';
+
+export { internalTermProblem };
 
 /**
  * Derivação comercial partilhada entre a lâmina de pacote e a lâmina de cotação.
@@ -119,16 +133,6 @@ function accommodationItemText(mealPlan?: string | null): AccommodationItemText 
   return { label };
 }
 
-/** Termos operacionais que nunca podem virar texto público. */
-const INTERNAL_TERMS = /\b(?:custos?|lucros?|margem|comiss[aã]o|fornecedor(?:es)?|supplier|confidencial|sigilos[oa]s?|intern[oa]s?|n[aã]o divulgar|nao divulgar)\b/iu;
-
-/** Problema de conteúdo interno, ou `null` quando o texto pode ser publicado. */
-export function internalTermProblem(value: string): string | null {
-  return INTERNAL_TERMS.test(value)
-    ? 'Retire termos internos como fornecedor, custo ou margem.'
-    : null;
-}
-
 export function safePaymentConditions(value: string): string | undefined {
   const payment = value.trim().replace(/\s+/g, ' ');
   const hasPaymentTerm = /(?:^|[^\p{L}\p{N}])(?:à vista|a vista|\d{1,2}x|entrada|saldo|restante|parcelas?|vezes|juros|cart[aã]o|pix|boleto|transfer[êe]ncia)(?=$|[^\p{L}\p{N}])/iu.test(payment);
@@ -153,7 +157,222 @@ export function resolveFlyerServices(
 }
 
 /**
- * Derivação serviço→item da lista "Serviços apresentados".
+ * Extrai a rota pública de um serviço: campos estruturados primeiro, depois
+ * códigos IATA entre parênteses (todos, sem cortar no segundo), setas `X → Y`
+ * ou códigos separados por travessão. Devolve os pontos já unidos pelo separador.
+ */
+export function routeFromService(
+  origin: string | undefined,
+  destination: string | undefined,
+  description: string | undefined,
+  separator: string
+): string | undefined {
+  const from = typeof origin === 'string' ? origin.trim() : '';
+  const to = typeof destination === 'string' ? destination.trim() : '';
+  if (from && to) return `${from}${separator}${to}`;
+
+  const text = typeof description === 'string' ? description.trim() : '';
+  if (!text) return undefined;
+
+  const codes = Array.from(text.matchAll(/\(([A-Z]{3})\)/g), match => match[1])
+    .filter((code, index, all) => index === 0 || code !== all[index - 1]);
+  if (codes.length >= 2) return codes.join(separator);
+
+  const inferred = inferRouteFromDescription(text);
+  if (inferred.origin && inferred.destination) return `${inferred.origin}${separator}${inferred.destination}`;
+  return undefined;
+}
+
+/** Normaliza as linhas manuais e acrescenta a taxa local fora do limite de 3. */
+export function deriveNotIncludedLines(
+  value: unknown,
+  localTaxNotes: unknown,
+  warnings: string[],
+  options: { warnEmpty: boolean } = { warnEmpty: true }
+): string[] {
+  const lines: string[] = [];
+  for (const raw of normalizeNotIncluded(value)) {
+    // Texto público: pode citar o preço do item, nunca custos ou fornecedores.
+    const line = normalizeItemLabel(raw).slice(0, NOT_INCLUDED_MAX_LENGTH);
+    if (!line || lines.includes(line)) continue;
+    const problem = internalTermProblem(line);
+    if (problem) {
+      warnings.push(`Linha do "Não incluído" omitida: ${problem}`);
+      continue;
+    }
+    lines.push(line);
+  }
+  const tax = resolvePublicLocalTaxLine(localTaxNotes);
+  if (tax.omittedReason) {
+    warnings.push(`Taxa local omitida do "Não incluído": ${tax.omittedReason}`);
+  } else if (tax.line) {
+    const taxKey = notIncludedComparisonKey(tax.line);
+    if (!lines.some(existing => notIncludedComparisonKey(existing) === taxKey)) {
+      lines.push(tax.line);
+      if (tax.truncated) {
+        warnings.push(`Taxa local reduzida para caber na lâmina (limite de ${NOT_INCLUDED_MAX_LENGTH} caracteres).`);
+      }
+    }
+  }
+  if (!lines.length && options.warnEmpty) {
+    warnings.push('Lista de não incluídos vazia: o bloco "Não incluído" não será exibido.');
+  }
+  return lines;
+}
+
+/** Indica se um serviço de transporte tem dados suficientes para aparecer na peça. */
+export function hasTransportServiceData(service: ServiceItem): boolean {
+  if (!service || (service.type !== 'outbound_transport' && service.type !== 'inbound_transport')) return false;
+  const description = typeof service.description === 'string' ? service.description.trim() : '';
+  const origin = typeof service.origin === 'string' ? service.origin.trim() : '';
+  const destination = typeof service.destination === 'string' ? service.destination.trim() : '';
+  const carrier = typeof service.carrier === 'string' ? service.carrier.trim() : '';
+  return Boolean(
+    description || (origin && destination) || carrier ||
+    service.departureDate || service.departureTime || service.arrivalTime
+  );
+}
+
+/** Evidência explícita de aéreo: descrição, companhia reconhecida ou rota IATA estruturada. */
+export function isAirTransportService(
+  service: ServiceItem,
+  isLegacy: boolean,
+  legacy: PackageData['outboundTransport'] | PackageData['inboundTransport'] | undefined
+): boolean {
+  if (legacy) return legacy.type === 'flight';
+  const description = typeof service.description === 'string' ? toPtPT(service.description) : '';
+  const carrier = typeof service.carrier === 'string' ? service.carrier : '';
+  const combined = `${description} ${carrier}`;
+  if (/\b(voo|a[eé]reo|aeronave|flight)\b/i.test(description)) return true;
+  if (/\b(comboio|trem|train|autocarro|[oô]nibus|bus|barco|ferry|transfer)\b/i.test(combined)) return false;
+  if (!isLegacy && typeof service.carrier === 'string' && inferCarrierFromDescription(service.carrier)) return true;
+  const origin = typeof service.origin === 'string' ? service.origin.trim() : '';
+  const destination = typeof service.destination === 'string' ? service.destination.trim() : '';
+  return /^[A-Z]{3}$/.test(origin) && /^[A-Z]{3}$/.test(destination);
+}
+
+/** Nome público do alojamento: sem os códigos entre parênteses do cadastro. */
+function publicLodgingName(description: string): string {
+  return normalizeItemLabel(description.replace(/\([^)]*\)/g, ' '));
+}
+
+/**
+ * Rótulo do pacote para uma estadia: prioridade ao nome do hotel e regime só
+ * quando cabe no limite de 40 caracteres; se não couber, mantém o nome.
+ */
+function packageAccommodationLabel(description: string, mealPlan: string | undefined | null, warnings: string[]): string {
+  const rawName = publicLodgingName(description) || 'Alojamento';
+  let base = rawName;
+  const nameProblem = itemContentProblem(rawName);
+  if (nameProblem) {
+    warnings.push(`Nome do alojamento omitido: ${nameProblem}`);
+    base = 'Alojamento';
+  }
+  if (base.length > FLYER_ITEM_LABEL_MAX) {
+    base = `${base.slice(0, FLYER_ITEM_LABEL_MAX - 1)}…`;
+    warnings.push('Nome do alojamento reduzido para caber na lâmina.');
+  }
+  const accommodation = accommodationItemText(mealPlan);
+  if (accommodation.problem) warnings.push(accommodation.problem);
+  if (accommodation.label.startsWith(MEAL_PREFIX)) {
+    const mealText = accommodation.label.slice(MEAL_PREFIX.length);
+    const withMeal = `${base} com ${mealText}`;
+    if (withMeal.length <= FLYER_ITEM_LABEL_MAX && !itemContentProblem(withMeal)) return withMeal;
+  }
+  return base;
+}
+
+/** Rótulo do pacote para um trecho: tipo + rota estruturada/extraída, se couber. */
+function packageTransportLabel(service: ServiceItem, air: boolean, warnings: string[]): string {
+  const prefix = air ? 'Aéreo' : 'Transporte';
+  const route = routeFromService(service.origin, service.destination, service.description, '→');
+  if (route) {
+    const label = `${prefix} ${route}`;
+    const problem = itemContentProblem(label);
+    if (!problem && label.length <= FLYER_ITEM_LABEL_MAX) return label;
+    if (problem) {
+      warnings.push(`Rota do transporte omitida da lâmina de pacote: ${problem}`);
+    } else {
+      warnings.push(`Rota do transporte omitida da lâmina de pacote: excede ${FLYER_ITEM_LABEL_MAX} caracteres.`);
+    }
+  }
+  return prefix;
+}
+
+/**
+ * Derivação detalhada da lâmina de pacote: um item por alojamento (nome do
+ * hotel primeiro) e um por trecho de transporte, sem colapsar em categorias
+ * genéricas. Serviços adicionais e restantes mantêm as regras públicas.
+ */
+export function derivePackageFlyerItems(
+  data: PackageData | QuotationData,
+  services: ServiceItem[],
+  isLegacy: boolean,
+  warnings: string[]
+): FlyerItem[] {
+  const items: FlyerItem[] = [];
+  let lodgingIndex = 0;
+  const add = (kind: FlyerItem['kind'], label: string) => {
+    if (!items.some(item => item.kind === kind && item.label === label)) items.push({ kind, label });
+  };
+  const addAdditional = (description: string) => {
+    const label = normalizeItemLabel(toPtPT(description));
+    if (!label) return;
+    const problem = itemContentProblem(label);
+    if (problem) {
+      warnings.push(`Serviço adicional omitido: ${problem}`);
+      return;
+    }
+    add('additional', label);
+  };
+  for (const service of services) {
+    if (!service) continue;
+    const isTransport = service.type === 'outbound_transport' || service.type === 'inbound_transport';
+    const hasDescription = typeof service.description === 'string' && service.description.trim().length > 0;
+    if (!isTransport && !hasDescription) continue;
+    if (hasDescription && /\b(n[aã]o (?:inclu[ií]d[oa]|inclus[oa])|sem inclus[aã]o)\b/i.test(service.description)) {
+      warnings.push('Serviço marcado como não incluído foi omitido.');
+      continue;
+    }
+    if (isTransport) {
+      const legacy = isLegacy ? (service.type === 'outbound_transport' ? data.outboundTransport : data.inboundTransport) : undefined;
+      if (isLegacy && !legacy) { warnings.push('Transporte financeiro omitido: confirme o serviço incluído.'); continue; }
+      if (!hasDescription && !hasTransportServiceData(service)) {
+        warnings.push('Transporte sem dados suficientes foi omitido; preencha a descrição ou a rota.');
+        continue;
+      }
+      const air = isAirTransportService(service, isLegacy, legacy);
+      add(air ? 'air' : 'transport', packageTransportLabel(service, air, warnings));
+    } else if (service.type === 'accommodation') {
+      if (isLegacy && lodgingIndex++ >= (data.lodging?.length || 0)) { warnings.push('Alojamento financeiro omitido: confirme o serviço incluído.'); continue; }
+      add('accommodation', packageAccommodationLabel(service.description, service.mealPlan, warnings));
+    } else if (isLegacy) {
+      warnings.push('Serviço financeiro omitido: confirme o serviço incluído.');
+    } else if (service.type === 'taxes') {
+      warnings.push('Taxa omitida da lâmina: confirme se está incluída no pacote.');
+    } else if (service.type === 'transfer') add('transfer', 'Transfer');
+    else if (service.type === 'insurance') add('insurance', 'Seguro de viagem');
+    else if (service.type === 'additional') {
+      addAdditional(service.description);
+    } else if (service.type === 'other') {
+      warnings.push('Serviço de "outros custos" omitido; adicione-o em "Serviços apresentados" se estiver incluído.');
+    }
+  }
+  if (isLegacy) {
+    for (const service of data.additionalServices || []) {
+      if (service.included && typeof service.name === 'string') addAdditional(service.name);
+    }
+    if (data.transferService?.trim()) add('transfer', 'Transfer');
+  }
+  if (!items.length) warnings.push('Nenhum serviço confirmado para exibir.');
+  if (items.length > FLYER_PACKAGE_ITEMS_MAX) {
+    warnings.push(`A lâmina comporta ${FLYER_PACKAGE_ITEMS_MAX} serviços; remova ${items.length - FLYER_PACKAGE_ITEMS_MAX} em "Serviços apresentados".`);
+  }
+  return items;
+}
+
+/**
+ * Derivação serviço→item da lista resumida "Serviços apresentados" da cotação.
  * `warnings` recebe os serviços omitidos; o chamador decide os limites do contrato.
  */
 export function deriveFlyerItems(

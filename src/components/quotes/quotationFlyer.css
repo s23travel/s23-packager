@@ -217,12 +217,41 @@
   font-weight: var(--weight-bold);
   letter-spacing: var(--text-caption-tracking);
 }
+.quotation-flyer__leg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(var(--flyer-gap) * 0.25);
+  margin: 0;
+}
 .quotation-flyer__leg-time {
   margin: 0;
   color: var(--color-text);
   font-size: calc(var(--flyer-text-body) * 1.12);
   font-weight: var(--weight-bold);
   letter-spacing: var(--text-caption-tracking);
+}
+.quotation-flyer__leg-carrier {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: calc(var(--flyer-text-small) * 0.88);
+  line-height: var(--text-title-leading);
+}
+.quotation-flyer__leg-extras {
+  display: grid;
+  gap: calc(var(--flyer-gap) * 0.12);
+  margin: 0;
+}
+.quotation-flyer__leg-fare {
+  color: var(--color-text-muted);
+  font-size: calc(var(--flyer-text-small) * 0.82);
+  line-height: var(--text-title-leading);
+}
+.quotation-flyer__leg-baggage {
+  color: var(--color-text);
+  font-size: calc(var(--flyer-text-small) * 0.84);
+  font-weight: var(--weight-semibold);
+  line-height: var(--text-title-leading);
 }
 .quotation-flyer__fare {
   display: grid;
@@ -243,7 +272,22 @@
   line-height: var(--text-title-leading);
 }
 
-/* ---- Hospedagem ---------------------------------------------------------- */
+/* ---- Alojamento ---------------------------------------------------------- */
+.quotation-flyer__stay {
+  display: grid;
+  gap: calc(var(--flyer-gap) * 0.18);
+  padding-bottom: calc(var(--flyer-gap) * 0.8);
+  border-bottom: var(--border-hairline);
+}
+.quotation-flyer__stay + .quotation-flyer__stay {
+  padding-top: calc(var(--flyer-gap) * 0.3);
+}
+.quotation-flyer__stay-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: calc(var(--flyer-gap) * 0.4);
+}
 .quotation-flyer__nights {
   flex: none;
   padding: calc(var(--flyer-gap) * 0.18) calc(var(--flyer-gap) * 0.55);
@@ -428,9 +472,39 @@
   color: var(--color-secondary);
 }
 
-/* ---- Listas densas ------------------------------------------------------- */
+/* ---- Listas e itinerários densos ----------------------------------------- */
+.quotation-flyer--dense .quotation-flyer__sheet {
+  padding: calc(var(--flyer-padding) * 0.75) var(--flyer-padding) calc(var(--flyer-padding) * 0.55);
+}
+.quotation-flyer--dense .quotation-flyer__facts {
+  padding-bottom: calc(var(--flyer-padding) * 0.5);
+}
+.quotation-flyer--dense .quotation-flyer__cards {
+  gap: calc(var(--flyer-gap) * 0.45);
+  padding-top: calc(var(--flyer-padding) * 0.55);
+}
 .quotation-flyer--dense .quotation-flyer__card {
-  gap: calc(var(--flyer-gap) * 0.32);
+  gap: calc(var(--flyer-gap) * 0.28);
+}
+.quotation-flyer--dense .quotation-flyer__leg + .quotation-flyer__leg {
+  margin-top: calc(var(--flyer-gap) * 0.38);
+}
+.quotation-flyer--dense .quotation-flyer__leg-route {
+  font-size: calc(var(--flyer-text-body) * 0.9);
+}
+.quotation-flyer--dense .quotation-flyer__leg-time {
+  font-size: calc(var(--flyer-text-body) * 1.02);
+}
+.quotation-flyer--dense .quotation-flyer__leg-carrier,
+.quotation-flyer--dense .quotation-flyer__lodging-dates {
+  font-size: calc(var(--flyer-text-small) * 0.82);
+}
+.quotation-flyer--dense .quotation-flyer__lodging-name {
+  font-size: calc(var(--flyer-text-body) * 0.9);
+}
+.quotation-flyer--dense .quotation-flyer__stay {
+  gap: calc(var(--flyer-gap) * 0.1);
+  padding-bottom: calc(var(--flyer-gap) * 0.55);
 }
 .quotation-flyer--dense .quotation-flyer__included ul,
 .quotation-flyer--dense .quotation-flyer__not-included ul {
@@ -439,6 +513,107 @@
 .quotation-flyer--dense .quotation-flyer__included-item,
 .quotation-flyer--dense .quotation-flyer__not-included-item {
   font-size: calc(var(--flyer-text-small) * 0.82);
+}
+.quotation-flyer--dense .quotation-flyer__not-included {
+  gap: calc(var(--flyer-gap) * 0.3);
+  padding: calc(var(--flyer-padding) * 0.5);
+}
+
+/* Muitos trechos e estadias: compressão extra mantendo todo o conteúdo. */
+.quotation-flyer--tight .quotation-flyer__sheet {
+  margin-right: calc(var(--flyer-quotation-gutter) * 0.65);
+  margin-left: calc(var(--flyer-quotation-gutter) * 0.65);
+  padding: calc(var(--flyer-padding) * 0.55) calc(var(--flyer-padding) * 0.75) calc(var(--flyer-padding) * 0.45);
+  border-radius: calc(var(--flyer-radius) * 1.3);
+}
+.quotation-flyer--tight .quotation-flyer__facts {
+  gap: calc(var(--flyer-gap) * 0.5);
+  padding-bottom: calc(var(--flyer-padding) * 0.4);
+}
+.quotation-flyer--tight .quotation-flyer__fact span,
+.quotation-flyer--tight .quotation-flyer__label {
+  font-size: calc(var(--flyer-text-small) * 0.8);
+}
+.quotation-flyer--tight .quotation-flyer__fact strong {
+  font-size: calc(var(--flyer-text-body) * 0.82);
+}
+.quotation-flyer--tight .quotation-flyer__cards {
+  gap: calc(var(--flyer-gap) * 0.35);
+  padding-top: calc(var(--flyer-padding) * 0.4);
+}
+.quotation-flyer--tight .quotation-flyer__card {
+  gap: calc(var(--flyer-gap) * 0.18);
+}
+.quotation-flyer--tight .quotation-flyer__card--flights {
+  padding-right: calc(var(--flyer-gap) * 1.1);
+}
+.quotation-flyer--tight .quotation-flyer__card-title {
+  font-size: calc(var(--flyer-text-body) * 0.88);
+}
+.quotation-flyer--tight .quotation-flyer__card--flights .quotation-flyer__card-title {
+  margin-bottom: calc(var(--flyer-gap) * 0.1);
+  padding-bottom: calc(var(--flyer-gap) * 0.4);
+}
+.quotation-flyer--tight .quotation-flyer__leg {
+  gap: calc(var(--flyer-gap) * 0.05);
+}
+.quotation-flyer--tight .quotation-flyer__leg + .quotation-flyer__leg {
+  margin-top: calc(var(--flyer-gap) * 0.26);
+}
+.quotation-flyer--tight .quotation-flyer__leg-label {
+  font-size: calc(var(--flyer-text-small) * 0.74);
+}
+.quotation-flyer--tight .quotation-flyer__leg-route {
+  font-size: calc(var(--flyer-text-body) * 0.8);
+}
+.quotation-flyer--tight .quotation-flyer__leg-time {
+  font-size: calc(var(--flyer-text-body) * 0.9);
+}
+.quotation-flyer--tight .quotation-flyer__leg-carrier {
+  font-size: calc(var(--flyer-text-small) * 0.74);
+}
+.quotation-flyer--tight .quotation-flyer__leg-extras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(var(--flyer-gap) * 0.15);
+}
+.quotation-flyer--tight .quotation-flyer__leg-fare,
+.quotation-flyer--tight .quotation-flyer__leg-baggage {
+  font-size: calc(var(--flyer-text-small) * 0.72);
+}
+.quotation-flyer--tight .quotation-flyer__stay {
+  gap: calc(var(--flyer-gap) * 0.06);
+  padding-bottom: calc(var(--flyer-gap) * 0.4);
+}
+.quotation-flyer--tight .quotation-flyer__lodging-name {
+  font-size: calc(var(--flyer-text-body) * 0.8);
+}
+.quotation-flyer--tight .quotation-flyer__lodging-dates,
+.quotation-flyer--tight .quotation-flyer__lodging-meal {
+  font-size: calc(var(--flyer-text-small) * 0.76);
+}
+.quotation-flyer--tight .quotation-flyer__nights {
+  font-size: calc(var(--flyer-text-small) * 0.7);
+}
+.quotation-flyer--tight .quotation-flyer__included,
+.quotation-flyer--tight .quotation-flyer__not-included {
+  gap: calc(var(--flyer-gap) * 0.22);
+  margin-top: calc(var(--flyer-gap) * 0.15);
+}
+.quotation-flyer--tight .quotation-flyer__not-included {
+  padding: calc(var(--flyer-padding) * 0.4);
+}
+.quotation-flyer--tight .quotation-flyer__included ul,
+.quotation-flyer--tight .quotation-flyer__not-included ul {
+  gap: calc(var(--flyer-gap) * 0.12);
+}
+.quotation-flyer--tight .quotation-flyer__included-item,
+.quotation-flyer--tight .quotation-flyer__not-included-item {
+  font-size: calc(var(--flyer-text-small) * 0.74);
+}
+.quotation-flyer--tight .quotation-flyer__included-item svg {
+  width: calc(var(--flyer-text-small) * 0.78);
 }
 
 @media (prefers-reduced-motion: reduce) {

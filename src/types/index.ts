@@ -174,6 +174,18 @@ export const SERVICE_TYPE_LABELS: Record<ServiceType, string> = {
   other:              'Outros custos',
 };
 
+/**
+ * Sentido operacional de um serviço de transporte.
+ * Omitido em dados antigos: nesse caso deriva-se de `ServiceItem.type`.
+ */
+export type TransportDirection = 'outbound' | 'inbound' | 'intermediate';
+
+export const TRANSPORT_DIRECTION_LABELS: Record<TransportDirection, string> = {
+  outbound: 'Ida',
+  inbound: 'Regresso',
+  intermediate: 'Trecho intermédio',
+};
+
 export const VALID_SERVICE_TYPES: readonly ServiceType[] = [
   'outbound_transport',
   'inbound_transport',
@@ -198,14 +210,19 @@ export interface ServiceItem {
   quantity: number;
   notes?: string;
 
-  // Campos específicos para Transporte (ida / volta)
+  // Campos específicos para Transporte (ida / regresso / trecho intermédio)
+  transportDirection?: TransportDirection;
   carrier?: string;
+  departureDate?: string; // YYYY-MM-DD (data do voo/transporte)
+  origin?: string;
+  destination?: string;   // destino do transporte ou cidade do alojamento
   departureTime?: string; // HH:MM
   arrivalTime?: string;   // HH:MM
 
   // Campos específicos para Hospedagem
-  destination?: string;
   mealPlan?: string;
+  checkIn?: string;  // YYYY-MM-DD
+  checkOut?: string; // YYYY-MM-DD
 
   // Rastreabilidade e preservação na migração/adapter
   sourceField?: string;
@@ -713,6 +730,7 @@ export interface ImportedPackageData {
     route: string | null;
     company: string | null;
     flight: string | null;
+    departureDate?: string | null;
     departureTime: string | null;
     arrivalTime: string | null;
     amount?: number | null;
@@ -724,6 +742,7 @@ export interface ImportedPackageData {
     route: string | null;
     company: string | null;
     flight: string | null;
+    departureDate?: string | null;
     departureTime: string | null;
     arrivalTime: string | null;
     amount?: number | null;

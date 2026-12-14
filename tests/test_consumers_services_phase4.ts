@@ -108,7 +108,7 @@ runTest('1. Cotação nova estruturada com services[] gera mensagem WhatsApp com
   assert(msg.includes('💵 Investimento total: *1.950,00€*'));
   assert(msg.includes('💳 Entrada: 40% entrada + saldo em até 20 dias antes'));
   assert(msg.includes('Quarto com vista Torre Eiffel confirmado.'));
-  assert(msg.includes('Taxa local a pagar diretamente no alojamento: 5,20€ por pessoa/noite no hotel'));
+  assert(msg.includes('Taxa local: 5,20€ por pessoa/noite no hotel'));
   assert(msg.includes('Até a data da contratação podem ocorrer alterações sem controle da agência.'));
 });
 

@@ -52,7 +52,7 @@ const quotationRecord = {
     balanceDueDate: '2027-03-20',
     notIncluded: ['Taxa local de 34€ paga no hotel', 'Bagagem despachada'],
     paymentConditions: 'fornecedor secreto cobra 10x',
-    localTaxNotes: 'Taxa local interna 34€',
+    localTaxNotes: '3,30€ por pessoa/noite',
     customNotes: 'Observação interna do consultor',
     financials: {
       currency: 'EUR' as const,

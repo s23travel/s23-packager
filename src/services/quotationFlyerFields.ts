@@ -1,4 +1,8 @@
 import { roundMoney } from './financeService.ts';
+import {
+  internalTermProblem,
+  normalizeItemLabel,
+} from '../../supabase/functions/_shared/flyerItemsContract.ts';
 
 /**
  * Campos da proposta de viagem usados pela lâmina de cotação.
@@ -14,6 +18,11 @@ export interface QuotationFlyerFields {
 
 export const NOT_INCLUDED_MAX_ITEMS = 3;
 export const NOT_INCLUDED_MAX_LENGTH = 100;
+/** Linha automática da taxa local fica fora do limite das 3 linhas manuais. */
+export const NOT_INCLUDED_TOTAL_MAX_ITEMS = NOT_INCLUDED_MAX_ITEMS + 1;
+export const LOCAL_TAX_PREFIX = 'Taxa local: ';
+/** Limite explícito do texto livre da taxa local no formulário e na linha pública. */
+export const LOCAL_TAX_NOTES_MAX_LENGTH = NOT_INCLUDED_MAX_LENGTH;
 
 const ISO_DATE_PREFIX = /^(\d{4})-(\d{2})-(\d{2})/;
 
@@ -30,6 +39,60 @@ export function normalizeNotIncluded(value: unknown): string[] {
     .filter((line) => line.length > 0)
     .map((line) => line.slice(0, NOT_INCLUDED_MAX_LENGTH))
     .slice(0, NOT_INCLUDED_MAX_ITEMS);
+}
+
+/**
+ * Linha pública da taxa local: preserva o texto guardado e só acrescenta o
+ * prefixo «Taxa local: » quando o texto ainda não começa por «Taxa local».
+ */
+export function localTaxLine(localTaxNotes: unknown): string | undefined {
+  if (typeof localTaxNotes !== 'string') return undefined;
+  const text = localTaxNotes.trim();
+  if (!text) return undefined;
+  return /^taxa\s+local\b/i.test(text) ? text : `${LOCAL_TAX_PREFIX}${text}`;
+}
+
+/** Chave de comparação normalizada (sem acentos, caixa ou espaços repetidos). */
+export function notIncludedComparisonKey(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export interface PublicLocalTaxLine {
+  line?: string;
+  omittedReason?: string;
+  truncated?: boolean;
+}
+
+/**
+ * Linha pública da taxa local: normaliza, aplica a mesma política de conteúdo
+ * interno das linhas manuais (preços continuam permitidos) e limita a 100
+ * caracteres de forma explícita (o chamador decide se avisa da redução).
+ */
+export function resolvePublicLocalTaxLine(localTaxNotes: unknown): PublicLocalTaxLine {
+  const raw = localTaxLine(localTaxNotes);
+  if (!raw) return {};
+  const normalized = normalizeItemLabel(raw);
+  if (!normalized) return {};
+  const problem = internalTermProblem(normalized);
+  if (problem) return { omittedReason: problem };
+  if (normalized.length > NOT_INCLUDED_MAX_LENGTH) {
+    return { line: normalized.slice(0, NOT_INCLUDED_MAX_LENGTH), truncated: true };
+  }
+  return { line: normalized };
+}
+
+/** Acrescenta a linha automática da taxa local sem duplicar linhas manuais. */
+export function appendLocalTaxLine(lines: string[], localTaxNotes: unknown): string[] {
+  const result = resolvePublicLocalTaxLine(localTaxNotes);
+  if (!result.line) return lines;
+  const key = notIncludedComparisonKey(result.line);
+  if (lines.some(existing => notIncludedComparisonKey(existing) === key)) return lines;
+  return [...lines, result.line];
 }
 
 /**

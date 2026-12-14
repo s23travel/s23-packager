@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Package } from '../../types';
 import { createPackageFlyer } from '../../services/packageFlyerService';
+import { FLYER_PACKAGE_ITEMS_MAX } from '../../../supabase/functions/_shared/flyerItemsContract';
 import { flyerDownloadName } from '../../services/flyerDownload';
 import { PackageFlyerTemplate } from './PackageFlyerTemplate';
 import {
@@ -26,6 +27,7 @@ export function PackageFlyerCreator({ package: pkg, open: openProp, showToggle =
   const creator = useFlyerCreator({
     ownerId: pkg.id,
     open,
+    maxItems: FLYER_PACKAGE_ITEMS_MAX,
     createLocalModel: () => createPackageFlyer(pkg),
     getCurrentFlyer: getCurrentPackageFlyer,
     createServerPreview: request => createPackageFlyerServerPreview({
@@ -101,6 +103,7 @@ export function PackageFlyerCreator({ package: pkg, open: openProp, showToggle =
           onChange={creator.handleItemChange}
           onRemove={creator.handleItemRemove}
           onAdd={creator.handleItemAdd}
+          maxItems={FLYER_PACKAGE_ITEMS_MAX}
         />
         {creator.activeSuggestion && <FlyerServerPreview
           matches={creator.serverPreviewMatches}
@@ -125,6 +128,7 @@ export function PackageFlyerCreator({ package: pkg, open: openProp, showToggle =
           {flyer.model.deposit && <p><strong>Sinal:</strong> {flyer.model.deposit.formatted} por pessoa + restante até 10 dias antes</p>}
           {flyer.model.paymentConditions && <p><strong>Pagamento:</strong> {flyer.model.paymentConditions}</p>}
           {creator.previewModel && (creator.previewModel.items.length > 0 ? <><p><strong>Serviços apresentados:</strong></p><ul>{creator.previewModel.items.map((item, i) => <li key={i}>{item.label}</li>)}</ul></> : <p>Nenhum serviço apresentado.</p>)}
+          {flyer.model.notIncluded.length > 0 && <><p><strong>Não incluído:</strong></p><ul>{flyer.model.notIncluded.map((line, index) => <li key={index}>{line}</li>)}</ul></>}
         </div>
       </div>}
     </section>}

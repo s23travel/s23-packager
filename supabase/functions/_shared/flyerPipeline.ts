@@ -64,6 +64,8 @@ export interface FlyerPipelineConfig<Model> {
   messages: FlyerPipelineMessages;
   /** Constrói o modelo canônico a partir do registo persistido. */
   buildModel: (record: Record<string, unknown>, subtitle: unknown, items?: unknown) => FlyerModelResult<Model>;
+  /** Máximo de itens revistos aceite pela ação preview (o editor de pacote tem limite próprio). */
+  itemsMax?: number;
   /** Corpo enviado ao renderer; a cotação acrescenta o discriminador de template. */
   renderPayload: (model: Model, image: FlyerImage) => unknown;
 }
@@ -193,7 +195,7 @@ export function createFlyerHandler<Model>(config: FlyerPipelineConfig<Model>, de
     if (((body.action === 'preview' || body.action === 'publish') && (!isUuid(body.requestId) || !Number.isInteger(body.expectedRevision) || Number(body.expectedRevision) < 0)) ||
         (body.action === 'preview' && (
         !validImage(body.image) || typeof body.subtitle !== 'string' ||
-        (body.items !== undefined && !validFlyerItems(body.items)))) ||
+        (body.items !== undefined && !validFlyerItems(body.items, config.itemsMax)))) ||
         (body.action === 'download' && body.format !== 'html' && body.format !== 'png')) {
       return failure('INVALID_INPUT', 'Os dados enviados não são válidos.', 400);
     }

@@ -8,10 +8,17 @@ import {
   ServiceItem,
   ServiceType,
   SERVICE_TYPE_LABELS,
+  TRANSPORT_DIRECTION_LABELS,
+  TransportDirection,
 } from '../../types';
 import {
   calculateFinancialSummaryFromServices,
   createDefaultServiceItem,
+  getAccommodationNights,
+  inferCarrierFromDescription,
+  inferRouteFromDescription,
+  resolveTransportDirection,
+  withTransportDirection,
 } from '../../services/legacyAdapterService';
 import {
   calculateSuggestedSalePrice,
@@ -101,6 +108,43 @@ export const PackageServicesEditor: React.FC<PackageServicesEditorProps> = ({
   const handleUpdateService = (index: number, updates: Partial<ServiceItem>) => {
     const next = [...services];
     next[index] = { ...next[index], ...updates };
+    onChangeServices(next);
+  };
+
+  const handleDescriptionChange = (index: number, value: string) => {
+    const current = services[index];
+    if (!current) return;
+    if (current.type === 'outbound_transport' || current.type === 'inbound_transport') {
+      const updates: Partial<ServiceItem> = { description: value };
+      const parsedRoute = inferRouteFromDescription(value);
+      if (!current.origin?.trim() && parsedRoute.origin) updates.origin = parsedRoute.origin;
+      if (!current.destination?.trim() && parsedRoute.destination) {
+        updates.destination = parsedRoute.destination;
+      }
+      if (!current.carrier?.trim()) {
+        const inferredCarrier = inferCarrierFromDescription(value);
+        if (inferredCarrier) updates.carrier = inferredCarrier;
+      }
+      handleUpdateService(index, updates);
+      return;
+    }
+    handleUpdateService(index, { description: value });
+  };
+
+  const handleCarrierBlur = (index: number) => {
+    const current = services[index];
+    if (!current || current.carrier?.trim()) return;
+    const inferredCarrier = inferCarrierFromDescription(current.description);
+    if (inferredCarrier) {
+      handleUpdateService(index, { carrier: inferredCarrier });
+    }
+  };
+
+  const handleDirectionChange = (index: number, direction: TransportDirection) => {
+    const current = services[index];
+    if (!current) return;
+    const next = [...services];
+    next[index] = withTransportDirection(current, direction);
     onChangeServices(next);
   };
 
@@ -219,9 +263,25 @@ export const PackageServicesEditor: React.FC<PackageServicesEditorProps> = ({
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
           {services.map((item, idx) => {
             const subtotal = roundMoney((item.amount || 0) * (item.quantity || 1));
-            const icon = SERVICE_TYPE_ICONS[item.type] || '📦';
-            const label = SERVICE_TYPE_LABELS[item.type] || 'Serviço';
+            const isTransportItem =
+              item.type === 'outbound_transport' || item.type === 'inbound_transport';
+            const transportDirection = isTransportItem
+              ? resolveTransportDirection(item) || 'outbound'
+              : undefined;
+            const icon =
+              transportDirection === 'intermediate'
+                ? '✈️'
+                : SERVICE_TYPE_ICONS[item.type] || '📦';
+            const label =
+              transportDirection === 'intermediate'
+                ? 'Trecho intermédio'
+                : SERVICE_TYPE_LABELS[item.type] || 'Serviço';
             const badgeClass = SERVICE_TYPE_BADGE_CLASSES[item.type] || 'badge-neutral';
+            const hotelNights =
+              item.type === 'accommodation' ? getAccommodationNights(item) : undefined;
+            const fieldKey = item.id || String(idx);
+            const descriptionFieldId =
+              item.type === 'accommodation' ? `hotel-${item.id}` : `service-description-${fieldKey}`;
 
             return (
               <div
@@ -324,22 +384,31 @@ export const PackageServicesEditor: React.FC<PackageServicesEditorProps> = ({
                     display: 'grid',
                     gridTemplateColumns:
                       item.type === 'accommodation'
-                        ? 'repeat(auto-fit, minmax(220px, 1fr))'
-                        : item.type === 'outbound_transport' || item.type === 'inbound_transport'
-                        ? '2fr 1fr 1fr'
+                        ? 'repeat(auto-fit, minmax(200px, 1fr))'
+                        : isTransportItem
+                        ? 'repeat(auto-fit, minmax(180px, 1fr))'
                         : '1fr',
                     gap: '0.75rem',
                   }}
                 >
                   {/* Descrição Principal */}
-                  <div className="form-group" style={{ margin: 0 }}>
-                    <label className="form-label" style={{ fontSize: '12px', marginBottom: '3px' }}>
+                  <div
+                    className="form-group"
+                    style={{ margin: 0, ...(isTransportItem ? { gridColumn: '1 / -1' } : {}) }}
+                  >
+                    <label
+                      className="form-label"
+                      htmlFor={descriptionFieldId}
+                      style={{ fontSize: '12px', marginBottom: '3px' }}
+                    >
                       {item.type === 'accommodation'
                         ? 'Nome do Hotel / Acomodação *'
-                        : item.type === 'outbound_transport'
-                        ? 'Serviço de ida (rota e companhia) *'
-                        : item.type === 'inbound_transport'
-                        ? 'Serviço de volta (rota e companhia) *'
+                        : transportDirection === 'outbound'
+                        ? 'Descrição do voo / transporte (ida) *'
+                        : transportDirection === 'inbound'
+                        ? 'Descrição do voo / transporte (regresso) *'
+                        : transportDirection === 'intermediate'
+                        ? 'Descrição do trecho intermédio *'
                         : item.type === 'transfer'
                         ? 'Descrição do Transfer *'
                         : item.type === 'insurance'
@@ -367,16 +436,19 @@ export const PackageServicesEditor: React.FC<PackageServicesEditorProps> = ({
                       />
                     ) : (
                       <input
+                        id={descriptionFieldId}
                         type="text"
                         className="form-input"
                         value={item.description}
                         disabled={readOnly}
-                        onChange={(e) => handleUpdateService(idx, { description: e.target.value })}
+                        onChange={(e) => handleDescriptionChange(idx, e.target.value)}
                         placeholder={
-                          item.type === 'outbound_transport'
+                          transportDirection === 'outbound'
                             ? 'Ex: LIS → CDG (Air France AF-1024)'
-                            : item.type === 'inbound_transport'
+                            : transportDirection === 'inbound'
                             ? 'Ex: CDG → LIS (Air France AF-1025)'
+                            : transportDirection === 'intermediate'
+                            ? 'Ex: CDG → ORY (Air France AF-2300)'
                             : item.type === 'transfer'
                             ? 'Ex: Aeroporto → Hotel (Privativo)'
                             : item.type === 'insurance'
@@ -389,14 +461,95 @@ export const PackageServicesEditor: React.FC<PackageServicesEditorProps> = ({
                     )}
                   </div>
 
-                  {/* Campos Específicos: Transporte (Horários) */}
-                  {(item.type === 'outbound_transport' || item.type === 'inbound_transport') && (
+                  {/* Campos Específicos: Transporte (sentido, companhia, data, rota e horários) */}
+                  {isTransportItem && (
                     <>
                       <div className="form-group" style={{ margin: 0 }}>
-                        <label className="form-label" style={{ fontSize: '12px', marginBottom: '3px' }}>
+                        <label className="form-label" htmlFor={`transport-direction-${fieldKey}`} style={{ fontSize: '12px', marginBottom: '3px' }}>
+                          Sentido
+                        </label>
+                        <select
+                          id={`transport-direction-${fieldKey}`}
+                          className="form-select"
+                          value={transportDirection || 'outbound'}
+                          disabled={readOnly}
+                          onChange={(e) =>
+                            handleDirectionChange(idx, e.target.value as TransportDirection)
+                          }
+                        >
+                          {(Object.keys(TRANSPORT_DIRECTION_LABELS) as TransportDirection[]).map(
+                            (dir) => (
+                              <option key={dir} value={dir}>
+                                {TRANSPORT_DIRECTION_LABELS[dir]}
+                              </option>
+                            )
+                          )}
+                        </select>
+                      </div>
+                      <div className="form-group" style={{ margin: 0 }}>
+                        <label className="form-label" htmlFor={`transport-carrier-${fieldKey}`} style={{ fontSize: '12px', marginBottom: '3px' }}>
+                          Companhia aérea
+                        </label>
+                        <input
+                          id={`transport-carrier-${fieldKey}`}
+                          type="text"
+                          className="form-input"
+                          value={item.carrier || ''}
+                          disabled={readOnly}
+                          onChange={(e) => handleUpdateService(idx, { carrier: e.target.value })}
+                          onBlur={() => handleCarrierBlur(idx)}
+                          placeholder="Ex: TAP Air Portugal"
+                        />
+                      </div>
+                      <div className="form-group" style={{ margin: 0 }}>
+                        <label className="form-label" htmlFor={`transport-date-${fieldKey}`} style={{ fontSize: '12px', marginBottom: '3px' }}>
+                          Data do voo
+                        </label>
+                        <input
+                          id={`transport-date-${fieldKey}`}
+                          type="date"
+                          className="form-input"
+                          value={item.departureDate || ''}
+                          disabled={readOnly}
+                          onChange={(e) =>
+                            handleUpdateService(idx, { departureDate: e.target.value || undefined })
+                          }
+                        />
+                      </div>
+                      <div className="form-group" style={{ margin: 0 }}>
+                        <label className="form-label" htmlFor={`transport-origin-${fieldKey}`} style={{ fontSize: '12px', marginBottom: '3px' }}>
+                          Origem
+                        </label>
+                        <input
+                          id={`transport-origin-${fieldKey}`}
+                          type="text"
+                          className="form-input"
+                          value={item.origin || ''}
+                          disabled={readOnly}
+                          onChange={(e) => handleUpdateService(idx, { origin: e.target.value })}
+                          placeholder="Ex: OPO ou Porto"
+                        />
+                      </div>
+                      <div className="form-group" style={{ margin: 0 }}>
+                        <label className="form-label" htmlFor={`transport-destination-${fieldKey}`} style={{ fontSize: '12px', marginBottom: '3px' }}>
+                          Destino
+                        </label>
+                        <input
+                          id={`transport-destination-${fieldKey}`}
+                          type="text"
+                          className="form-input"
+                          value={item.destination || ''}
+                          disabled={readOnly}
+                          onChange={(e) => handleUpdateService(idx, { destination: e.target.value })}
+                          placeholder="Ex: CDG ou Paris"
+                        />
+                      </div>
+                      <div className="form-group" style={{ margin: 0 }}>
+                        <label className="form-label" htmlFor={`transport-departure-time-${fieldKey}`} style={{ fontSize: '12px', marginBottom: '3px' }}>
                           Horário de Partida
                         </label>
                         <input
+                          id={`transport-departure-time-${fieldKey}`}
                           type="text"
                           className="form-input"
                           value={item.departureTime || ''}
@@ -406,10 +559,11 @@ export const PackageServicesEditor: React.FC<PackageServicesEditorProps> = ({
                         />
                       </div>
                       <div className="form-group" style={{ margin: 0 }}>
-                        <label className="form-label" style={{ fontSize: '12px', marginBottom: '3px' }}>
+                        <label className="form-label" htmlFor={`transport-arrival-time-${fieldKey}`} style={{ fontSize: '12px', marginBottom: '3px' }}>
                           Horário de Chegada
                         </label>
                         <input
+                          id={`transport-arrival-time-${fieldKey}`}
                           type="text"
                           className="form-input"
                           value={item.arrivalTime || ''}
@@ -421,14 +575,15 @@ export const PackageServicesEditor: React.FC<PackageServicesEditorProps> = ({
                     </>
                   )}
 
-                  {/* Campos Específicos: Hospedagem (Destino e Regime) */}
+                  {/* Campos Específicos: Hospedagem (Destino, Regime e Estadia) */}
                   {item.type === 'accommodation' && (
                     <>
                       <div className="form-group" style={{ margin: 0 }}>
-                        <label className="form-label" style={{ fontSize: '12px', marginBottom: '3px' }}>
+                        <label className="form-label" htmlFor={`hotel-city-${fieldKey}`} style={{ fontSize: '12px', marginBottom: '3px' }}>
                           Cidade do hotel
                         </label>
                         <input
+                          id={`hotel-city-${fieldKey}`}
                           type="text"
                           className="form-input"
                           value={item.destination || ''}
@@ -438,10 +593,11 @@ export const PackageServicesEditor: React.FC<PackageServicesEditorProps> = ({
                         />
                       </div>
                       <div className="form-group" style={{ margin: 0 }}>
-                        <label className="form-label" style={{ fontSize: '12px', marginBottom: '3px' }}>
+                        <label className="form-label" htmlFor={`hotel-meal-${fieldKey}`} style={{ fontSize: '12px', marginBottom: '3px' }}>
                           Regime / pensão
                         </label>
                         <select
+                          id={`hotel-meal-${fieldKey}`}
                           className="form-select"
                           value={item.mealPlan || 'Pequeno-almoço (BB)'}
                           disabled={readOnly}
@@ -453,6 +609,54 @@ export const PackageServicesEditor: React.FC<PackageServicesEditorProps> = ({
                             </option>
                           ))}
                         </select>
+                      </div>
+                      <div className="form-group" style={{ margin: 0 }}>
+                        <label className="form-label" htmlFor={`hotel-checkin-${fieldKey}`} style={{ fontSize: '12px', marginBottom: '3px' }}>
+                          Check-in
+                        </label>
+                        <input
+                          id={`hotel-checkin-${fieldKey}`}
+                          type="date"
+                          className="form-input"
+                          value={item.checkIn || ''}
+                          disabled={readOnly}
+                          onChange={(e) =>
+                            handleUpdateService(idx, { checkIn: e.target.value || undefined })
+                          }
+                        />
+                      </div>
+                      <div className="form-group" style={{ margin: 0 }}>
+                        <label className="form-label" htmlFor={`hotel-checkout-${fieldKey}`} style={{ fontSize: '12px', marginBottom: '3px' }}>
+                          Check-out
+                        </label>
+                        <input
+                          id={`hotel-checkout-${fieldKey}`}
+                          type="date"
+                          className="form-input"
+                          value={item.checkOut || ''}
+                          disabled={readOnly}
+                          onChange={(e) =>
+                            handleUpdateService(idx, { checkOut: e.target.value || undefined })
+                          }
+                        />
+                      </div>
+                      <div className="form-group" style={{ margin: 0 }}>
+                        <label className="form-label" style={{ fontSize: '12px', marginBottom: '3px' }}>
+                          Noites (calculado)
+                        </label>
+                        <div
+                          className="form-input"
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            background: 'var(--bg-surface-elevated)',
+                            color: hotelNights !== undefined ? 'var(--text-primary)' : 'var(--text-muted)',
+                          }}
+                        >
+                          {hotelNights !== undefined
+                            ? `${hotelNights} ${hotelNights === 1 ? 'noite' : 'noites'}`
+                            : '—'}
+                        </div>
                       </div>
                     </>
                   )}
