@@ -663,4 +663,69 @@ assert.ok(detailHtml.includes('Voo OPO para ORY TP 1234'), 'descrição original
 assert.equal((detailHtml.match(/Porto → Lisboa/g) || []).length, 1, 'descrição que já contém a rota não duplica');
 console.log('✅ Revisão final: acessibilidade e descrição original no detalhe');
 
+// 18. Regressão COT-2026-109: dois voos, dois hotéis com datas próprias e taxa local "54€/Família".
+const cot109: Quotation = {
+  ...quote([
+    service('outbound_transport', 'Voo de Porto (OPO) para Roma (FCO)', {
+      transportDirection: 'outbound', origin: 'OPO', destination: 'Roma', departureDate: '2027-03-14',
+      carrier: 'Wizz Air', departureTime: '07:10', arrivalTime: '10:15', notes: 'Bolsa de mão',
+    }),
+    service('inbound_transport', 'Voo Pisa (PSA) para Porto (OPO)', {
+      transportDirection: 'inbound', origin: 'PSA', destination: 'OPO', departureDate: '2027-03-19',
+      carrier: 'Ryanair', departureTime: '19:20', arrivalTime: '21:05', notes: 'Bolsa de mão',
+    }),
+    service('accommodation', "Hotel Giglio dell'Opera", {
+      checkIn: '2027-03-14', checkOut: '2027-03-17', mealPlan: 'Pequeno-almoço (BB)',
+    }),
+    service('accommodation', 'Monica Hotel', {
+      checkIn: '2027-03-17', checkOut: '2027-03-19', mealPlan: 'Pequeno-almoço (BB)',
+    }),
+    service('insurance', 'Seguro de viagem'),
+  ], {
+    destination: 'Roma, Florença',
+    dates: { startDate: '2027-03-14', endDate: '2027-03-19', durationDays: 6, durationNights: 5 },
+    notIncluded: ['Comboios FLO-PSA: 56€'],
+    localTaxNotes: '54€/Família',
+  }),
+  client_name: 'Carolina',
+};
+const cot109Result = createQuotationFlyer(cot109);
+assert.equal(cot109Result.errors.length, 0, cot109Result.errors.join(' | '));
+assert.ok(cot109Result.model);
+const cot109Model = cot109Result.model!;
+assert.equal(cot109Model.clientName, 'Carolina');
+assert.equal(cot109Model.destination, 'Roma, Florença');
+assert.deepEqual(cot109Model.transport?.map(leg => [leg.direction, leg.carrier, leg.route, leg.date]), [
+  ['outbound', 'Wizz Air', 'OPO — Roma', '14/03/2027'],
+  ['inbound', 'Ryanair', 'PSA — OPO', '19/03/2027'],
+]);
+assert.deepEqual(cot109Model.lodging?.map(stay => [stay.name, stay.dateRange, stay.nights]), [
+  ["Hotel Giglio dell'Opera", '14 MAR — 17 MAR 2027', '3 noites'],
+  ['Monica Hotel', '17 MAR — 19 MAR 2027', '2 noites'],
+]);
+assert.deepEqual(cot109Model.notIncluded, ['Comboios FLO-PSA: 56€', 'Taxa local: 54€/Família']);
+assert.equal(JSON.stringify(cot109Model).includes('Taxa local: 54€/Família'), true);
+assert.equal(cot109Model.included.filter(item => item.kind === 'accommodation').length, 1, 'lista incluída resumida por categoria');
+const cot109Html = renderQuotationFlyerMarkup(cot109Model, 'logo.png');
+assert.match(cot109Html, /<span>Voos<\/span>/, 'título novo não agrega companhias no cabeçalho');
+assert.doesNotMatch(cot109Html, /Voos <span class="quotation-flyer__carrier">/, 'layout antigo não deve voltar');
+assert.match(cot109Html, /Monica Hotel/);
+assert.match(cot109Html, /2 noites/);
+assert.match(cot109Html, /Taxa local: 54€\/Família/);
+assert.match(cot109Html, /Comboios FLO-PSA: 56€/);
+assert.match(cot109Html, /14 MAR — 17 MAR 2027/);
+assert.match(cot109Html, /3 noites/);
+assert.match(cot109Html, /quotation-flyer--dense/);
+assert.ok(parseRenderRequest({ template: 'quotation', model: cot109Model, image }), 'modelo COT-109 passa no renderer');
+const cot109Server = createQuotationFlyerServerModel(cot109, 'Roma e Florença em família');
+assert.equal(cot109Server.errors.length, 0, cot109Server.errors.join(' | '));
+assert.deepEqual(cot109Server.model, { ...cot109Model, subtitle: 'Roma e Florença em família' });
+const cot109WhatsApp = generateWhatsAppMessage(cot109);
+assert.ok(cot109WhatsApp.includes('Hotel Giglio dell\'Opera'));
+assert.ok(cot109WhatsApp.includes('Monica Hotel'));
+assert.ok(cot109WhatsApp.includes('14/03/2027 a 17/03/2027 – 3 noites em Hotel Giglio dell\'Opera'));
+assert.ok(cot109WhatsApp.includes('17/03/2027 a 19/03/2027 – 2 noites em Monica Hotel'));
+assert.ok(cot109WhatsApp.includes('Taxa local: 54€/Família'));
+console.log('✅ Regressão COT-2026-109: modelo, servidor, markup, renderer e WhatsApp');
+
 console.log('\n🎉 TODOS OS TESTES DA ETAPA 2 PASSARAM!\n');
